@@ -9,13 +9,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=202612041511">
+<link rel="stylesheet" href="assets/style.css?v=202612041524">
 </head>
 <body>
 <div id="site-header"></div>
-<script src="assets/pxdata.js?v=202612041511"></script>
-<script src="assets/data.js?v=202612041511"></script>
-<script src="assets/app.js?v=202612041511"></script>
+<script src="assets/pxdata.js?v=202612041524"></script>
+<script src="assets/data.js?v=202612041524"></script>
+<script src="assets/app.js?v=202612041524"></script>
 
 <main>
 <!-- GRAND CARROUSEL -->
@@ -417,16 +417,13 @@
   /* La bannière tient toujours dans l'écran (flèches visibles sans descendre) :
      si une diapositive est plus haute que la place disponible, son contenu est réduit proportionnellement. */
   const top0 = () => root.getBoundingClientRect().top + window.scrollY;
-  function fitSlide(s) {
-    const el = s.querySelector(".rusec--slide, .hcar__txt"); if (!el) return;
-    const z = parseFloat(el.style.zoom) || 1, nat = s.offsetHeight / z;
-    const avail = window.innerHeight - top0() - 14 - (root.querySelector(".hcar__bar")?.offsetHeight || 0), min = window.innerWidth <= 720 ? 0.78 : 0.6;
-    const nz = Math.max(min, Math.min(1, avail / nat));
-    if (Math.abs(nz - z) > 0.01) { el.style.zoom = nz; if (el.classList.contains("rusec--slide")) el.style.width = (100 / nz) + "%"; }
-  }
+  /* Plus de réduction du contenu (source de coupures selon les navigateurs) : ce sont les dessins
+     (roll-up, flyers, sacs…) qui s'adaptent à la hauteur de l'écran, en CSS. */
+  function fitSlide() {}
   /* Hauteur fixe = la plus grande diapositive : les flèches ne bougent plus d'une diapositive à l'autre */
-  function fit() { slides.forEach(fitSlide); track.style.height = Math.max(...slides.map((s) => s.offsetHeight)) + "px"; }
-  if (window.ResizeObserver) { const ro = new ResizeObserver(() => fit()); slides.forEach((s) => ro.observe(s)); }
+  function fit() { slides.forEach((s) => (s.style.alignSelf = "flex-start")); track.style.height = ""; const h = Math.max(...slides.map((s) => s.offsetHeight)); slides.forEach((s) => (s.style.alignSelf = "")); track.style.height = h + "px"; }
+  if (window.ResizeObserver) { let raf = 0; const ro = new ResizeObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(fit); }); slides.forEach((s) => [...s.children].forEach((c) => ro.observe(c))); }
+  window.addEventListener("load", fit);
   window.addEventListener("resize", fit);
   /* Défilement automatique sur tous les ordinateurs (Windows active souvent « réduire les animations » :
      on garde alors le défilement, sans l'effet de glissement) */
@@ -503,6 +500,6 @@
   fill(); update();
 })();
 </script>
-<script src="assets/home.js?v=202612041511"></script>
+<script src="assets/home.js?v=202612041524"></script>
 </body>
 </html>
