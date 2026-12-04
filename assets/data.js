@@ -688,6 +688,7 @@ function bag3dDrag(root, onTurn) {
 SAC.colors = SAC.colors.filter((c) => c.id !== "noir");
 SAC.inks = SAC.inks.filter((c) => c.id !== "blanc");
 /* Sac dessiné (vue de trois quarts) : la couleur suit data-color ; au verso le sac est retourné. */
+let bagUid = 0;
 const BAG_SVG = `<svg class="bph__svg" viewBox="0 0 400 500" role="img" aria-label="Sac papier à poignées torsadées, 26 × 17 × 29 cm">
   <defs>
     <linearGradient id="bphFace" x1="0" x2="1"><stop offset="0" stop-color="var(--bag-l)"/><stop offset=".55" stop-color="var(--bag)"/><stop offset="1" stop-color="var(--bag)"/></linearGradient>
@@ -713,7 +714,7 @@ const BAG_PHOTO = "https://images.unsplash.com/photo-1616429368325-d5d7542b0ec3?
 function bagPhotoHTML(o = {}) {
   const { color = "kraft", ink = "noir", side = "front", text = "Imprimerie · Paris 10e", back = "Merci & à bientôt !" } = o;
   return `<div class="bph" data-color="${color}" data-ink="${ink}" data-side="${side}">
-    ${BAG_SVG}
+    ${BAG_SVG.replace(/bph(Face|Side|Shade)/g, "bph$1" + (++bagUid))}
     <div class="bph__print bph__print--front"><img data-bag-logo src="${IMG}mauri_logo.png" alt=""><span data-bag-text>${esc(text)}</span></div>
     <div class="bph__print bph__print--back"><b data-bag-back>${esc(back)}</b><img data-bag-logo src="${IMG}mauri_logo.png" alt=""></div>
     <span class="bph__side">Recto</span>
@@ -1037,3 +1038,30 @@ function pxGrid(F) {
   K.groups = [{ id: "marquage", label: "Marquage", options: [{ label: "Logo (zone centrée)", hint: "Boîtes : quadri · tote bag : 1 couleur" }, { label: "Impression tout autour", quote: true }] }];
   wire("packaging", (s, ch) => (ci(K, "marquage", ch) ? "devis" : "s" + s));
 })();
+
+/* ---------- Fiche « À commander chez Pixartprinting » (ajoutée au mail de chaque commande) ----------
+   Pour chaque article du panier : la page Pixartprinting à ouvrir et les réglages à cliquer. */
+const PX_SITE = "https://www.pixartprinting.fr";
+const PX_PAGES = {
+  cartes: "/cartes-de-visite/cartes-visite-standard/", classic: "/cartes-de-visite/cartes-visite-standard/",
+  flyers: "/petit-format/impression-flyers-tractes/", depliants: "/petit-format/impression-depliants/",
+  affiches: "/petit-format/imprimerie-affiches/", etiquettes: "/impression-etiquettes/etiquettes-adhesives/",
+  vinyle: "/grand-format/imprimerie-pvc-adhesifs/adhesif-pour-vitrines/", brochures: "/impression-revues-catalogues-livres/catalogues/",
+  signaletique: (s, c) => ["/grand-format/imprimerie-baches-et-micro-perfores/baches/", "/grand-format/imprimerie-baches-et-micro-perfores/bache-mesh/", "/grand-format/imprimerie-supports-rigides/impression-dibond/"][c[0] || 0],
+  rigide: (s, c) => ["/grand-format/imprimerie-supports-rigides/panneau-pvc/", "/grand-format/imprimerie-supports-rigides/impression-dibond/", "/grand-format/imprimerie-supports-rigides/panneau-alveolaire/"][c[0] || 0],
+  papeterie: (s) => ["/petit-format/impression-flyers-tractes/", "/petit-format/enveloppes/enveloppes-commerciales/", "/petit-format/articles-de-bureau/impression-papier-a-lettres/", null][s],
+  plv: (s) => ["/presentoir/chevalet-publicitaire/chevalet-personnalise/", "/presentoir/chevalet-publicitaire/chevalet-personnalise/", "/presentoir/chevalet-publicitaire/chevalet-exterieur/", "/presentoir/totem-publicitaire/panneau-autoportant/", "/presentoir/totem-publicitaire/panneau-autoportant/", "/presentoir/comptoir-de-salon/comptoir-en-carton/"][s],
+  packaging: (s) => ["/packaging/boites-d-expedition/boites-postales/", null, "/packaging/boites-d-expedition/boites-postales/", "/sac-personnalise/sacs-fourre-tout/sac-en-toile/"][s],
+};
+function pixartFiche(lines, livraison) {
+  const out = lines.map((l, i) => {
+    const x = l.px || {}, pg = PX_PAGES[x.k], path = typeof pg === "function" ? pg(x.s, x.c || []) : pg;
+    const head = `${i + 1}) ${l.name} — ${eur(l.price)} HT (prix client)`;
+    if (x.k === "test") return head + "\n   Article de test : rien à commander.";
+    if (!path) return head + "\n   ➜ À produire à l'atelier (pas de produit Pixartprinting).\n   " + l.detail;
+    const conf = (x.conf || []).map(([k, v]) => `${k} : ${v}`).join("\n   ");
+    const day = x.col === "day" ? "\n   ⚡ JOUR MÊME demandé : à imprimer à l'atelier (Pixartprinting ne livre pas le jour même)." : "";
+    return `${head}\n   Ouvrir : ${PX_SITE}${path}\n   ${conf || l.detail}${day}`;
+  });
+  return out.join("\n\n") + "\n\n" + (livraison ? "LIVRAISON (cocher « livraison neutre » chez Pixartprinting) :\n" + livraison : "RÉCEPTION : retrait à l'atelier → se faire livrer à l'atelier, 24 rue de Chabrol 75010 Paris.");
+}

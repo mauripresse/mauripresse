@@ -9,13 +9,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=202612041502">
+<link rel="stylesheet" href="assets/style.css?v=202612041511">
 </head>
 <body>
 <div id="site-header"></div>
-<script src="assets/pxdata.js?v=202612041502"></script>
-<script src="assets/data.js?v=202612041502"></script>
-<script src="assets/app.js?v=202612041502"></script>
+<script src="assets/pxdata.js?v=202612041511"></script>
+<script src="assets/data.js?v=202612041511"></script>
+<script src="assets/app.js?v=202612041511"></script>
 
 <main>
   <section class="pagehead"><div class="wrap">
@@ -102,9 +102,23 @@
     f.querySelector("h2").textContent = "Finaliser ma commande";
     btn.innerHTML = `Envoyer ma commande · ${eur(cartHT * 1.2)} TTC <span class="arrow">→</span>`;
     btn.insertAdjacentHTML("beforebegin", `<div class="paysum"><div><span>Total HT</span><span>${eur(cartHT)}</span></div><div><span>TVA (20 %)</span><span>${eur(cartHT * 0.2)}</span></div><div class="paysum__ttc"><span>Total TTC à payer</span><b>${eur(cartHT * 1.2)}</b></div></div>
+      <div class="field field--full" style="margin-top:20px"><span>Réception de la commande</span><div class="opts">
+        <label class="opt"><input type="radio" name="reception" value="Retrait à l'atelier" checked><span><b>Retrait à l'atelier</b><small>24 rue de Chabrol, Paris 10e · gratuit</small></span></label>
+        <label class="opt"><input type="radio" name="reception" value="Livraison"><span><b>Livraison à mon adresse</b><small>Partout en France</small></span></label></div></div>
+      <div class="form__grid" id="liv" hidden style="margin-top:12px">
+        <label class="field field--full"><span>Adresse de livraison *</span><input name="adresse" autocomplete="street-address" placeholder="N° et rue, bâtiment, étage…"></label>
+        <label class="field"><span>Code postal *</span><input name="cp" autocomplete="postal-code" inputmode="numeric"></label>
+        <label class="field"><span>Ville *</span><input name="ville" autocomplete="address-level2"></label>
+      </div>
       <div class="field field--full" style="margin-top:20px"><span>Paiement</span><div class="opts">${pays.map((p, i) => `
       <label class="opt"><input type="radio" name="paiement" value="${p.label}" data-pay="${p.id}" ${i === 0 ? "checked" : ""}><span><b>${p.label}</b><small>${p.hint}</small></span></label>`).join("")}</div></div>
       <p class="form__pay" id="pay-note">L'atelier vérifie vos fichiers avant impression. ${pays.length > 1 ? "Le paiement en ligne s'ouvre juste après l'envoi de la commande." : "Vous réglez au retrait, ou par le lien de paiement que l'atelier vous envoie."}</p>`);
+  }
+
+  /* Livraison : l'adresse est demandée seulement si le client se fait livrer */
+  if (order) {
+    const liv = document.getElementById("liv");
+    f.addEventListener("change", (e) => { if (e.target.name !== "reception") return; const on = e.target.value === "Livraison"; liv.hidden = !on; liv.querySelectorAll("input").forEach((i) => (i.required = on)); });
   }
 
   /* Le paiement par carte n'apparaît que si SumUp est bien configuré dans le script Google */
@@ -117,7 +131,7 @@
   }
 
   /* Récapitulatif affiché à la fin : la demande reste sous les yeux du client */
-  const LABELS = { nom: "Nom", email: "E-mail", tel: "Téléphone", societe: "Société", produit: "Produit", message: "Projet", total: "Total", paiement: "Paiement" };
+  const LABELS = { nom: "Nom", email: "E-mail", tel: "Téléphone", societe: "Société", produit: "Produit", message: "Projet", total: "Total", reception: "Réception", adresse: "Adresse", cp: "Code postal", ville: "Ville", paiement: "Paiement" };
   function recap(d, num, sent, payId) {
     const lines = Object.keys(LABELS).filter((k) => d[k]).map((k) => [LABELS[k], d[k]]);
     if (file.files[0]) lines.push(["Fichier", file.files[0].name + (fileAuto(file.files[0]) ? " (joint à l'e-mail)" : " (à nous envoyer, voir ci-dessous)")]);
@@ -182,6 +196,7 @@
     const now = new Date(), num = "MP-" + now.toISOString().slice(2, 10).replace(/-/g, "") + "-" + String(Math.floor(Math.random() * 9000) + 1000);
     d.numero = num;
     if (order) d.total = `${eur(cartHT)} HT · ${eur(cartHT * 1.2)} TTC`;
+    if (order) d["À commander chez Pixartprinting"] = pixartFiche(cart, d.reception === "Livraison" ? [d.nom, d.societe, d.adresse, (d.cp || "") + " " + (d.ville || ""), d.tel, d.email].filter((v) => v && v.trim()).join("\n") : "");
     btn.disabled = true; btn.textContent = "Envoi en cours… (quelques secondes)";
     ok.classList.remove("is-on", "is-err");
     let sent = true;

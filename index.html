@@ -9,13 +9,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=202612041502">
+<link rel="stylesheet" href="assets/style.css?v=202612041511">
 </head>
 <body>
 <div id="site-header"></div>
-<script src="assets/pxdata.js?v=202612041502"></script>
-<script src="assets/data.js?v=202612041502"></script>
-<script src="assets/app.js?v=202612041502"></script>
+<script src="assets/pxdata.js?v=202612041511"></script>
+<script src="assets/data.js?v=202612041511"></script>
+<script src="assets/app.js?v=202612041511"></script>
 
 <main>
 <!-- GRAND CARROUSEL -->
@@ -130,9 +130,11 @@
   </div>
 </article>
         </div>
-        <button class="hcar__arrow hcar__arrow--prev" type="button" aria-label="Diapositive précédente">←</button>
-        <button class="hcar__arrow hcar__arrow--next" type="button" aria-label="Diapositive suivante">→</button>
-        <div class="hcar__dots" role="tablist" aria-label="Choisir une diapositive"></div>
+        <div class="hcar__bar">
+          <button class="hcar__arrow hcar__arrow--prev" type="button" aria-label="Diapositive précédente">←</button>
+          <div class="hcar__dots" role="tablist" aria-label="Choisir une diapositive"></div>
+          <button class="hcar__arrow hcar__arrow--next" type="button" aria-label="Diapositive suivante">→</button>
+        </div>
       </div>
     </div>
   </section>
@@ -418,7 +420,7 @@
   function fitSlide(s) {
     const el = s.querySelector(".rusec--slide, .hcar__txt"); if (!el) return;
     const z = parseFloat(el.style.zoom) || 1, nat = s.offsetHeight / z;
-    const avail = window.innerHeight - top0() - 14, min = window.innerWidth <= 720 ? 0.78 : 0.6;
+    const avail = window.innerHeight - top0() - 14 - (root.querySelector(".hcar__bar")?.offsetHeight || 0), min = window.innerWidth <= 720 ? 0.78 : 0.6;
     const nz = Math.max(min, Math.min(1, avail / nat));
     if (Math.abs(nz - z) > 0.01) { el.style.zoom = nz; if (el.classList.contains("rusec--slide")) el.style.width = (100 / nz) + "%"; }
   }
@@ -426,7 +428,9 @@
   function fit() { slides.forEach(fitSlide); track.style.height = Math.max(...slides.map((s) => s.offsetHeight)) + "px"; }
   if (window.ResizeObserver) { const ro = new ResizeObserver(() => fit()); slides.forEach((s) => ro.observe(s)); }
   window.addEventListener("resize", fit);
-  const play = () => { if (still) return; clearInterval(timer); timer = setInterval(() => go(cur + 1), 6500); };
+  /* Défilement automatique sur tous les ordinateurs (Windows active souvent « réduire les animations » :
+     on garde alors le défilement, sans l'effet de glissement) */
+  const play = () => { clearInterval(timer); timer = setInterval(() => { if (!document.hidden) go(cur + 1); }, 6500); };
   const stop = () => clearInterval(timer);
   root.querySelector(".hcar__arrow--prev").addEventListener("click", () => { go(cur - 1); play(); });
   root.querySelector(".hcar__arrow--next").addEventListener("click", () => { go(cur + 1); play(); });
@@ -499,6 +503,6 @@
   fill(); update();
 })();
 </script>
-<script src="assets/home.js?v=202612041502"></script>
+<script src="assets/home.js?v=202612041511"></script>
 </body>
 </html>

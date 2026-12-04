@@ -8,13 +8,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=202612041502">
+<link rel="stylesheet" href="assets/style.css?v=202612041511">
 </head>
 <body>
 <div id="site-header"></div>
-<script src="assets/pxdata.js?v=202612041502"></script>
-<script src="assets/data.js?v=202612041502"></script>
-<script src="assets/app.js?v=202612041502"></script>
+<script src="assets/pxdata.js?v=202612041511"></script>
+<script src="assets/data.js?v=202612041511"></script>
+<script src="assets/app.js?v=202612041511"></script>
 
 <main>
   <section class="pagehead"><div class="wrap">
@@ -44,6 +44,9 @@
 <script>
 (() => {
   document.getElementById("ph-ico").innerHTML = BAG_ICON;
+  /* Article de test caché (panier.html?test=1) : 1,00 € TTC pour vérifier le paiement SumUp */
+  if (new URLSearchParams(location.search).get("test") === "1" && !Cart.get().some((l) => l.px && l.px.k === "test"))
+    Cart.set([...Cart.get(), { name: "Produit test — vérification du paiement", detail: "Test SumUp · ne pas imprimer · 1,00 € TTC", price: 0.8334, px: { k: "test" } }]);
   function draw() {
     const c = Cart.get(), ht = c.reduce((s, l) => s + l.price, 0);
     document.getElementById("p-recap").style.display = c.length ? "" : "none";

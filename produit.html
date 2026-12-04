@@ -9,13 +9,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=202612041502">
+<link rel="stylesheet" href="assets/style.css?v=202612041511">
 </head>
 <body>
 <div id="site-header"></div>
-<script src="assets/pxdata.js?v=202612041502"></script>
-<script src="assets/data.js?v=202612041502"></script>
-<script src="assets/app.js?v=202612041502"></script>
+<script src="assets/pxdata.js?v=202612041511"></script>
+<script src="assets/data.js?v=202612041511"></script>
+<script src="assets/app.js?v=202612041511"></script>
 
 <main>
   <section class="pagehead"><div class="wrap">
@@ -226,6 +226,7 @@ stages.forEach((st) => {
       name: p.name,
       detail: [p.qty[state.q].toLocaleString("fr-FR") + " ex.", ...p.groups.map((g, i) => g.options[state.c[i]].label), d.label].join(" · "),
       price: computePrice(key, state.q, state.c, state.d),
+      px: { k: key, c: state.c.slice(), col: state.d, conf: [...p.groups.map((g, i) => [g.label, g.options[state.c[i]].label]), ["Quantité", p.qty[state.q].toLocaleString("fr-FR") + " ex."], ["Délai", d.label]] },
     });
   });
   document.body.classList.add("has-buybar");
