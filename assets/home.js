@@ -28,10 +28,12 @@
   range.max = P.qty.length - 1; if (+range.value > range.max) range.value = 0;
   const short = (q) => (q >= 1000 ? String(q / 1000).replace(".", ",") + "k" : q);
   $("dg-ticks").innerHTML = P.qty.map((q) => `<span>${short(q)}</span>`).join("");
-  chart.innerHTML = P.qty.map((q, i) => `
-    <button type="button" class="bar" data-i="${i}" style="--h:${Math.max(6, (unit(i) / maxU) * 100)}%" tabindex="-1">
-      <em>${unit(i).toLocaleString("fr-FR", { minimumFractionDigits: 3, maximumFractionDigits: 3 })} €</em><i></i><span>${short(q)} ex.</span>
-    </button>`).join("");
+  const u3 = (i) => unit(i).toLocaleString("fr-FR", { minimumFractionDigits: 3, maximumFractionDigits: 3 }) + " €";
+  chart.innerHTML = `<div class="degr__top"><div><b>Prix d'une carte de visite</b><small>Cartes classiques 85 × 55 mm · HT · livraison standard</small></div><span class="degr__badge">jusqu'à −${Math.round((1 - unit(P.qty.length - 1) / maxU) * 100)} %</span></div>
+    <div class="degr__bars" style="--n:${P.qty.length}">${P.qty.map((q, i) => `
+    <button type="button" class="bar" data-i="${i}" style="--h:${Math.max(8, (unit(i) / maxU) * 100)}%" tabindex="-1">
+      <em>${u3(i)}<small>/ carte</small></em><i></i><span>${q.toLocaleString("fr-FR")} ex.<small>${eur(tot(i))}</small></span>
+    </button>`).join("")}</div>`;
   const draw = () => {
     const i = +range.value;
     $("dg-qty").textContent = P.qty[i].toLocaleString("fr-FR") + " ex.";

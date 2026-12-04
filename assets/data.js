@@ -46,10 +46,10 @@ const SHOP = {
   /* Réception des formulaires (FormSubmit). Après activation, on peut remplacer l'adresse par la clé fournie. */
   formKey: "",
   /* Paiement en ligne : à remplir quand les comptes existent (sinon seul le paiement à l'atelier est proposé).
-     paypalClient = « Client ID » du compte PayPal Business (developer.paypal.com → Apps & Credentials → Live) :
-       le client paie sur le site, par carte bancaire ou PayPal, et l'argent arrive sur le compte PayPal Business.
-     paypal = identifiant PayPal.me (solution de secours) ; stripe = lien de paiement Stripe (Payment Link). */
-  pay: { paypalClient: "", paypal: "", stripe: "" },
+     sumup = true quand la clé SumUp est enregistrée dans le script Google (gasUrl) : le client paie par carte
+       sur la page sécurisée SumUp et l'argent arrive sur le compte SumUp. La clé secrète reste dans le script Google.
+     paypal = identifiant PayPal.me ; stripe = lien de paiement Stripe (non utilisés). */
+  pay: { sumup: false, paypal: "", stripe: "" },
   /* Clé Web3Forms (gratuite, à créer sur web3forms.com avec mauripresse24@gmail.com). Si elle est remplie, elle remplace FormSubmit. */
   web3key: "201a0977-4e64-461e-9be9-fd89c3eef3d6",
   /* Passer à true quand l'abonnement Web3Forms Pro est actif : les fichiers partent alors directement dans l'e-mail. */

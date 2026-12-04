@@ -9,13 +9,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=202612041034">
+<link rel="stylesheet" href="assets/style.css?v=202612041038">
 </head>
 <body>
 <div id="site-header"></div>
-<script src="assets/pxdata.js?v=202612041034"></script>
-<script src="assets/data.js?v=202612041034"></script>
-<script src="assets/app.js?v=202612041034"></script>
+<script src="assets/pxdata.js?v=202612041038"></script>
+<script src="assets/data.js?v=202612041038"></script>
+<script src="assets/app.js?v=202612041038"></script>
 
 <main>
   <section class="pagehead"><div class="wrap">
@@ -94,7 +94,7 @@
   const order = cart.length > 0, btn = f.querySelector("button");
   const cartHT = cart.reduce((s, l) => s + l.price, 0);
   const pays = [];
-  if (SHOP.pay.paypalClient) pays.push({ id: "enligne", label: "Carte bancaire ou PayPal — payer maintenant", hint: "Paiement sécurisé · Visa, Mastercard, CB, PayPal" });
+  if (SHOP.pay.sumup && SHOP.gasUrl) pays.push({ id: "sumup", label: "Carte bancaire — payer maintenant", hint: "Paiement sécurisé SumUp · CB, Visa, Mastercard, Apple Pay" });
   pays.push({ id: "atelier", label: "Au retrait à l'atelier", hint: "CB ou espèces, 24 rue de Chabrol" });
   if (SHOP.pay.stripe) pays.push({ id: "carte", label: "Carte bancaire en ligne", hint: "Paiement sécurisé Stripe" });
   if (SHOP.pay.paypal) pays.push({ id: "paypal", label: "PayPal", hint: "Compte PayPal ou carte" });
@@ -115,7 +115,7 @@
     const body = `${order ? "Commande" : "Demande de devis"} ${num}\n\n` + lines.map(([k, v]) => `${k} : ${v}`).join("\n");
     const mailto = `mailto:${SHOP.mail}?subject=${encodeURIComponent((order ? "Commande " : "Demande de devis ") + num)}&body=${encodeURIComponent(body.slice(0, 1800))}`;
     const total = order ? cartHT * 1.2 : 0;
-    const payBtn = payId === "enligne" ? `<div class="paynow" id="paynow"><p class="paynow__t">Dernière étape : réglez <b>${eur(total)} TTC</b> pour lancer l'impression.</p><div id="paynow-btns"></div></div>`
+    const payBtn = payId === "sumup" ? `<div class="paynow" id="paynow"><p class="paynow__t">Dernière étape : réglez <b>${eur(total)} TTC</b> par carte pour lancer l'impression.</p><button type="button" class="btn btn--cyan btn--block" id="paynow-go">Payer ${eur(total)} par carte <span class="arrow">→</span></button><small class="paynow__s">Page de paiement sécurisée SumUp</small></div>`
       : payId === "paypal" ? `<a class="btn btn--cyan" href="https://www.paypal.com/paypalme/${encodeURIComponent(SHOP.pay.paypal)}/${total.toFixed(2)}EUR" target="_blank" rel="noopener">Payer ${eur(total)} avec PayPal <span class="arrow">→</span></a>`
       : payId === "carte" ? `<a class="btn btn--cyan" href="${SHOP.pay.stripe}${SHOP.pay.stripe.includes("?") ? "&" : "?"}prefilled_email=${encodeURIComponent(d.email)}&client_reference_id=${encodeURIComponent(num)}" target="_blank" rel="noopener">Payer ${eur(total)} par carte <span class="arrow">→</span></a>` : "";
     f.hidden = true;
@@ -132,29 +132,38 @@
       <p class="qdone__help">Une question ? <a href="tel:0147707924">01 47 70 79 24</a> · <a href="${SHOP.wa}" target="_blank" rel="noopener">WhatsApp</a></p>
     </div>`);
     bindFileShare(document.getElementById("qdone"), file.files[0], num);
-    if (payId === "enligne") payOnline(total, num, d);
+    if (payId === "sumup") document.getElementById("paynow-go").addEventListener("click", (e) => paySumup(e.currentTarget, total, num));
     document.getElementById("qdone").scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
-  /* Paiement en ligne (boutons PayPal : carte bancaire ou compte PayPal), montant TTC de la commande */
-  function payOnline(total, num, d) {
-    const box = document.getElementById("paynow-btns"), done = (ok, msg) => { document.getElementById("paynow").innerHTML = `<p class="paynow__t ${ok ? "is-ok" : "is-err"}">${msg}</p>`; };
-    const go = () => paypal.Buttons({
-      style: { layout: "vertical", label: "pay", shape: "pill" },
-      createOrder: (data, actions) => actions.order.create({ purchase_units: [{ reference_id: num, invoice_id: num, description: "Mauri Presse · commande " + num, amount: { currency_code: "EUR", value: total.toFixed(2) } }] }),
-      onApprove: (data, actions) => actions.order.capture().then((r) => {
-        done(true, `✓ Paiement de ${eur(total)} reçu, merci ! Votre commande ${num} part en fabrication après vérification de vos fichiers.`);
-        Account.addOrder({ type: "Paiement " + num, detail: "Payé en ligne · réf. " + r.id, total: eur(total) + " TTC" });
-        sendMail("✅ Paiement reçu " + num + " — " + d.nom, { numero: num, nom: d.nom, email: d.email, montant: eur(total) + " TTC", reference: r.id }).catch(() => {});
-      }),
-      onError: () => done(false, "Le paiement n'a pas abouti. Réessayez, ou réglez à l'atelier / par lien de paiement : 01 47 70 79 24."),
-    }).render(box);
-    if (window.paypal) return go();
-    const sc = document.createElement("script");
-    sc.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(SHOP.pay.paypalClient)}&currency=EUR&locale=fr_FR&intent=capture&enable-funding=card`;
-    sc.onload = go; sc.onerror = () => done(false, "Le paiement en ligne est momentanément indisponible : l'atelier vous envoie un lien de paiement.");
-    document.head.appendChild(sc);
+  /* Paiement par carte SumUp : le script Google crée la page de paiement SumUp (la clé secrète reste chez Google) */
+  async function paySumup(btn, total, num) {
+    const label = btn.innerHTML; btn.disabled = true; btn.textContent = "Ouverture du paiement sécurisé…";
+    try {
+      const retour = location.origin + location.pathname + "?paiement=" + encodeURIComponent(num);
+      const r = await fetch(SHOP.gasUrl, { method: "POST", body: JSON.stringify({ token: SHOP.gasToken, action: "sumup", amount: total.toFixed(2), reference: num, retour }) });
+      const j = await r.json();
+      if (!j.success || !j.url) throw new Error(j.message);
+      localStorage.setItem("mp_pay", JSON.stringify({ id: j.id, num, total }));
+      location.href = j.url;
+    } catch (err) {
+      btn.disabled = false; btn.innerHTML = label;
+      btn.insertAdjacentHTML("afterend", `<p class="paynow__t is-err">Le paiement en ligne est momentanément indisponible : l'atelier vous envoie un lien de paiement, ou réglez au retrait.</p>`);
+    }
   }
+  /* Retour de la page SumUp : on vérifie le paiement et on l'affiche */
+  if (params.get("paiement")) (async () => {
+    let p = {}; try { p = JSON.parse(localStorage.getItem("mp_pay")) || {}; } catch (e) {}
+    const box = document.createElement("div"); box.className = "form qdone"; f.hidden = true; f.after(box);
+    box.innerHTML = `<h2>Paiement <span>${esc(params.get("paiement"))}</span></h2><p class="qdone__lead">Vérification du paiement…</p>`;
+    let j = {};
+    try { j = await (await fetch(SHOP.gasUrl, { method: "POST", body: JSON.stringify({ token: SHOP.gasToken, action: "sumup-statut", id: p.id }) })).json(); } catch (e) {}
+    box.innerHTML = j.paid
+      ? `<span class="qdone__badge">✓ Paiement reçu</span><h2>Merci ! <span>${esc(p.num || "")}</span></h2><p class="qdone__lead">Votre paiement de <b>${eur(+j.amount || p.total || 0)} TTC</b> est bien reçu. L'atelier vérifie vos fichiers et lance l'impression.</p><div class="qdone__btns"><a class="btn btn--ghost" href="index.html">Retour à l'accueil</a></div>`
+      : `<span class="qdone__badge is-warn">⚠ Paiement non finalisé</span><h2>Commande <span>${esc(p.num || "")}</span></h2><p class="qdone__lead">Le paiement n'a pas été confirmé. Votre commande est bien enregistrée : réessayez, réglez au retrait, ou appelez-nous au <a href="tel:0147707924">01 47 70 79 24</a>.</p>${p.id && p.total ? `<div class="qdone__btns"><button class="btn btn--cyan" type="button" id="paynow-go">Réessayer le paiement · ${eur(p.total)} <span class="arrow">→</span></button></div>` : ""}`;
+    if (j.paid) localStorage.removeItem("mp_pay");
+    const retry = document.getElementById("paynow-go"); if (retry) retry.addEventListener("click", (e) => paySumup(e.currentTarget, p.total, p.num));
+  })();
 
   f.addEventListener("submit", async (e) => {
     e.preventDefault();

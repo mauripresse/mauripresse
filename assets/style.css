@@ -2332,4 +2332,18 @@ button.lineup__it:hover { transform: translateY(-4px); }
 .paynow { width: 100%; max-width: 460px; padding: 18px; border-radius: 18px; border: 1.5px solid var(--line); background: var(--white); }
 .paynow__t { margin: 0 0 12px; font-size: 15px; }
 .paynow__t.is-ok { color: #0a7a3a; font-weight: 600; margin: 0; }
-.paynow__t.is-err { color: #b3261e; margin: 0; }
+.paynow__t.is-err { color: #b3261e; margin: 10px 0 0; }
+.paynow__s { display: block; margin-top: 8px; font-size: 12px; color: var(--ink-soft); text-align: center; }
+
+/* Prix dégressifs : graphique lisible, adapté au nombre de quantités */
+.degr__chart { display: flex; flex-direction: column; gap: 22px; grid-template-columns: none; align-items: stretch; }
+.degr__top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; color: #fff; }
+.degr__top b { display: block; font-family: var(--display); font-size: 20px; font-weight: 700; }
+.degr__top small { display: block; margin-top: 4px; font-size: 12.5px; color: rgba(255,255,255,.6); }
+.degr__badge { flex: none; padding: 6px 12px; border-radius: 99px; background: var(--yellow, #ffd84d); color: var(--ink); font-family: var(--mono); font-size: 12px; font-weight: 600; }
+.degr__bars { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 14px; align-items: end; }
+.degr__chart .bar em { opacity: .75; font-size: 13px; color: #fff; text-align: center; line-height: 1.2; }
+.degr__chart .bar em small, .degr__chart .bar span small { display: block; font-size: 10.5px; opacity: .7; }
+.degr__chart .bar span { text-align: center; line-height: 1.35; font-size: 12px; }
+.degr__chart .bar.is-on em { opacity: 1; font-size: 15px; font-weight: 600; }
+.degr__chart .bar { cursor: pointer; }
