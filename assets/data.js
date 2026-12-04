@@ -710,11 +710,12 @@ const BAG_SVG = `<svg class="bph__svg" viewBox="0 0 400 500" role="img" aria-lab
     <path class="bph__handle bph__handle--front" d="M150 170 C 150 70, 230 70, 230 170" />
   </g>
 </svg>`;
-const BAG_PHOTO = "https://images.unsplash.com/photo-1616429368325-d5d7542b0ec3?auto=format&fit=crop&w=1000&q=80";
+/* Vraie photo (Unsplash, licence libre, usage commercial autorisé) : sac kraft vente à emporter, vu de face */
+const BAG_PHOTO = "https://images.unsplash.com/photo-1633414654227-2b5ea828b3ef?auto=format&fit=crop&crop=focalpoint&fp-x=0.527&fp-y=0.47&fp-z=1.05&w=800&h=1000&q=80";
 function bagPhotoHTML(o = {}) {
   const { color = "kraft", ink = "noir", side = "front", text = "Imprimerie · Paris 10e", back = "Merci & à bientôt !" } = o;
   return `<div class="bph" data-color="${color}" data-ink="${ink}" data-side="${side}">
-    ${BAG_SVG.replace(/bph(Face|Side|Shade)/g, "bph$1" + (++bagUid))}
+    <img class="bph__img" src="${BAG_PHOTO}" alt="Sac kraft à poignées plates, 26 × 17 × 29 cm">
     <div class="bph__print bph__print--front"><img data-bag-logo src="${IMG}mauri_logo.png" alt=""><span data-bag-text>${esc(text)}</span></div>
     <div class="bph__print bph__print--back"><b data-bag-back>${esc(back)}</b><img data-bag-logo src="${IMG}mauri_logo.png" alt=""></div>
     <span class="bph__side">Recto</span>

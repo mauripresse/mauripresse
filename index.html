@@ -9,13 +9,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=202612041524">
+<link rel="stylesheet" href="assets/style.css?v=202612041530">
 </head>
 <body>
 <div id="site-header"></div>
-<script src="assets/pxdata.js?v=202612041524"></script>
-<script src="assets/data.js?v=202612041524"></script>
-<script src="assets/app.js?v=202612041524"></script>
+<script src="assets/pxdata.js?v=202612041530"></script>
+<script src="assets/data.js?v=202612041530"></script>
+<script src="assets/app.js?v=202612041530"></script>
 
 <main>
 <!-- GRAND CARROUSEL -->
@@ -449,8 +449,8 @@
   document.querySelectorAll("[data-rollups-gallery]").forEach((el) => ["touchstart", "touchmove", "touchend"].forEach((ev) => el.addEventListener(ev, (e) => { if (el.scrollWidth > el.clientWidth + 2) e.stopPropagation(); }, { passive: true })));
   document.querySelectorAll("[data-flyers-line]").forEach((el) => { el.innerHTML = formatLineup("flyers", -1, [0, 2, 3, 4, 5]); link(el, "flyers"); });
   /* Sac kraft : deux exemples (brun et noir) */
-  document.querySelectorAll("[data-sac-pics]").forEach((el) => { el.innerHTML = `<div class="sacslide__duo">${bagPhotoHTML({ color: "kraft" })}${bagPhotoHTML({ color: "blanc", side: "back", back: "Bon appétit !" })}</div>
-      <div class="sacslide__legend"><span>Kraft brun · recto</span><span>Kraft blanc · verso</span></div>`;
+  document.querySelectorAll("[data-sac-pics]").forEach((el) => { el.innerHTML = `<div class="sacslide__duo">${bagPhotoHTML({ color: "kraft" })}${bagPhotoHTML({ color: "kraft", side: "back", back: "Bon appétit !" })}</div>
+      <div class="sacslide__legend"><span>Kraft brun · recto</span><span>Kraft brun · verso</span></div>`;
     el.querySelectorAll(".bph")[1].querySelector(".bph__side").textContent = "Verso";
     el.addEventListener("click", () => { location.href = "sac.html"; }); });
   /* Cartes de visite : les 4 formats du configurateur, sens / finition / coins au choix */
@@ -500,6 +500,6 @@
   fill(); update();
 })();
 </script>
-<script src="assets/home.js?v=202612041524"></script>
+<script src="assets/home.js?v=202612041530"></script>
 </body>
 </html>
