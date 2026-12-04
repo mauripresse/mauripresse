@@ -2398,8 +2398,15 @@ button.lineup__it:hover { transform: translateY(-4px); }
 .bph[data-color="blanc"] .bph__img { filter: grayscale(1) brightness(1.8) contrast(.78); }
 .bph .bph__print, .bph .bph__print--back { left: 21%; width: 58%; top: 37%; height: 33%; }
 /* Bannière : diapositive roll-up moins haute, pour que toutes les diapositives aient une hauteur proche */
-.hcar [data-rollups-gallery] .lineup { --kmax: 1.08px; }
+.hcar [data-rollups-gallery] .lineup { --kmax: 1.42px; }
 .hcar .rusec__facts { display: none; }
 @media (max-width: 720px) { .hcar [data-rollups-gallery] .lineup { --kmax: 1.42px; } }
 /* Flyers de la bannière : grands, mais jamais tout petits (minimum 5 px par cm → A3 de 210 px) */
 @media (min-width: 721px) { .hcar .rusec--slide .rusec__line.is-fly .lineup { --kmax: clamp(5px, calc((100vh - 540px) / 42), 12px); } }
+/* Moins d'espace vide : roll-up, sacs et cartes plus grands dans la bannière (ordinateur) */
+@media (min-width: 1021px) {
+  .hcar .sacslide { grid-template-columns: minmax(0, .8fr) minmax(0, 1.9fr); gap: clamp(20px, 2.6vw, 40px); }
+  .hcar .sacslide__duo { gap: 18px; }
+  .hcar .rusec__line.is-cards .lineup { --kmax: 38px; --g: 22px; }
+}
+@media (min-width: 1021px) { .hcar .sacslide__ok li { white-space: nowrap; font-size: 13.5px; } }
