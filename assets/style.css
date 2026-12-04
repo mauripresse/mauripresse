@@ -2327,3 +2327,9 @@ button.lineup__it:hover { transform: translateY(-4px); }
 
 /* Sac : verso toujours visible ; en recto seul, l'impression du verso est montrée en filigrane */
 .bph[data-rv="0"][data-side="back"] .bph__print--back { opacity: .28; }
+
+/* Paiement en ligne après la commande */
+.paynow { width: 100%; max-width: 460px; padding: 18px; border-radius: 18px; border: 1.5px solid var(--line); background: var(--white); }
+.paynow__t { margin: 0 0 12px; font-size: 15px; }
+.paynow__t.is-ok { color: #0a7a3a; font-weight: 600; margin: 0; }
+.paynow__t.is-err { color: #b3261e; margin: 0; }

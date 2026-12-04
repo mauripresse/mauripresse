@@ -9,13 +9,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=202612041025">
+<link rel="stylesheet" href="assets/style.css?v=202612041034">
 </head>
 <body>
 <div id="site-header"></div>
-<script src="assets/pxdata.js?v=202612041025"></script>
-<script src="assets/data.js?v=202612041025"></script>
-<script src="assets/app.js?v=202612041025"></script>
+<script src="assets/pxdata.js?v=202612041034"></script>
+<script src="assets/data.js?v=202612041034"></script>
+<script src="assets/app.js?v=202612041034"></script>
 
 <main>
   <section class="pagehead"><div class="wrap">
@@ -93,7 +93,9 @@
   const cart = params.get("panier") && window.Cart ? Cart.get() : [];
   const order = cart.length > 0, btn = f.querySelector("button");
   const cartHT = cart.reduce((s, l) => s + l.price, 0);
-  const pays = [{ id: "atelier", label: "Au retrait à l'atelier", hint: "CB ou espèces, 24 rue de Chabrol" }];
+  const pays = [];
+  if (SHOP.pay.paypalClient) pays.push({ id: "enligne", label: "Carte bancaire ou PayPal — payer maintenant", hint: "Paiement sécurisé · Visa, Mastercard, CB, PayPal" });
+  pays.push({ id: "atelier", label: "Au retrait à l'atelier", hint: "CB ou espèces, 24 rue de Chabrol" });
   if (SHOP.pay.stripe) pays.push({ id: "carte", label: "Carte bancaire en ligne", hint: "Paiement sécurisé Stripe" });
   if (SHOP.pay.paypal) pays.push({ id: "paypal", label: "PayPal", hint: "Compte PayPal ou carte" });
   if (order) {
@@ -113,7 +115,8 @@
     const body = `${order ? "Commande" : "Demande de devis"} ${num}\n\n` + lines.map(([k, v]) => `${k} : ${v}`).join("\n");
     const mailto = `mailto:${SHOP.mail}?subject=${encodeURIComponent((order ? "Commande " : "Demande de devis ") + num)}&body=${encodeURIComponent(body.slice(0, 1800))}`;
     const total = order ? cartHT * 1.2 : 0;
-    const payBtn = payId === "paypal" ? `<a class="btn btn--cyan" href="https://www.paypal.com/paypalme/${encodeURIComponent(SHOP.pay.paypal)}/${total.toFixed(2)}EUR" target="_blank" rel="noopener">Payer ${eur(total)} avec PayPal <span class="arrow">→</span></a>`
+    const payBtn = payId === "enligne" ? `<div class="paynow" id="paynow"><p class="paynow__t">Dernière étape : réglez <b>${eur(total)} TTC</b> pour lancer l'impression.</p><div id="paynow-btns"></div></div>`
+      : payId === "paypal" ? `<a class="btn btn--cyan" href="https://www.paypal.com/paypalme/${encodeURIComponent(SHOP.pay.paypal)}/${total.toFixed(2)}EUR" target="_blank" rel="noopener">Payer ${eur(total)} avec PayPal <span class="arrow">→</span></a>`
       : payId === "carte" ? `<a class="btn btn--cyan" href="${SHOP.pay.stripe}${SHOP.pay.stripe.includes("?") ? "&" : "?"}prefilled_email=${encodeURIComponent(d.email)}&client_reference_id=${encodeURIComponent(num)}" target="_blank" rel="noopener">Payer ${eur(total)} par carte <span class="arrow">→</span></a>` : "";
     f.hidden = true;
     f.insertAdjacentHTML("afterend", `<div class="form qdone" id="qdone">
@@ -129,7 +132,28 @@
       <p class="qdone__help">Une question ? <a href="tel:0147707924">01 47 70 79 24</a> · <a href="${SHOP.wa}" target="_blank" rel="noopener">WhatsApp</a></p>
     </div>`);
     bindFileShare(document.getElementById("qdone"), file.files[0], num);
+    if (payId === "enligne") payOnline(total, num, d);
     document.getElementById("qdone").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  /* Paiement en ligne (boutons PayPal : carte bancaire ou compte PayPal), montant TTC de la commande */
+  function payOnline(total, num, d) {
+    const box = document.getElementById("paynow-btns"), done = (ok, msg) => { document.getElementById("paynow").innerHTML = `<p class="paynow__t ${ok ? "is-ok" : "is-err"}">${msg}</p>`; };
+    const go = () => paypal.Buttons({
+      style: { layout: "vertical", label: "pay", shape: "pill" },
+      createOrder: (data, actions) => actions.order.create({ purchase_units: [{ reference_id: num, invoice_id: num, description: "Mauri Presse · commande " + num, amount: { currency_code: "EUR", value: total.toFixed(2) } }] }),
+      onApprove: (data, actions) => actions.order.capture().then((r) => {
+        done(true, `✓ Paiement de ${eur(total)} reçu, merci ! Votre commande ${num} part en fabrication après vérification de vos fichiers.`);
+        Account.addOrder({ type: "Paiement " + num, detail: "Payé en ligne · réf. " + r.id, total: eur(total) + " TTC" });
+        sendMail("✅ Paiement reçu " + num + " — " + d.nom, { numero: num, nom: d.nom, email: d.email, montant: eur(total) + " TTC", reference: r.id }).catch(() => {});
+      }),
+      onError: () => done(false, "Le paiement n'a pas abouti. Réessayez, ou réglez à l'atelier / par lien de paiement : 01 47 70 79 24."),
+    }).render(box);
+    if (window.paypal) return go();
+    const sc = document.createElement("script");
+    sc.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(SHOP.pay.paypalClient)}&currency=EUR&locale=fr_FR&intent=capture&enable-funding=card`;
+    sc.onload = go; sc.onerror = () => done(false, "Le paiement en ligne est momentanément indisponible : l'atelier vous envoie un lien de paiement.");
+    document.head.appendChild(sc);
   }
 
   f.addEventListener("submit", async (e) => {

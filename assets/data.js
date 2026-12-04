@@ -46,8 +46,10 @@ const SHOP = {
   /* Réception des formulaires (FormSubmit). Après activation, on peut remplacer l'adresse par la clé fournie. */
   formKey: "",
   /* Paiement en ligne : à remplir quand les comptes existent (sinon seul le paiement à l'atelier est proposé).
-     paypal = identifiant PayPal.me ; stripe = lien de paiement Stripe (Payment Link). */
-  pay: { paypal: "", stripe: "" },
+     paypalClient = « Client ID » du compte PayPal Business (developer.paypal.com → Apps & Credentials → Live) :
+       le client paie sur le site, par carte bancaire ou PayPal, et l'argent arrive sur le compte PayPal Business.
+     paypal = identifiant PayPal.me (solution de secours) ; stripe = lien de paiement Stripe (Payment Link). */
+  pay: { paypalClient: "", paypal: "", stripe: "" },
   /* Clé Web3Forms (gratuite, à créer sur web3forms.com avec mauripresse24@gmail.com). Si elle est remplie, elle remplace FormSubmit. */
   web3key: "201a0977-4e64-461e-9be9-fd89c3eef3d6",
   /* Passer à true quand l'abonnement Web3Forms Pro est actif : les fichiers partent alors directement dans l'e-mail. */
@@ -967,4 +969,40 @@ function pxGrid(F) {
   ["", "spi", "dcc", "cr"].forEach((k, i) => { if (k && RL.options[i]) RL.options[i].px = k; });
   B.groups.find((g) => g.id === "pages").options[3].label = "48 pages";
   wire("brochures", (s, ch) => "s" + s + "_" + ci(B, "pages", ch));
+})();
+/* Papeterie, PLV et packaging : relevés Pixartprinting du 04/12/2026 (prix barrés, HT). Plaque gravée, vergé,
+   sac kraft (page dédiée) et options spéciales : sur devis. */
+(() => {
+  if (typeof PXDATA === "undefined") return;
+  const wire = (fk, key) => { const d = PXDATA[fk], F = FORMATS[fk]; if (!d || !F) return; F.px = { qty: d.qty, days: d.days, t: d.t, r: {}, kd: d.kd, key }; F.qty = d.qty; pxGrid(F); };
+  const ci = (F, id, ch) => { const i = F.groups.findIndex((g) => g.id === id); return i < 0 ? 0 : ch[i] || 0; };
+  /* Papeterie : carte DL = flyer DL 350 g ; enveloppe DL (C6/5) offset 90 g quadri ; en-tête A4 offset 90 g ou Extraprint 100 g */
+  const P = FORMATS.papeterie;
+  P.sizes[1].hint = "DL 23 × 11 cm · quadri recto";
+  P.groups = [{ id: "papier", label: "Papier (en-tête A4)", options: [{ label: "Offset 90 g", hint: "Classique, non couché" }, { label: "Extraprint 100 g", hint: "Blanc, lisse et mat" }, { label: "Vergé premium", quote: true }] }];
+  const DL = FLY_GRID.byPaper && FLY_GRID.byPaper[3] && FLY_GRID.byPaper[3][2];
+  if (DL) { const fq = FLY_GRID.qty; PXDATA.papeterie.t.s0 = PXDATA.papeterie.qty.map((q) => DL[fq.indexOf(q)] || [null, null, null]); PXDATA.papeterie.kd = Object.assign({ s0: [2, 3, 5] }, PXDATA.papeterie.kd); }
+  wire("papeterie", (s, ch) => (s === 2 ? (ci(P, "papier", ch) === 2 ? "devis" : "s2_" + ci(P, "papier", ch)) : "s" + s));
+  /* PLV */
+  const L = FORMATS.plv;
+  L.sizes = [
+    { label: "Chevalet 40 × 60", w: 40, h: 60, hint: "Alu 3 mm · recto/verso" },
+    { label: "Stop-trottoir", w: 60, h: 85, hint: "60 × 85 cm · alu, recto/verso · le plus commandé", star: true },
+    { label: "Stop-trottoir lesté", w: 60, h: 85, hint: "60 × 85 cm · extérieur, base lestée" },
+    { label: "Panneau sur pied", w: 50, h: 100, hint: "50 × 100 cm · intérieur" },
+    { label: "Totem 80 × 120", w: 80, h: 120, hint: "Panneau sur pied · intérieur" },
+    { label: "Comptoir", w: 100, h: 100, hint: "Carton · 100 × 36 × 100 cm" },
+  ];
+  L.defSize = 1;
+  L.groups = [{ id: "fichier", label: "Fichier", options: [{ label: "Je fournis mon fichier" }, { label: "Création par nos graphistes", quote: true }] }];
+  wire("plv", (s, ch) => (ci(L, "fichier", ch) ? "devis" : "s" + s));
+  /* Packaging */
+  const K = FORMATS.packaging;
+  K.sizes[0] = { label: "Boîte 10 × 10", w: 10, h: 10, hint: "Boîte postale 10 × 10 × 5 cm" };
+  K.sizes[1].hint = "Voir la page Sac kraft · sur devis ici";
+  K.sizes[2] = { label: "Boîte 30 × 20", w: 30, h: 20, hint: "Boîte postale 30 × 20 × 10 cm", star: true };
+  K.sizes[3].hint = "38 × 42 cm · coton, logo 1 couleur";
+  K.defSize = 2;
+  K.groups = [{ id: "marquage", label: "Marquage", options: [{ label: "Logo (zone centrée)", hint: "Boîtes : quadri · tote bag : 1 couleur" }, { label: "Impression tout autour", quote: true }] }];
+  wire("packaging", (s, ch) => (ci(K, "marquage", ch) ? "devis" : "s" + s));
 })();
