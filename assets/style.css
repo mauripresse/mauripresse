@@ -2347,3 +2347,26 @@ button.lineup__it:hover { transform: translateY(-4px); }
 .degr__chart .bar span { text-align: center; line-height: 1.35; font-size: 12px; }
 .degr__chart .bar.is-on em { opacity: 1; font-size: 15px; font-weight: 600; }
 .degr__chart .bar { cursor: pointer; }
+
+/* Sac dessiné (remplace la photo) : couleurs, poignées torsadées, recto / verso */
+.bph { --bag: #c08f5a; --bag-d: #9c6d3c; --bag-l: #d4a571; background: radial-gradient(120% 90% at 50% 25%, #fbf8f2 0%, #ece6da 100%); }
+.bph[data-color="blanc"] { --bag: #f1ede4; --bag-d: #d3ccbd; --bag-l: #fbf9f4; }
+.bph[data-color="noir"] { --bag: #2b2b31; --bag-d: #18181c; --bag-l: #3b3b43; }
+.bph__svg { position: absolute; inset: 0; width: 100%; height: 100%; transition: transform .6s cubic-bezier(.2,.8,.2,1); }
+.bph[data-side="back"] .bph__svg { transform: scaleX(-1); }
+.bph__handle { fill: none; stroke: var(--bag-d); stroke-width: 9; stroke-linecap: round; stroke-dasharray: 6 3; }
+.bph__handle--front { stroke: var(--bag); stroke-dasharray: 7 2.5; filter: drop-shadow(0 1px 0 rgba(0,0,0,.25)); }
+.bph .bph__print { top: 41%; height: 40%; left: 23.5%; width: 48%; }
+.bph .bph__print--back { left: 28.5%; }
+.bph[data-ink="blanc"] .bph__print { mix-blend-mode: normal; }
+.bph[data-ink="blanc"] .bph__print img { filter: brightness(0) invert(1); opacity: .95; }
+.bph[data-ink="blanc"] .bph__print span, .bph[data-ink="blanc"] .bph__print b { color: #fff; opacity: .95; }
+.bph[data-color="noir"]:not([data-ink="blanc"]) .bph__print { mix-blend-mode: normal; }
+.bph[data-color="noir"][data-ink="noir"] .bph__print img { filter: brightness(0) invert(.15); }
+
+/* Bannière : flèches fixes au milieu des bords gauche et droit (loin des boutons E-mail / WhatsApp) */
+.hcar__slide { align-self: stretch; }
+.hcar__arrow, .hcar__arrow--prev, .hcar__arrow--next { top: 50%; bottom: auto; transform: translateY(-50%); }
+.hcar__arrow:hover { transform: translateY(-50%) scale(1.06); }
+.hcar__arrow--prev { left: 14px; right: auto; } .hcar__arrow--next { right: 14px; left: auto; }
+@media (max-width: 720px) { .hcar__arrow--prev { left: 8px; right: auto; } .hcar__arrow--next { right: 8px; left: auto; } .hcar__arrow { top: 50%; bottom: auto; } }

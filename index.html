@@ -9,13 +9,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=202612041050">
+<link rel="stylesheet" href="assets/style.css?v=202612041502">
 </head>
 <body>
 <div id="site-header"></div>
-<script src="assets/pxdata.js?v=202612041050"></script>
-<script src="assets/data.js?v=202612041050"></script>
-<script src="assets/app.js?v=202612041050"></script>
+<script src="assets/pxdata.js?v=202612041502"></script>
+<script src="assets/data.js?v=202612041502"></script>
+<script src="assets/app.js?v=202612041502"></script>
 
 <main>
 <!-- GRAND CARROUSEL -->
@@ -31,7 +31,7 @@
             <h2>Le roll-up imprimé en 24h, <em>livré dans la journée.</em></h2>
             <p class="rusec__lead">Le support star des salons, vitrines et événements. Structure aluminium rétractable, bâche haute définition anti-froissement, housse de transport incluse.</p>
           </div>
-          <div class="rusec__price"><small>À partir de</small><b>79,99 €</b><span>HT · 80 × 200 cm · 5 tailles</span></div>
+          <div class="rusec__price"><small>À partir de</small><b>99,99 €</b><span>HT · 85 × 200 cm · 5 tailles</span></div>
         </div>
         <div class="rusec__line" data-rollups-gallery></div>
         <ul class="rusec__facts">
@@ -87,7 +87,7 @@
         <h2>Vos flyers du A6 au A3, <em>imprimés à Paris.</em></h2>
         <p class="rusec__lead">Pour vos ouvertures, événements et opérations commerciales. Papier brillant ou mat, recto ou recto/verso, retrait le jour même.</p>
       </div>
-      <div class="rusec__price"><small>À partir de</small><b>27,09 €</b><span>HT · 100 flyers</span></div>
+      <div class="rusec__price"><small>À partir de</small><b>28,44 €</b><span>HT · 100 flyers</span></div>
     </div>
     <div class="rusec__line is-fly" data-flyers-line></div>
     <div class="hero__cta"><a class="btn btn--yellow" href="format.html?p=flyers">Choisir mon format <span class="arrow">→</span></a><a class="btn btn--light" href="categorie.html?c=flyers-tracts">Voir les flyers</a></div>
@@ -383,7 +383,7 @@
 /* Catalogue de l'accueil : huit familles, une photo et un prix chacune */
 (() => {
   const SHOW = ["roll-up-kakemono", "cartes-de-visite", "flyers-tracts", "depliants-plaquettes", "affiche-poster", "etiquettes-autocollants", "vinyle-adhesif", "signaletique-enseignes", "objets-packaging"];
-  const FROM = { "cartes-de-visite": fromPrice("classic"), "flyers-tracts": 27.09, "roll-up-kakemono": 79.99, "objets-packaging": 99.99 }; /* prix « dès » du site officiel */
+  const FROM = { "cartes-de-visite": fromPrice("classic"), "flyers-tracts": FORMATS.flyers.from, "roll-up-kakemono": 99.99, "objets-packaging": 99.99 }; /* prix « dès » du site officiel */
   document.getElementById("cats").innerHTML = SHOW.map((id, i) => {
     const c = CATS.find((x) => x.id === id), k = FROM[id];
     return `<a class="shopcard${i === 0 ? " shopcard--big" : ""}${i >= 7 ? " shopcard--extra" : ""}" href="categorie.html?c=${id}">
@@ -422,7 +422,8 @@
     const nz = Math.max(min, Math.min(1, avail / nat));
     if (Math.abs(nz - z) > 0.01) { el.style.zoom = nz; if (el.classList.contains("rusec--slide")) el.style.width = (100 / nz) + "%"; }
   }
-  function fit() { slides.forEach(fitSlide); track.style.height = slides[cur].offsetHeight + "px"; }
+  /* Hauteur fixe = la plus grande diapositive : les flèches ne bougent plus d'une diapositive à l'autre */
+  function fit() { slides.forEach(fitSlide); track.style.height = Math.max(...slides.map((s) => s.offsetHeight)) + "px"; }
   if (window.ResizeObserver) { const ro = new ResizeObserver(() => fit()); slides.forEach((s) => ro.observe(s)); }
   window.addEventListener("resize", fit);
   const play = () => { if (still) return; clearInterval(timer); timer = setInterval(() => go(cur + 1), 6500); };
@@ -498,6 +499,6 @@
   fill(); update();
 })();
 </script>
-<script src="assets/home.js?v=202612041050"></script>
+<script src="assets/home.js?v=202612041502"></script>
 </body>
 </html>

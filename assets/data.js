@@ -169,14 +169,14 @@ const PRODUCTS = {
 const CATS = [
   { id: "reprographie", name: "Reprographie", blurb: "Copies, impressions et reliures minute.", items: ["Photocopie", "Impression", "Reliures", "Scan et numérisation", "Plastification"] },
   { id: "cartes-de-visite", name: "Cartes de visite", blurb: "Classiques, pelliculées, Deluxe ou PVC.", items: [{ n: "Cartes de visite classiques", p: "cartes" }, { n: "Cartes de Visite Classic", p: "classic" }, "Cartes de visite pelliculées", "Cartes de fidélité", "Cartes de visite finitions Deluxe", "Cartes de visite en PVC", "Cartes de correspondance", "Cartes postales"] },
-  { id: "flyers-tracts", name: "Flyers & tracts", blurb: "Du A6 au A3, pour vos événements et opérations commerciales.", items: [{ n: "Flyers & tracts", from: 27.09, f: "flyers" }, { n: "Flyer A6", f: "flyers", t: 0 }, { n: "Flyer 10×15 cm", f: "flyers", t: 1 }, { n: "Flyer DL 10×21 cm", f: "flyers", t: 2 }, { n: "Flyer A5", f: "flyers", t: 3 }, { n: "Flyer A4", f: "flyers", t: 4 }, { n: "Flyer A3", f: "flyers", t: 5 }] },
+  { id: "flyers-tracts", name: "Flyers & tracts", blurb: "Du A6 au A3, pour vos événements et opérations commerciales.", items: [{ n: "Flyers & tracts", from: 28.44, f: "flyers" }, { n: "Flyer A6", f: "flyers", t: 0 }, { n: "Flyer 10×15 cm", f: "flyers", t: 1 }, { n: "Flyer DL 10×21 cm", f: "flyers", t: 2 }, { n: "Flyer A5", f: "flyers", t: 3 }, { n: "Flyer A4", f: "flyers", t: 4 }, { n: "Flyer A3", f: "flyers", t: 5 }] },
   { id: "depliants-plaquettes", name: "Dépliants & plaquettes", blurb: "1, 2 ou 3 plis pour vos présentations.", items: [{ n: "Dépliant 1 pli", f: "depliants", t: 0 }, { n: "Dépliant 2 plis roulés", f: "depliants", t: 2 }, { n: "Dépliant 2 plis accordéon", f: "depliants", t: 3 }] },
   { id: "catalogue-brochures", name: "Catalogues & brochures", blurb: "Agrafé, spirale, dos carré collé.", items: ["Brochure agrafée", "Spirale métallique", "Dos carré collé", "Couverture rigide"] },
   { id: "affiche-poster", name: "Affiches & posters", blurb: "À l'unité ou en série, jusqu'à l'Abribus.", items: ["Affiches à l'unité", "Affiches petit format", "Affiche grand format", "Affiche Abribus", "Affiche dos bleu", "Affiche fluo", "Affiche autocollante", "Affiche backlight"] },
   { id: "papeterie-bureautique", name: "Papeterie & bureautique", blurb: "En-têtes, administratif, plaques gravées.", items: ["Bureautique", "Administratif", "Plaque gravure"] },
   { id: "etiquettes-autocollants", name: "Étiquettes & autocollants", blurb: "Rouleaux, holographiques, imperméables.", items: ["Étiquettes en rouleau standards", "Étiquettes en plastique", "Étiquettes en papier", "Étiquettes avec finitions spéciales", "Étiquettes holographiques", "Étiquettes Premium", "Étiquettes imperméables", "Étiquettes repositionnables"] },
   { id: "vinyle-adhesif", name: "Vinyle adhésif", blurb: "Vitrines, murs, sols et véhicules.", items: ["Adhésifs pour vitrines", "Adhésifs muraux", "Adhésifs pour voitures et motos", "Covering voiture", "Adhésif pour sols", "Lettrage adhésif", "Adhésif vinyle transparent", "Adhésifs dépoli", "Adhésifs microperforé", "Vitrophanie"] },
-  { id: "roll-up-kakemono", name: "Roll-up & kakémono", blurb: "Imprimé en 24h, livré dans la journée.", items: [{ n: "Roll-up 80 × 200 cm · Classique", from: 79.99, f: "rollup", t: 0, x: 1 }, { n: "Roll-up 100 × 200 cm · Large", f: "rollup", t: 1, x: 1 }, { n: "Roll-up 120 × 200 cm · XL", f: "rollup", t: 2, x: 1 }, { n: "Roll-up 150 × 200 cm · XXL", f: "rollup", t: 3, x: 1 }, { n: "Roll-up 200 × 200 cm · Géant", f: "rollup", t: 4, x: 1 }] },
+  { id: "roll-up-kakemono", name: "Roll-up & kakémono", blurb: "Imprimé en 24h, livré dans la journée.", items: [{ n: "Roll-up 85 × 200 cm · Classique", from: 99.99, f: "rollup", t: 0, x: 1 }, { n: "Roll-up 100 × 200 cm · Large", f: "rollup", t: 1, x: 1 }, { n: "Roll-up 120 × 200 cm · XL", f: "rollup", t: 2, x: 1 }, { n: "Roll-up 150 × 200 cm · XXL", f: "rollup", t: 3, x: 1 }, { n: "Roll-up 200 × 200 cm · Géant", f: "rollup", t: 4, x: 1 }] },
   { id: "signaletique-enseignes", name: "Signalétique & enseignes", blurb: "Enseignes, bâches et plaques pro.", items: ["Enseignes extérieures", "Bâches & banderoles PVC", "Plaques professionnelles laiton / alu"] },
   { id: "support-rigide", name: "Supports rigides", blurb: "Panneaux rigides sur mesure.", items: ["Panneaux & supports rigides"] },
   { id: "plv-expo", name: "PLV & expo", blurb: "Stands, présentoirs et PLV.", items: ["PLV, stands & expo"] },
@@ -356,7 +356,7 @@ const Account = {
    Le client choisit une taille (dessinée à l'échelle) et ses options.
    Un prix n'est affiché que s'il est connu ; sinon la demande part en devis. */
 const RU_SIZES = [
-  { w: 80, h: 200, name: "Classique", use: "Le plus commandé", price: 79.99, star: true },
+  { w: 85, h: 200, name: "Classique", use: "Le plus commandé", price: 99.99, star: true },
   { w: 100, h: 200, name: "Large", use: "Salon, accueil" },
   { w: 120, h: 200, name: "XL", use: "Fond de stand" },
   { w: 150, h: 200, name: "XXL", use: "Mur d'image" },
@@ -687,11 +687,33 @@ function bag3dDrag(root, onTurn) {
 /* ---------- Sac kraft sur une vraie photo (le logo est incrusté sur la face) ---------- */
 SAC.colors = SAC.colors.filter((c) => c.id !== "noir");
 SAC.inks = SAC.inks.filter((c) => c.id !== "blanc");
+/* Sac dessiné (vue de trois quarts) : la couleur suit data-color ; au verso le sac est retourné. */
+const BAG_SVG = `<svg class="bph__svg" viewBox="0 0 400 500" role="img" aria-label="Sac papier à poignées torsadées, 26 × 17 × 29 cm">
+  <defs>
+    <linearGradient id="bphFace" x1="0" x2="1"><stop offset="0" stop-color="var(--bag-l)"/><stop offset=".55" stop-color="var(--bag)"/><stop offset="1" stop-color="var(--bag)"/></linearGradient>
+    <linearGradient id="bphSide" x1="0" x2="1"><stop offset="0" stop-color="var(--bag-d)"/><stop offset="1" stop-color="var(--bag)"/></linearGradient>
+    <linearGradient id="bphShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".14"/></linearGradient>
+  </defs>
+  <ellipse cx="215" cy="452" rx="150" ry="16" fill="#000" opacity=".16"/>
+  <g class="bph__bag">
+    <path class="bph__handle" d="M135 150 C 135 40, 245 40, 245 150" />
+    <path d="M290 150 L 335 168 L 335 438 L 290 446 Z" fill="url(#bphSide)"/>
+    <path d="M290 150 L 312 159 L 312 196 L 290 188 Z" fill="var(--bag-d)" opacity=".55"/>
+    <path d="M290 300 L 335 318 M290 300 L 335 296" stroke="var(--bag-d)" stroke-width="1.5" opacity=".6"/>
+    <rect x="90" y="150" width="200" height="296" fill="url(#bphFace)"/>
+    <rect x="90" y="150" width="200" height="38" fill="var(--bag-l)"/>
+    <line x1="90" y1="188" x2="290" y2="188" stroke="var(--bag-d)" stroke-width="1.5" opacity=".7"/>
+    <rect x="90" y="150" width="200" height="296" fill="url(#bphShade)"/>
+    <path d="M90 420 L 290 420" stroke="var(--bag-d)" stroke-width="1" opacity=".5"/>
+    <circle cx="150" cy="170" r="4" fill="var(--bag-d)"/><circle cx="230" cy="170" r="4" fill="var(--bag-d)"/>
+    <path class="bph__handle bph__handle--front" d="M150 170 C 150 70, 230 70, 230 170" />
+  </g>
+</svg>`;
 const BAG_PHOTO = "https://images.unsplash.com/photo-1616429368325-d5d7542b0ec3?auto=format&fit=crop&w=1000&q=80";
 function bagPhotoHTML(o = {}) {
   const { color = "kraft", ink = "noir", side = "front", text = "Imprimerie · Paris 10e", back = "Merci & à bientôt !" } = o;
   return `<div class="bph" data-color="${color}" data-ink="${ink}" data-side="${side}">
-    <img class="bph__img" src="${BAG_PHOTO}" alt="Sac kraft à poignées torsadées, 26 × 17 × 29 cm">
+    ${BAG_SVG}
     <div class="bph__print bph__print--front"><img data-bag-logo src="${IMG}mauri_logo.png" alt=""><span data-bag-text>${esc(text)}</span></div>
     <div class="bph__print bph__print--back"><b data-bag-back>${esc(back)}</b><img data-bag-logo src="${IMG}mauri_logo.png" alt=""></div>
     <span class="bph__side">Recto</span>
@@ -824,6 +846,14 @@ FLY_GRID.byPaper = [
     [[75.95,66.4,54.58],[113.31,99.06,81.42],[158.96,138.97,114.23],[231.94,202.77,166.66],[494.28,432.13,355.17],[1013,885.62,727.91],[null,null,1056.06],[null,null,1384.2],[null,null,2147.9],[null,null,2838.73],[null,null,4211.73]]
   ],
 ];
+/* Marge Mauri Presse : tous les prix relevés chez Pixartprinting (flyers, cartes, dépliants, affiches, étiquettes,
+   vinyle, bâches, panneaux, brochures, papeterie, PLV, packaging) sont augmentés de 5 %. Roll-up et sac kraft : prix fixes. */
+const PX_MARGE = 1.05;
+const pxMarge = (rows) => rows.map((r) => r.map((v) => (v == null ? v : Math.round(v * PX_MARGE * 100) / 100)));
+FLY_GRID.byPaper = FLY_GRID.byPaper.map((g) => (g === FLY_GRID.byFormat ? g : g.map(pxMarge)));
+FLY_GRID.byFormat = FLY_GRID.byFormat.map(pxMarge);
+if (FLY_GRID.byPaper[1] !== FLY_GRID.byFormat) FLY_GRID.byPaper[1] = FLY_GRID.byFormat;
+if (typeof PXDATA !== "undefined") Object.values(PXDATA).forEach((d) => { if (d.t) Object.keys(d.t).forEach((k) => { d.t[k] = pxMarge(d.t[k]); }); });
 FLY_GRID.apply = (sizeIdx, rectoVerso, paperIdx) => {
   const grid = FLY_GRID.byPaper[paperIdx == null ? 1 : paperIdx] || FLY_GRID.byFormat;
   const rows = grid[sizeIdx] || grid[3];
@@ -845,6 +875,7 @@ const CARD_PX = {
   fmt: [[[29.77, 23.39, 18.98], [30.88, 24.26, 19.69], [32.72, 25.71, 21.85], [36.41, 28.61, 24.32], [47.47, 37.3, 33.14]], [[33.66, 26.45, 24.04], [35.67, 28.02, 25.48], [39.69, 31.18, 28.35], [51.74, 40.66, 36.96], [71.23, 55.97, 50.88]], [[34.28, 26.93, 24.48], [36.32, 28.54, 25.94], [40.41, 31.75, 28.87], [52.69, 41.4, 37.64], [72.54, 57, 51.82]], [[30.88, 24.26, 22.06], [32.72, 25.71, 23.37], [36.41, 28.61, 26.01], [47.47, 37.3, 33.91], [65.35, 51.35, 46.68]]],
   r: {"l_mat1": [[1.4179, 1.4177, 1.5885], [1.4061, 1.4064, 1.5754], [1.4691, 1.4691, 1.5712], [1.5946, 1.5945, 1.7052], [1.7535, 1.7534, 1.7942]], "l_soft1": [[1.788, 1.7879, 2.0032], [1.7668, 1.7671, 1.9792], [1.846, 1.846, 1.9744], [2.0044, 2.0042, 2.1435], [2.4605, 2.4603, 2.5175]], "l_bri2": [[1.4286, 1.4288, 1.6006], [1.422, 1.4221, 1.5932], [1.5755, 1.5753, 1.6851], [1.8075, 1.8074, 1.933], [2.2562, 2.256, 2.3084]], "l_mat2": [[1.4286, 1.4288, 1.6006], [1.422, 1.4221, 1.5932], [1.5755, 1.5753, 1.6851], [1.8075, 1.8074, 1.933], [2.2562, 2.256, 2.3084]], "l_soft2": [[1.8105, 1.8106, 2.0285], [1.8993, 1.8994, 2.1275], [2.2127, 2.2124, 2.3666], [2.641, 2.6407, 2.824], [3.4715, 3.4713, 3.5519]], "g300": [[0.9966, 0.9966, 0.9963], [0.9916, 0.9918, 0.9914], [0.9844, 0.9844, 0.9844], [0.9717, 0.9717, 0.9716], [0.9459, 0.9458, 0.946]], "g250": [[1.0208, 1.0209, 1.0205], [1.0278, 1.028, 1.0767], [1.0529, 1.0529, 1.0531], [1.1692, 1.1692, 1.222], [1.182, 1.1818, 1.2094]], "g130": [[1.003, 1.003, 1.0032], [0.9938, 0.9938, 1.0411], [0.9887, 0.9887, 0.9886], [1.025, 1.0248, 1.0711], [0.9732, 0.9732, 0.9958]], "recycle": [[1.2405, 1.2407, 1.3899], [1.3251, 1.3256, 1.4845], [1.4542, 1.4539, 1.5556], [1.6723, 1.6721, 1.7887], [2.1241, 2.1239, 2.1732]], "havane": [[1.2553, 1.2552, 1.4062], [1.3611, 1.3611, 1.5246], [1.5214, 1.5212, 1.6275], [1.7935, 1.7931, 1.9178], [2.356, 2.3558, 2.4104]], "round": [[1.7071, 1.7071, 1.9125], [1.7302, 1.7304, 1.9385], [1.7659, 1.7658, 1.8888], [1.8259, 1.8256, 1.9527], [1.6863, 1.6861, 1.7254]], "vernis": [[1.4734, 1.4733, 1.4733], [1.5628, 1.5629, 1.5625], [1.6938, 1.6938, 1.694], [1.9046, 1.9048, 1.9044], [2.5026, 2.5028, 2.5024]], "or": [[1.6114, 1.6116, 1.6116], [1.6098, 1.6098, 1.6094], [1.6071, 1.607, 1.6072], [1.603, 1.6033, 1.6029], [1.5322, 1.5322, 1.532]]},
 };
+CARD_PX.fmt = CARD_PX.fmt.map(pxMarge);
 const FIN_PX = [{ label: "Sans pelliculage" }, { label: "Pelliculage mat soft-touch (recto)", hint: "Toucher velours", px: "l_soft1" }, { label: "Pelliculage brillant (recto/verso)", hint: "Couleurs éclatantes", px: "l_bri2" },
   { label: "Pelliculage mat (recto)", px: "l_mat1" }, { label: "Pelliculage mat (recto/verso)", px: "l_mat2" }, { label: "Pelliculage soft-touch (recto/verso)", px: "l_soft2" },
   { label: "Vernis sélectif 3D", hint: "Relief brillant au toucher", px: "vernis" }, { label: "Dorure or 3D", hint: "Effet métallisé en relief", px: "or" }];
