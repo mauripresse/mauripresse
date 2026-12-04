@@ -1814,6 +1814,7 @@ button.lineup__it:hover { transform: translateY(-4px); }
   .sz { padding: 10px; }
   .sz__pic { height: 80px; }
   .revs__list { grid-template-columns: 1fr; }
+  .revs__list .rev:nth-child(n+4) { display: none; }
   .rusec__line { padding: 16px 6px 0; margin: 18px 0 14px; }
   .folds { gap: 12px; }
 }
@@ -2323,3 +2324,6 @@ button.lineup__it:hover { transform: translateY(-4px); }
 .paysum__ttc b { font-family: var(--display); font-size: 30px; }
 .pgrid__note { display: block; margin-top: 7px; font-size: 10.5px; line-height: 1.35; color: rgba(255,255,255,.75); font-family: var(--body); }
 .recap__date small { display: block; margin-top: 4px; font-size: 12px; color: var(--ink-soft); }
+
+/* Sac : verso toujours visible ; en recto seul, l'impression du verso est montrée en filigrane */
+.bph[data-rv="0"][data-side="back"] .bph__print--back { opacity: .28; }

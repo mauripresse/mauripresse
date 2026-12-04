@@ -428,19 +428,58 @@ const rollupSized = (i, s) => `<div class="rusz" style="--w:${s.w};--h:${s.h}">$
 const PERSON_SVG = '<svg class="person" viewBox="0 0 40 170" aria-hidden="true"><circle cx="20" cy="12" r="10"/><path d="M8 28h24l3 60h-7l-1 80h-9l-1-55-1 55h-9l-1-80H5z"/></svg>';
 
 /* ---------- Avis clients (avis Google réels de Mauri Presse, relevés le 16/11/2026) ---------- */
-const REVIEWS = {
-  rating: "4,9", count: 77,
-  url: "https://www.google.com/maps/place/Mauri+Presse/@48.8768922,2.353372,17z",
-  list: [
-    { name: "Sarah O.", when: "octobre 2026", text: "Vraiment génial : les impressions sont de très belle qualité et l'équipe est très pro et très agréable !" },
-    { name: "Alicia T.", when: "août 2026", text: "Service et qualité au rendez-vous ! Merci encore, les stickers ont fait sensation ! Je recommande à 100%", tag: "etiquettes-autocollants" },
-    { name: "Louise R.", when: "mai 2026", text: "Le rendu de mes menus de mariage est super ! L'accompagnement de l'équipe était très à l'écoute et aidant.", tag: "flyers-tracts" },
-  ],
+/* Avis Google : valeurs de secours ; assets/avis.json (mis à jour automatiquement) les remplace au chargement.
+   Seuls les meilleurs avis (5 étoiles, avec un vrai texte) sont affichés. */
+let REVIEWS = {
+ "rating": "4,9",
+ "count": 80,
+ "url": "https://www.google.com/maps/place/Mauri+Presse/@48.8768922,2.353372,17z",
+ "list": [
+  {
+   "name": "Ismael B.",
+   "when": "novembre 2026",
+   "text": "J'ai imprimé deux roll-up en urgence avec Mauri Presse : l'accueil est chaleureux, le service est rapide, la qualité est excellente. Je recommande.",
+   "tag": "roll-up-kakemono"
+  },
+  {
+   "name": "Sarah O.",
+   "when": "octobre 2026",
+   "text": "Vraiment génial : les impressions sont de très belle qualité et l'équipe est très pro et très agréable !"
+  },
+  {
+   "name": "Alicia T.",
+   "when": "septembre 2026",
+   "text": "Service et qualité au rendez-vous ! Merci encore, les stickers ont fait sensation ! Je recommande à 100%",
+   "tag": "etiquettes-autocollants"
+  },
+  {
+   "name": "Wissem A.",
+   "when": "juin 2026",
+   "text": "Franchement excellent, rien à redire : le service est rapide, les personnes sont bienveillantes. Je recommande à 200 % ! La qualité est vraiment super pour un très bon prix."
+  },
+  {
+   "name": "Louise R.",
+   "when": "juin 2026",
+   "text": "Le rendu de mes menus de mariage est super ! Je suis très contente du résultat et l'accompagnement de l'équipe était très à l'écoute et aidant.",
+   "tag": "flyers-tracts"
+  },
+  {
+   "name": "Skaytira",
+   "when": "septembre 2026",
+   "text": "Génial ! Vous pouvez imprimer vos affiches pour moins de 15 € ici, les gars sont super sympas !",
+   "tag": "affiche-poster"
+  }
+ ]
 };
+fetch("assets/avis.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).then((d) => {
+  if (!d || !d.list || !d.list.length) return;
+  REVIEWS = Object.assign({}, REVIEWS, d, { url: REVIEWS.url });
+  document.querySelectorAll(".revs").forEach((el) => { el.outerHTML = reviewsHTML(el.dataset.cat || undefined); });
+}).catch(() => {});
 function reviewsHTML(catId) {
-  const l = [...REVIEWS.list].sort((a, b) => (b.tag === catId) - (a.tag === catId));
+  const l = [...REVIEWS.list].filter((r) => !r.stars || r.stars >= 5).sort((a, b) => (b.tag === catId) - (a.tag === catId)).slice(0, 6);
   const stars = '<span class="stars" aria-label="5 étoiles sur 5">★★★★★</span>';
-  return `<section class="revs" aria-labelledby="revs-t">
+  return `<section class="revs" data-cat="${catId || ""}" aria-labelledby="revs-t">
     <div class="revs__head">
       <div><span class="eyebrow eyebrow--cyan">Avis clients</span><h2 id="revs-t">Ils ont imprimé chez nous.</h2></div>
       <a class="revs__score" href="${REVIEWS.url}" target="_blank" rel="noopener"><b>${REVIEWS.rating}</b><span>${stars}<small>${REVIEWS.count} avis Google</small></span></a>
@@ -903,4 +942,29 @@ function pxGrid(F) {
   T.options = [{ label: "Vinyle couleur brillant", hint: "Lettrage, logo, vitrine", k: 0 }, { label: "Vitrophanie (double face)", hint: "Lisible des deux côtés", k: 1 }, { label: "Dépoli", hint: "Effet verre sablé", quote: true }, { label: "Microperforé", hint: "On voit à travers", k: 3 }];
   P.options[1].quote = true;
   wire("vinyle", (s, ch) => (T.options[ci(V, "type", ch)].quote || P.options[ci(V, "pose", ch)].quote) ? "devis" : "s" + s + "_" + T.options[ci(V, "type", ch)].k);
+})();
+(() => {
+  if (typeof PXDATA === "undefined") return;
+  const wire = (fk, key, extra) => { const d = PXDATA[fk], F = FORMATS[fk]; if (!d || !F) return; F.px = Object.assign({ qty: d.qty, days: d.days || [2, 3, 5], t: d.t, r: d.r || {}, kd: d.kd, key }, extra || {}); F.qty = d.qty; pxGrid(F); };
+  const ci = (F, id, ch) => { const i = F.groups.findIndex((g) => g.id === id); return i < 0 ? 0 : ch[i] || 0; };
+  /* Bâches & enseignes : bâche PVC 500 g, mesh micro-perforé, Dibond (Pixartprinting) */
+  const S = FORMATS.signaletique, SF = S.groups.find((g) => g.id === "finition");
+  S.groups.find((g) => g.id === "matiere").options = [{ label: "Bâche PVC 500 g", hint: "Extérieur, résistante" }, { label: "Bâche micro-perforée (mesh)", hint: "Laisse passer le vent" }, { label: "Enseigne Dibond", hint: "Panneau aluminium 3 mm" }];
+  SF.options = [{ label: "Œillets aluminium", px: "oe" }, { label: "Renfort périmétral + œillets", px: "re" }, { label: "Fourreaux haut et bas", px: "fo" }, { label: "Sans finition" }];
+  wire("signaletique", (s, ch) => "s" + s + "_" + ci(S, "matiere", ch));
+  /* Panneaux rigides : Forex 3 mm, Dibond 3 mm, carton (Pixartprinting) */
+  const R = FORMATS.rigide;
+  R.groups.find((g) => g.id === "matiere").options = [{ label: "Forex PVC 3 mm", hint: "Léger, intérieur" }, { label: "Dibond aluminium 3 mm", hint: "Extérieur, premium" }, { label: "Carton rigide", hint: "Exposition, éphémère" }];
+  wire("rigide", (s, ch) => "s" + s + "_" + ci(R, "matiere", ch));
+})();
+(() => {
+  if (typeof PXDATA === "undefined") return;
+  const wire = (fk, key, extra) => { const d = PXDATA[fk], F = FORMATS[fk]; if (!d || !F) return; F.px = Object.assign({ qty: d.qty, days: d.days || [2, 3, 5], t: d.t, r: d.r || {}, kd: d.kd, key }, extra || {}); F.qty = d.qty; pxGrid(F); };
+  const ci = (F, id, ch) => { const i = F.groups.findIndex((g) => g.id === id); return i < 0 ? 0 : ch[i] || 0; };
+  /* Brochures : reliure agrafée Pixartprinting par format et nombre de pages ; spirale, dos carré collé
+     et couverture rigide = rapport de prix relevé chez Pixartprinting (48 pages). */
+  const B = FORMATS.brochures, RL = B.groups.find((g) => g.id === "reliure");
+  ["", "spi", "dcc", "cr"].forEach((k, i) => { if (k && RL.options[i]) RL.options[i].px = k; });
+  B.groups.find((g) => g.id === "pages").options[3].label = "48 pages";
+  wire("brochures", (s, ch) => "s" + s + "_" + ci(B, "pages", ch));
 })();

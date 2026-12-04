@@ -9,13 +9,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=202611251511">
+<link rel="stylesheet" href="assets/style.css?v=202612041025">
 </head>
 <body>
 <div id="site-header"></div>
-<script src="assets/pxdata.js?v=202611251511"></script>
-<script src="assets/data.js?v=202611251511"></script>
-<script src="assets/app.js?v=202611251511"></script>
+<script src="assets/pxdata.js?v=202612041025"></script>
+<script src="assets/data.js?v=202612041025"></script>
+<script src="assets/app.js?v=202612041025"></script>
 
 <main>
   <section class="pagehead"><div class="wrap">
@@ -102,7 +102,7 @@
   const S = SAC, st = { c: 0, s: 0, i: 0, q: 0, d: 0 }, wrap = document.getElementById("bag-wrap");
   wrap.innerHTML = bagPhotoHTML();
   const bag = wrap.querySelector(".bph"), faces = document.querySelectorAll("[data-face]");
-  const face = (f) => { bag.dataset.side = f; bag.querySelector(".bph__side").textContent = f === "back" ? "Verso" : "Recto"; faces.forEach((b) => b.classList.toggle("is-on", b.dataset.face === f)); };
+  const face = (f) => { bag.dataset.side = f; bag.querySelector(".bph__side").textContent = f === "back" ? (st.s === 1 ? "Verso" : "Verso · non imprimé (choisissez Recto-verso)") : "Recto"; faces.forEach((b) => b.classList.toggle("is-on", b.dataset.face === f)); };
   faces.forEach((b) => b.addEventListener("click", () => face(b.dataset.face)));
   /* petit effet à chaque changement, pour montrer que l'aperçu est en direct */
   const pulse = () => { bag.classList.remove("is-pulse"); void bag.offsetWidth; bag.classList.add("is-pulse"); };
@@ -136,7 +136,7 @@
   const txt = document.getElementById("f-text");
   txt.addEventListener("input", () => { bag.querySelector("[data-bag-text]").textContent = txt.value; face("front"); render(); });
   const back = document.getElementById("f-back");
-  back.addEventListener("input", () => { bag.querySelector("[data-bag-back]").textContent = back.value; if (st.s === 1) face("back"); render(); });
+  back.addEventListener("input", () => { bag.querySelector("[data-bag-back]").textContent = back.value; face("back"); render(); });
 
   const price = () => { const p = S.prices[S.qty[st.q]]; return p && !S.inks[st.i].quote && !S.sides[st.s].quote ? p : null; };
   const rows = () => [["Produit", "Sac kraft personnalisé"], ["Format", "26 × 17 × 29 cm"], ["Couleur", S.colors[st.c].label], ["Impression", S.sides[st.s].label], ["Encre", S.inks[st.i].label],
@@ -148,9 +148,8 @@
     const was = bag.dataset.rv;
     bag.dataset.color = c.id; bag.dataset.ink = S.inks[st.i].id; bag.dataset.rv = st.s === 1 ? "1" : "0";
     if (was === "0" && st.s === 1) face("back");
-    if (st.s !== 1 && bag.dataset.side === "back") face("front");
-    faces[1].disabled = st.s !== 1;
-    document.getElementById("back-note").hidden = st.s === 1; back.disabled = st.s !== 1;
+    face(bag.dataset.side);
+    document.getElementById("back-note").hidden = st.s === 1;
     pulse();
     document.getElementById("v-color").textContent = c.label;
     document.querySelectorAll(".sw").forEach((b) => b.classList.toggle("is-on", +b.dataset.i === st.c));
