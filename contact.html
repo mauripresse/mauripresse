@@ -9,13 +9,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=202612041038">
+<link rel="stylesheet" href="assets/style.css?v=202612041050">
 </head>
 <body>
 <div id="site-header"></div>
-<script src="assets/pxdata.js?v=202612041038"></script>
-<script src="assets/data.js?v=202612041038"></script>
-<script src="assets/app.js?v=202612041038"></script>
+<script src="assets/pxdata.js?v=202612041050"></script>
+<script src="assets/data.js?v=202612041050"></script>
+<script src="assets/app.js?v=202612041050"></script>
 
 <main>
   <section class="pagehead"><div class="wrap">
@@ -104,7 +104,16 @@
     btn.insertAdjacentHTML("beforebegin", `<div class="paysum"><div><span>Total HT</span><span>${eur(cartHT)}</span></div><div><span>TVA (20 %)</span><span>${eur(cartHT * 0.2)}</span></div><div class="paysum__ttc"><span>Total TTC à payer</span><b>${eur(cartHT * 1.2)}</b></div></div>
       <div class="field field--full" style="margin-top:20px"><span>Paiement</span><div class="opts">${pays.map((p, i) => `
       <label class="opt"><input type="radio" name="paiement" value="${p.label}" data-pay="${p.id}" ${i === 0 ? "checked" : ""}><span><b>${p.label}</b><small>${p.hint}</small></span></label>`).join("")}</div></div>
-      <p class="form__pay">L'atelier vérifie vos fichiers avant impression. ${pays.length > 1 ? "Le paiement en ligne s'ouvre juste après l'envoi de la commande." : "Vous réglez au retrait, ou par le lien de paiement que l'atelier vous envoie."}</p>`);
+      <p class="form__pay" id="pay-note">L'atelier vérifie vos fichiers avant impression. ${pays.length > 1 ? "Le paiement en ligne s'ouvre juste après l'envoi de la commande." : "Vous réglez au retrait, ou par le lien de paiement que l'atelier vous envoie."}</p>`);
+  }
+
+  /* Le paiement par carte n'apparaît que si SumUp est bien configuré dans le script Google */
+  const cardOpt = f.querySelector('[data-pay="sumup"]');
+  if (cardOpt) {
+    const lab = cardOpt.closest("label"); lab.hidden = true; f.querySelector('[data-pay="atelier"]').checked = true;
+    fetch(SHOP.gasUrl, { method: "POST", body: JSON.stringify({ token: SHOP.gasToken, action: "sumup-statut", id: "verification" }) })
+      .then((r) => r.json()).then((j) => { if (j.success) { lab.hidden = false; cardOpt.checked = true; } })
+      .catch(() => {});
   }
 
   /* Récapitulatif affiché à la fin : la demande reste sous les yeux du client */

@@ -49,14 +49,14 @@ const SHOP = {
      sumup = true quand la clé SumUp est enregistrée dans le script Google (gasUrl) : le client paie par carte
        sur la page sécurisée SumUp et l'argent arrive sur le compte SumUp. La clé secrète reste dans le script Google.
      paypal = identifiant PayPal.me ; stripe = lien de paiement Stripe (non utilisés). */
-  pay: { sumup: false, paypal: "", stripe: "" },
+  pay: { sumup: true, paypal: "", stripe: "" },
   /* Clé Web3Forms (gratuite, à créer sur web3forms.com avec mauripresse24@gmail.com). Si elle est remplie, elle remplace FormSubmit. */
   web3key: "201a0977-4e64-461e-9be9-fd89c3eef3d6",
   /* Passer à true quand l'abonnement Web3Forms Pro est actif : les fichiers partent alors directement dans l'e-mail. */
   web3pro: false,
   /* Script Google (gratuit) : envoie les e-mails AVEC les fichiers joints depuis mauripresse24@gmail.com.
      Coller ici l'URL /exec du déploiement (voir google-script-mauripresse.gs). Prioritaire sur Web3Forms. */
-  gasUrl: "",
+  gasUrl: "https://script.google.com/macros/s/AKfycbxIX9t2u0kGqU1rrxBTsKHvnpr1Dx6Spqilmbwn7EO7NFR1A_XBL_DaJXpJWyXwEWIXxA/exec",
   gasToken: "mp-site-2026",
   address: "24 Rue de Chabrol, 75010 Paris",
   social: [
