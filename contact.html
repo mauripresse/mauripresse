@@ -9,13 +9,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=202612071154">
+<link rel="stylesheet" href="assets/style.css?v=202612071322">
 </head>
 <body>
 <div id="site-header"></div>
-<script src="assets/pxdata.js?v=202612071154"></script>
-<script src="assets/data.js?v=202612071154"></script>
-<script src="assets/app.js?v=202612071154"></script>
+<script src="assets/pxdata.js?v=202612071322"></script>
+<script src="assets/data.js?v=202612071322"></script>
+<script src="assets/app.js?v=202612071322"></script>
 
 <main>
   <section class="pagehead"><div class="wrap">
@@ -200,7 +200,7 @@
       : `<span class="qdone__badge is-warn">⚠ Paiement non finalisé</span><h2>Commande <span>${esc(p.num || "")}</span></h2><p class="qdone__lead">Le paiement n'a pas été confirmé. Votre commande est bien enregistrée : réessayez, réglez au retrait, ou appelez-nous au <a href="tel:0147707924">01 47 70 79 24</a>.</p>${p.id && p.total ? `<div class="qdone__btns"><button class="btn btn--cyan" type="button" id="paynow-go">Réessayer le paiement · ${eur(p.total)} <span class="arrow">→</span></button></div>` : ""}`;
     if (j.paid) {
       /* Paiement confirmé : mail à l'atelier avec la fiche prête à commander chez Pixartprinting */
-      if (p.fiche) sendMail("✅ PAYÉ " + (p.num || "") + " — à commander chez Pixartprinting", { numero: p.num || "", nom: p.nom || "", montant: eur(+j.amount || p.total || 0) + " TTC payé par carte (SumUp)", "À commander chez Pixartprinting": p.fiche }).catch(() => {});
+      if (p.fiche) pixartPDF(p.fiche, { numero: p.num, client: p.nom, paye: true }).then((pdf) => sendMail("✅ PAYÉ " + (p.num || "") + " — à commander chez Pixartprinting (PDF joint)", { numero: p.num || "", nom: p.nom || "", montant: eur(+j.amount || p.total || 0) + " TTC payé par carte (SumUp)", "À commander chez Pixartprinting": p.fiche }, null, [pdf])).catch(() => {});
       localStorage.removeItem("mp_pay");
     }
     const retry = document.getElementById("paynow-go"); if (retry) retry.addEventListener("click", (e) => paySumup(e.currentTarget, p.total, p.num, p.fiche, p.nom));
@@ -218,7 +218,9 @@
     btn.disabled = true; btn.textContent = "Envoi en cours… (quelques secondes)";
     ok.classList.remove("is-on", "is-err");
     let sent = true;
-    try { await sendMail((order ? "Nouvelle commande " : "Demande de devis ") + num + " — " + d.nom, d, file.files[0]); }
+    const clientTxt = [d.nom, d.societe && (d.societe + (d.siret ? " · SIRET " + d.siret : "")), d.email, d.tel].filter(Boolean).join(" · ");
+    const pdf = order ? await pixartPDF(d["À commander chez Pixartprinting"], { numero: num, client: clientTxt }) : null;
+    try { await sendMail((order ? "Nouvelle commande " : "Demande de devis ") + num + " — " + d.nom, d, file.files[0], [pdf]); }
     catch (err) { sent = false; }
     Account.remember(d);
     Account.addOrder({ type: (order ? "Commande " : "Devis ") + num, detail: (d.produit ? d.produit + " — " : "") + d.message, total: d.total });

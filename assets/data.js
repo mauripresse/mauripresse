@@ -262,8 +262,9 @@ const rollupHTML = (i) => {
    Le tout premier envoi déclenche un e-mail d'activation à SHOP.mail : il faut cliquer dessus une fois. */
 /* Envoi par le script Google, fichiers inclus (base64) */
 const fileB64 = (f) => new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = ko; r.readAsDataURL(f); });
-async function sendGas(subject, data, file) {
+async function sendGas(subject, data, file, extra) {
   const files = file && file.size <= 10 * 1024 * 1024 ? [{ name: file.name, type: file.type, data: await fileB64(file) }] : [];
+  (extra || []).forEach((x) => x && files.push(x));
   const fields = Object.assign({}, data); if (file && !files.length) fields.fichier = file.name + " (trop lourd : à envoyer séparément)";
   const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), 25000);
   try {
@@ -274,8 +275,8 @@ async function sendGas(subject, data, file) {
   } finally { clearTimeout(t); }
 }
 const fileAuto = (file) => !!(file && ((SHOP.gasUrl && file.size <= 10 * 1024 * 1024) || (SHOP.web3key && SHOP.web3pro)));
-async function sendMail(subject, data, file) {
-  if (SHOP.gasUrl) { try { return await sendGas(subject, data, file); } catch (e) { /* secours : Web3Forms ci-dessous */ } }
+async function sendMail(subject, data, file, extra) {
+  if (SHOP.gasUrl) { try { return await sendGas(subject, data, file, extra); } catch (e) { /* secours : Web3Forms ci-dessous */ } }
   /* Le texte part par un service d'e-mail (Web3Forms si une clé est configurée, sinon FormSubmit).
      Les fichiers ne passent pas par ces services gratuits (non pris en charge ou instables) :
      le nom du fichier est indiqué, et le client l'envoie ensuite par WhatsApp ou e-mail (voir fileShareHTML). */
@@ -1145,4 +1146,59 @@ function stampScene() {
     <text x="0" y="-6" text-anchor="middle" font-family="Arial" font-weight="800" font-size="22" fill="#1f3a8a">VOTRE SOCIÉTÉ</text>
     <text x="0" y="20" text-anchor="middle" font-family="Arial" font-size="13" fill="#1f3a8a">24 rue de Chabrol · 75010 Paris</text></g></svg>`;
   return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+}
+
+/* ---------- Fiche « À commander chez Pixartprinting » en PDF (pièce jointe des mails de commande) ----------
+   Fabriquée dans le navigateur avec jsPDF (chargé à la demande). Renvoie une pièce jointe { name, type, data(base64) }. */
+let jsPdfLoad = null;
+const loadJsPdf = () => jsPdfLoad || (jsPdfLoad = new Promise((ok, ko) => {
+  if (window.jspdf) return ok(window.jspdf);
+  const sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js";
+  sc.onload = () => ok(window.jspdf); sc.onerror = ko; document.head.appendChild(sc);
+}));
+async function pixartPDF(fiche, meta = {}) {
+  try {
+    const { jsPDF } = await loadJsPdf();
+    const doc = new jsPDF({ unit: "mm", format: "a4" }), W = 210, M = 16;
+    const clean = (t) => String(t || "").replace(/[➜→]/g, "->").replace(/⚡/g, "!").replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu, "").replace(/\u202f|\u00a0/g, " ");
+    let y = 0;
+    const page = () => { doc.addPage(); y = 18; };
+    const need = (h) => { if (y + h > 282) page(); };
+    /* En-tête */
+    doc.setFillColor(21, 19, 58); doc.rect(0, 0, W, 30, "F");
+    doc.setTextColor(255, 255, 255); doc.setFont("helvetica", "bold"); doc.setFontSize(16);
+    doc.text("À commander chez Pixartprinting", M, 13);
+    doc.setFont("helvetica", "normal"); doc.setFontSize(10);
+    doc.text(clean(`Mauri Presse · commande ${meta.numero || ""} · ${new Date().toLocaleDateString("fr-FR")}`), M, 21);
+    if (meta.paye) { doc.setFillColor(46, 160, 90); doc.roundedRect(W - M - 34, 9, 34, 10, 2, 2, "F"); doc.setFont("helvetica", "bold"); doc.text("PAYÉ", W - M - 17, 15.6, { align: "center" }); }
+    y = 40; doc.setTextColor(21, 19, 58);
+    if (meta.client) { doc.setFont("helvetica", "bold"); doc.setFontSize(10); doc.text("Client", M, y); doc.setFont("helvetica", "normal"); doc.text(doc.splitTextToSize(clean(meta.client), W - 2 * M - 22), M + 22, y); y += 10; }
+    /* Blocs articles + livraison */
+    const blocks = clean(fiche).split(/\n\n+/);
+    blocks.forEach((b) => {
+      const lines = b.split("\n").map((l) => l.trim()).filter(Boolean); if (!lines.length) return;
+      const isLiv = /^(LIVRAISON|RÉCEPTION)/.test(lines[0]);
+      const body = [];
+      lines.slice(1).forEach((l) => body.push(...doc.splitTextToSize(l, W - 2 * M - 10)));
+      const h = 10 + body.length * 5.2 + 4;
+      need(h + 4);
+      doc.setDrawColor(210, 212, 220); doc.setFillColor(isLiv ? 255 : 248, isLiv ? 248 : 249, isLiv ? 225 : 252);
+      doc.roundedRect(M, y, W - 2 * M, h, 2.5, 2.5, "FD");
+      doc.setFont("helvetica", "bold"); doc.setFontSize(11); doc.setTextColor(21, 19, 58);
+      doc.text(doc.splitTextToSize(lines[0], W - 2 * M - 10)[0], M + 5, y + 7);
+      doc.setFont("helvetica", "normal"); doc.setFontSize(10);
+      let yy = y + 13;
+      body.forEach((l) => {
+        const url = (l.match(/https?:\/\/\S+/) || [])[0];
+        if (url) { doc.setTextColor(1, 120, 190); doc.textWithLink(l.trim(), M + 5, yy, { url }); doc.setTextColor(21, 19, 58); }
+        else doc.text(l, M + 5, yy);
+        yy += 5.2;
+      });
+      y += h + 5;
+    });
+    need(12); doc.setFontSize(8.5); doc.setTextColor(120, 120, 130);
+    doc.text("Mauri Presse · 24 rue de Chabrol, 75010 Paris · 01 47 70 79 24 · mauripresse24@gmail.com", M, 290);
+    const data = doc.output("datauristring").split(",")[1];
+    return { name: `Pixartprinting-${meta.numero || "commande"}.pdf`, type: "application/pdf", data };
+  } catch (e) { return null; }
 }
