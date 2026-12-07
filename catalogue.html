@@ -9,19 +9,19 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=202612041535">
+<link rel="stylesheet" href="assets/style.css?v=202612071134">
 </head>
 <body>
 <div id="site-header"></div>
-<script src="assets/pxdata.js?v=202612041535"></script>
-<script src="assets/data.js?v=202612041535"></script>
-<script src="assets/app.js?v=202612041535"></script>
+<script src="assets/pxdata.js?v=202612071134"></script>
+<script src="assets/data.js?v=202612071134"></script>
+<script src="assets/app.js?v=202612071134"></script>
 
 <main>
   <section class="pagehead pagehead--plain"><div class="wrap">
     <nav class="crumbs" aria-label="Fil d'Ariane"><a href="index.html">Accueil</a><span>/</span><span>Catalogue</span></nav>
     <h1>Tout ce qui <span class="h-accent">s'imprime,</span> classé par famille.</h1>
-    <p>14 familles, du produit configurable en ligne au sur-mesure. Cherchez un produit, ou parcourez la liste.</p>
+    <p>15 familles, du produit configurable en ligne au sur-mesure. Cherchez un produit, ou parcourez la liste.</p>
 
     <div class="cbar">
       <div class="cbar__search">
@@ -107,7 +107,7 @@ const row = (it, c) => {
     });
     document.getElementById("ccount").textContent = q || x
       ? visible + " produit" + (visible > 1 ? "s" : "") + (x && !q ? " disponibles en express 24h" : " trouvé" + (visible > 1 ? "s" : ""))
-      : totalCount + " produits dans 14 familles";
+      : totalCount + " produits dans 15 familles";
     document.getElementById("noresult").hidden = visible > 0;
     document.getElementById("cgroups").hidden = visible === 0;
   }

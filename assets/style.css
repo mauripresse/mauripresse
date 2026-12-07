@@ -2410,3 +2410,14 @@ button.lineup__it:hover { transform: translateY(-4px); }
   .hcar .rusec__line.is-cards .lineup { --kmax: 38px; --g: 22px; }
 }
 @media (min-width: 1021px) { .hcar .sacslide__ok li { white-space: nowrap; font-size: 13.5px; } }
+
+/* Tampons : empreinte encrée (bordure + lignes de texte centrées), rectangle ou rond */
+.sheet--stamp { background: #fbfaf7 !important; border: 2px solid #1f3a8a; border-radius: 5px; box-shadow: 0 6px 14px -8px rgba(0,0,0,.5) !important; overflow: hidden; }
+.sheet--stamp.is-round { border-radius: 50%; border-width: 3px; }
+.sheet--stamp i { position: absolute !important; left: 18% !important; right: 18% !important; height: 9% !important; border-radius: 2px !important; background: #1f3a8a !important; opacity: .8 !important; box-shadow: none !important; width: auto !important; }
+.sheet--stamp i:nth-child(1) { top: 22% !important; left: 12% !important; right: 12% !important; height: 13% !important; }
+.sheet--stamp i:nth-child(2) { top: 45% !important; }
+.sheet--stamp i:nth-child(3) { top: 62% !important; left: 26% !important; right: 26% !important; }
+.sheet--stamp i:nth-child(4) { top: 78% !important; left: 30% !important; right: 30% !important; }
+.opts--inline { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 520px) { .opts--inline { grid-template-columns: 1fr; } }

@@ -9,13 +9,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=202612041535">
+<link rel="stylesheet" href="assets/style.css?v=202612071134">
 </head>
 <body>
 <div id="site-header"></div>
-<script src="assets/pxdata.js?v=202612041535"></script>
-<script src="assets/data.js?v=202612041535"></script>
-<script src="assets/app.js?v=202612041535"></script>
+<script src="assets/pxdata.js?v=202612071134"></script>
+<script src="assets/data.js?v=202612071134"></script>
+<script src="assets/app.js?v=202612071134"></script>
 
 <main>
   <section class="pagehead"><div class="wrap">
@@ -51,7 +51,11 @@
         <label class="field"><span>Nom & prénom *</span><input name="nom" required autocomplete="name"></label>
         <label class="field"><span>E-mail *</span><input name="email" type="email" required autocomplete="email"></label>
         <label class="field"><span>Téléphone</span><input name="tel" type="tel" autocomplete="tel"></label>
-        <label class="field"><span>Société / organisation</span><input name="societe" autocomplete="organization"></label>
+        <div class="field field--full"><span>Vous êtes</span><div class="opts opts--inline">
+          <label class="opt"><input type="radio" name="type" value="Particulier" checked><span><b>Particulier</b></span></label>
+          <label class="opt"><input type="radio" name="type" value="Société"><span><b>Société / professionnel</b><small>Facture au nom de la société</small></span></label></div></div>
+        <label class="field" data-pro hidden><span>Société *</span><input name="societe" autocomplete="organization"></label>
+        <label class="field" data-pro hidden><span>N° SIRET *</span><input name="siret" inputmode="numeric" maxlength="17" placeholder="14 chiffres" pattern="[0-9 ]{14,17}"></label>
         <label class="field field--full"><span>Produit concerné</span><input name="produit" id="f-produit" placeholder="Ex. : adhésifs pour vitrine, brochure agrafée…"></label>
         <label class="field field--full"><span>Votre projet (format, quantité, finitions, date souhaitée)</span><textarea name="message" id="f-message"></textarea></label>
         <div class="field field--full">
@@ -85,7 +89,15 @@
 
   /* Client connecté : coordonnées pré-remplies */
   const me = Account.current(), f = document.getElementById("devis");
-  if (me) [["nom", me.nom], ["email", me.email], ["tel", me.tel], ["societe", me.societe]].forEach(([k, v]) => { if (v && !f[k].value) f[k].value = v; });
+  /* Société / particulier : société et SIRET demandés seulement aux professionnels */
+  const setType = (t) => { const pro = t === "Société"; f.querySelectorAll("[data-pro]").forEach((el) => { el.hidden = !pro; el.querySelector("input").required = pro; }); };
+  f.addEventListener("change", (e) => { if (e.target.name === "type") setType(e.target.value); });
+  /* Client déjà venu (compte ou commande précédente) : coordonnées remplies automatiquement */
+  const known = Account.profile();
+  ["nom", "email", "tel", "societe", "siret", "adresse", "cp", "ville"].forEach((k) => { if (known[k] && f[k] && !f[k].value) f[k].value = known[k]; });
+  if (!known.type && known.societe) known.type = "Société";
+  if (known.type) { const r = f.querySelector(`input[name="type"][value="${known.type}"]`); if (r) r.checked = true; }
+  setType((f.querySelector('input[name="type"]:checked') || {}).value);
   /* Configuration venant d'une page produit (taille, options…) */
   if (params.get("config")) document.getElementById("f-message").value = params.get("config").split(" | ").join("\n") + "\n\n";
 
@@ -119,6 +131,7 @@
   if (order) {
     const liv = document.getElementById("liv");
     f.addEventListener("change", (e) => { if (e.target.name !== "reception") return; const on = e.target.value === "Livraison"; liv.hidden = !on; liv.querySelectorAll("input").forEach((i) => (i.required = on)); });
+    ["adresse", "cp", "ville"].forEach((k) => { if (known[k] && !f[k].value) f[k].value = known[k]; });
   }
 
   /* Le paiement par carte n'apparaît que si SumUp est bien configuré dans le script Google */
@@ -131,7 +144,7 @@
   }
 
   /* Récapitulatif affiché à la fin : la demande reste sous les yeux du client */
-  const LABELS = { nom: "Nom", email: "E-mail", tel: "Téléphone", societe: "Société", produit: "Produit", message: "Projet", total: "Total", reception: "Réception", adresse: "Adresse", cp: "Code postal", ville: "Ville", paiement: "Paiement" };
+  const LABELS = { type: "Client", nom: "Nom", email: "E-mail", tel: "Téléphone", societe: "Société", siret: "SIRET", produit: "Produit", message: "Projet", total: "Total", reception: "Réception", adresse: "Adresse", cp: "Code postal", ville: "Ville", paiement: "Paiement" };
   function recap(d, num, sent, payId) {
     const lines = Object.keys(LABELS).filter((k) => d[k]).map((k) => [LABELS[k], d[k]]);
     if (file.files[0]) lines.push(["Fichier", file.files[0].name + (fileAuto(file.files[0]) ? " (joint à l'e-mail)" : " (à nous envoyer, voir ci-dessous)")]);
@@ -155,19 +168,20 @@
       <p class="qdone__help">Une question ? <a href="tel:0147707924">01 47 70 79 24</a> · <a href="${SHOP.wa}" target="_blank" rel="noopener">WhatsApp</a></p>
     </div>`);
     bindFileShare(document.getElementById("qdone"), file.files[0], num);
-    if (payId === "sumup") document.getElementById("paynow-go").addEventListener("click", (e) => paySumup(e.currentTarget, total, num));
+    if (payId === "sumup") document.getElementById("paynow-go").addEventListener("click", (e) => paySumup(e.currentTarget, total, num, d["À commander chez Pixartprinting"], d.nom));
     document.getElementById("qdone").scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   /* Paiement par carte SumUp : le script Google crée la page de paiement SumUp (la clé secrète reste chez Google) */
-  async function paySumup(btn, total, num) {
+  async function paySumup(btn, total, num, fiche, nom) {
     const label = btn.innerHTML; btn.disabled = true; btn.textContent = "Ouverture du paiement sécurisé…";
     try {
       const retour = location.origin + location.pathname + "?paiement=" + encodeURIComponent(num);
       const r = await fetch(SHOP.gasUrl, { method: "POST", body: JSON.stringify({ token: SHOP.gasToken, action: "sumup", amount: total.toFixed(2), reference: num, retour }) });
       const j = await r.json();
       if (!j.success || !j.url) throw new Error(j.message);
-      localStorage.setItem("mp_pay", JSON.stringify({ id: j.id, num, total }));
+      const prev = (() => { try { return JSON.parse(localStorage.getItem("mp_pay")) || {}; } catch (e) { return {}; } })();
+      localStorage.setItem("mp_pay", JSON.stringify({ id: j.id, num, total, fiche: fiche || prev.fiche || "", nom: nom || prev.nom || "" }));
       location.href = j.url;
     } catch (err) {
       btn.disabled = false; btn.innerHTML = label;
@@ -184,8 +198,12 @@
     box.innerHTML = j.paid
       ? `<span class="qdone__badge">✓ Paiement reçu</span><h2>Merci ! <span>${esc(p.num || "")}</span></h2><p class="qdone__lead">Votre paiement de <b>${eur(+j.amount || p.total || 0)} TTC</b> est bien reçu. L'atelier vérifie vos fichiers et lance l'impression.</p><div class="qdone__btns"><a class="btn btn--ghost" href="index.html">Retour à l'accueil</a></div>`
       : `<span class="qdone__badge is-warn">⚠ Paiement non finalisé</span><h2>Commande <span>${esc(p.num || "")}</span></h2><p class="qdone__lead">Le paiement n'a pas été confirmé. Votre commande est bien enregistrée : réessayez, réglez au retrait, ou appelez-nous au <a href="tel:0147707924">01 47 70 79 24</a>.</p>${p.id && p.total ? `<div class="qdone__btns"><button class="btn btn--cyan" type="button" id="paynow-go">Réessayer le paiement · ${eur(p.total)} <span class="arrow">→</span></button></div>` : ""}`;
-    if (j.paid) localStorage.removeItem("mp_pay");
-    const retry = document.getElementById("paynow-go"); if (retry) retry.addEventListener("click", (e) => paySumup(e.currentTarget, p.total, p.num));
+    if (j.paid) {
+      /* Paiement confirmé : mail à l'atelier avec la fiche prête à commander chez Pixartprinting */
+      if (p.fiche) sendMail("✅ PAYÉ " + (p.num || "") + " — à commander chez Pixartprinting", { numero: p.num || "", nom: p.nom || "", montant: eur(+j.amount || p.total || 0) + " TTC payé par carte (SumUp)", "À commander chez Pixartprinting": p.fiche }).catch(() => {});
+      localStorage.removeItem("mp_pay");
+    }
+    const retry = document.getElementById("paynow-go"); if (retry) retry.addEventListener("click", (e) => paySumup(e.currentTarget, p.total, p.num, p.fiche, p.nom));
   })();
 
   f.addEventListener("submit", async (e) => {
@@ -202,6 +220,7 @@
     let sent = true;
     try { await sendMail((order ? "Nouvelle commande " : "Demande de devis ") + num + " — " + d.nom, d, file.files[0]); }
     catch (err) { sent = false; }
+    Account.remember(d);
     Account.addOrder({ type: (order ? "Commande " : "Devis ") + num, detail: (d.produit ? d.produit + " — " : "") + d.message, total: d.total });
     if (order && sent) { localStorage.removeItem("mp_cart"); Cart.render(); }
     btn.disabled = false; btn.innerHTML = label;

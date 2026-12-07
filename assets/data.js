@@ -8,6 +8,7 @@ const IMG = "assets/img/"; /* logo et favicon, hébergés avec le site */
 /* Photos libres de droits (Unsplash, licence gratuite), choisies pour correspondre à chaque produit */
 const PH = (id, w = 1200) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=75`;
 const PHOTOS = {
+  tampons: "1619418602850-35ad20aa1700",       // tampon en bois posé sur un document (Unsplash, licence libre)
   hero: "1777652918682-dec5c79d1301",         // remise de carte de visite en main propre
   atelier: "1503694978374-8a2fa686963a",       // presse offset en marche
   grandformat: "1693031630369-bd429a57f115",   // imprimante grand format
@@ -34,7 +35,7 @@ const CAT_PHOTO = {
   "reprographie": "reprographie", "cartes-de-visite": "cartes", "flyers-tracts": "flyers", "depliants-plaquettes": "depliants",
   "catalogue-brochures": "brochures", "affiche-poster": "affiches", "papeterie-bureautique": "papeterie", "etiquettes-autocollants": "etiquettes",
   "vinyle-adhesif": "vinyle", "roll-up-kakemono": "rollup", "signaletique-enseignes": "signaletique", "support-rigide": "rigide",
-  "plv-expo": "plv", "objets-packaging": "packaging",
+  "plv-expo": "plv", "objets-packaging": "packaging", "tampons": "tampons",
 };
 const catPhoto = (id, w) => PH(PHOTOS[CAT_PHOTO[id]] || PHOTOS.atelier, w);
 
@@ -179,6 +180,7 @@ const CATS = [
   { id: "roll-up-kakemono", name: "Roll-up & kakémono", blurb: "Imprimé en 24h, livré dans la journée.", items: [{ n: "Roll-up 85 × 200 cm · Classique", from: 99.99, f: "rollup", t: 0, x: 1 }, { n: "Roll-up 100 × 200 cm · Large", f: "rollup", t: 1, x: 1 }, { n: "Roll-up 120 × 200 cm · XL", f: "rollup", t: 2, x: 1 }, { n: "Roll-up 150 × 200 cm · XXL", f: "rollup", t: 3, x: 1 }, { n: "Roll-up 200 × 200 cm · Géant", f: "rollup", t: 4, x: 1 }] },
   { id: "signaletique-enseignes", name: "Signalétique & enseignes", blurb: "Enseignes, bâches et plaques pro.", items: ["Enseignes extérieures", "Bâches & banderoles PVC", "Plaques professionnelles laiton / alu"] },
   { id: "support-rigide", name: "Supports rigides", blurb: "Panneaux rigides sur mesure.", items: ["Panneaux & supports rigides"] },
+  { id: "tampons", name: "Tampons", blurb: "Tampons encreurs personnalisés, fabriqués à l'atelier.", items: ["Tampon rectangulaire", "Tampon rond", "Tampon dateur", "Tampon avec logo"] },
   { id: "plv-expo", name: "PLV & expo", blurb: "Stands, présentoirs et PLV.", items: ["PLV, stands & expo"] },
   { id: "objets-packaging", name: "Sacs, objets pub & packaging", blurb: "Textile, goodies et boîtes personnalisées.", items: [{ n: "Sac kraft personnalisé restaurant · 26 × 17 × 29 cm", from: 99.99, h: "sac.html" }, { n: "Papier alimentaire personnalisé", h: "perso.html?p=papier" }, { n: "Serviettes personnalisées", h: "perso.html?p=serviette" }, "Sacs personnalisés", "Objets publicitaires", "Packaging & boîtes", "Textile personnalisé"] },
 ];
@@ -223,6 +225,7 @@ const CAT_ICONS = {
   "roll-up-kakemono": '<rect x="7" y="3" width="10" height="15" rx="1"/><path d="M12 18v3M8 21h8"/>',
   "signaletique-enseignes": '<path d="M12 3v18M5 6h11l3 2.5-3 2.5H5zM8 21h8"/>',
   "support-rigide": '<path d="M12 3l9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/>',
+  "tampons": '<path d="M9 3h6v6a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2z"/><path d="M5 14h14v4H5zM7 21h10"/>',
   "plv-expo": '<path d="M4 9l1.5-5h13L20 9M4 9v11h16V9M4 9h16M9 20v-6h6v6"/>',
   "objets-packaging": '<path d="M5 8h14l-1 13H6zM9 8V6a3 3 0 0 1 6 0v2"/>',
 };
@@ -344,6 +347,18 @@ const Account = {
     localStorage.setItem("mp_session", email);
   },
   logout() { localStorage.removeItem("mp_session"); },
+  /* Coordonnées du client mémorisées après une commande : pré-remplies la fois suivante (compte ou simple navigateur) */
+  PROFILE: ["type", "nom", "email", "tel", "societe", "siret", "adresse", "cp", "ville"],
+  remember(d) {
+    const p = {}; this.PROFILE.forEach((k) => { if (d[k]) p[k] = d[k]; });
+    try { localStorage.setItem("mp_client", JSON.stringify(p)); } catch (e) {}
+    const e = localStorage.getItem("mp_session"), u = this.users();
+    if (e && u[e]) { Object.assign(u[e], p); delete u[e].email; this.save(u); }
+  },
+  profile() {
+    let p = {}; try { p = JSON.parse(localStorage.getItem("mp_client")) || {}; } catch (e) {}
+    const me = this.current(); return me ? Object.assign(p, Object.fromEntries(Object.entries(me).filter(([k, v]) => this.PROFILE.includes(k) && v))) : p;
+  },
   addOrder(o) {
     const e = localStorage.getItem("mp_session"), u = this.users();
     if (!e || !u[e]) return;
@@ -558,6 +573,24 @@ const flyerLineup = (sel = -1) => lineupHTML(FORMATS.flyers.sizes.map((s) => ({ 
     sizes: [{ label: "A6", w: 10.5, h: 14.8, hint: "10,5 × 14,8 cm" }, { label: "A5", w: 14.8, h: 21, hint: "14,8 × 21 cm · le plus commandé", star: true }, { label: "Carré 21", w: 21, h: 21, hint: "21 × 21 cm" }, { label: "A4", w: 21, h: 29.7, hint: "21 × 29,7 cm" }],
     defSize: 1, qty: [10, 25, 50, 100, 250, 500],
     groups: [{ id: "reliure", label: "Reliure", options: opt({ label: "Agrafée", hint: "8 à 64 pages" }, { label: "Spirale métallique" }, { label: "Dos carré collé", hint: "Effet livre" }, { label: "Couverture rigide" }) }, { id: "pages", label: "Nombre de pages", options: opt("8 pages", "16 pages", "32 pages", "48 pages et plus") }] });
+  /* Tampons encreurs (fabrication atelier) : prix HT alignés sur le marché des tampons automatiques Trodat Printy */
+  mk("tampons", { name: "Tampons personnalisés", catId: "tampons", cat: "Tampons", art: "stamp", unit: "tampon(s)",
+    desc: "Tampons encreurs automatiques Trodat Printy, gravés à votre texte ou à votre logo et fabriqués dans notre atelier. Encrage intégré, cassette rechargeable.",
+    sizes: [
+      { label: "Printy 4911", w: 3.8, h: 1.4, hint: "38 × 14 mm · 4 lignes", price: 24.9 },
+      { label: "Printy 4912", w: 4.7, h: 1.8, hint: "47 × 18 mm · 5 lignes", price: 27.9 },
+      { label: "Printy 4913", w: 5.8, h: 2.2, hint: "58 × 22 mm · 6 lignes · le plus commandé", price: 32.9, star: true },
+      { label: "Printy 4915", w: 7, h: 2.5, hint: "70 × 25 mm · 6 lignes", price: 36.9 },
+      { label: "Printy 4929", w: 5, h: 3, hint: "50 × 30 mm · 7 lignes", price: 39.9 },
+      { label: "Printy 4927", w: 6, h: 4, hint: "60 × 40 mm · 9 lignes", price: 46.9 },
+      { label: "Rond Ø 40", w: 4, h: 4, round: true, hint: "Ø 40 mm · texte en cercle + logo", price: 42.9 },
+      { label: "Dateur 4750", w: 4.1, h: 2.4, hint: "41 × 24 mm · date + texte", price: 59.9 },
+    ],
+    defSize: 2, qty: [1, 2, 3, 5, 10], deliv: D3("Fabriqué à l'atelier en 24 h"),
+    groups: [
+      { id: "encre", label: "Couleur d'encre", options: opt({ label: "Noir" }, { label: "Bleu" }, { label: "Rouge" }, { label: "Vert" }, { label: "Violet" }) },
+      { id: "contenu", label: "Contenu de l'empreinte", options: opt({ label: "Texte seul" }, { label: "Texte + logo", hint: "Logo inclus, sans supplément" }) },
+    ] });
   mk("papeterie", { name: "Papeterie & bureautique", catId: "papeterie-bureautique", cat: "Papeterie & bureautique", art: "doc",
     desc: "En-têtes de lettre, enveloppes, cartes de correspondance, documents administratifs et plaques gravées.",
     sizes: [{ label: "Carte DL", w: 10, h: 21, hint: "Correspondance 10 × 21 cm" }, { label: "Enveloppe", w: 22, h: 11, hint: "DL 22 × 11 cm" }, { label: "En-tête A4", w: 21, h: 29.7, hint: "21 × 29,7 cm · le plus commandé", star: true }, { label: "Plaque 30 × 20", w: 30, h: 20, hint: "Gravée laiton / alu" }],
