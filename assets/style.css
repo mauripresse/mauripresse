@@ -2472,6 +2472,6 @@ img.stamp3d { object-fit: contain; background: #fff; }
 .hcar__stamps-row figure:nth-child(3) img.stamp3d { height: 210px; } .hcar__stamps-row figure:nth-child(4) img.stamp3d { height: 150px; }
 @media (max-width: 720px) { .hcar__stamps-row figure:nth-child(n) img.stamp3d { height: 96px; } }
 /* Les photos GTI ont beaucoup de blanc autour : on zoome sur le tampon */
-img.stamp3d { transform: scale(1.55); } svg.stamp3d { transform: none; }
+img.stamp3d { transform: none; }
 .stampview--white .stampview__prod, .sz__pic--stamp, .hcar__stamps-row figure { overflow: hidden; }
 .hcar__stamps-row figure { border-radius: 10px; background: #fff; }
