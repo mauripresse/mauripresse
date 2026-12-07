@@ -39,7 +39,7 @@ const CAT_PHOTO = {
   "vinyle-adhesif": "vinyle", "roll-up-kakemono": "rollup", "signaletique-enseignes": "signaletique", "support-rigide": "rigide",
   "plv-expo": "plv", "objets-packaging": "packaging", "tampons": "tampons",
 };
-const catPhoto = (id, w) => (id === "tampons" ? PXL("6445417", w || 900, Math.round((w || 900) * 0.66)) : PH(PHOTOS[CAT_PHOTO[id]] || PHOTOS.atelier, w));
+const catPhoto = (id, w) => (id === "tampons" ? stampScene() : PH(PHOTOS[CAT_PHOTO[id]] || PHOTOS.atelier, w));
 
 const SHOP = {
   tel: "01 47 70 79 24", telHref: "tel:0147707924",
@@ -182,7 +182,7 @@ const CATS = [
   { id: "roll-up-kakemono", name: "Roll-up & kakémono", blurb: "Imprimé en 24h, livré dans la journée.", items: [{ n: "Roll-up 85 × 200 cm · Classique", from: 99.99, f: "rollup", t: 0, x: 1 }, { n: "Roll-up 100 × 200 cm · Large", f: "rollup", t: 1, x: 1 }, { n: "Roll-up 120 × 200 cm · XL", f: "rollup", t: 2, x: 1 }, { n: "Roll-up 150 × 200 cm · XXL", f: "rollup", t: 3, x: 1 }, { n: "Roll-up 200 × 200 cm · Géant", f: "rollup", t: 4, x: 1 }] },
   { id: "signaletique-enseignes", name: "Signalétique & enseignes", blurb: "Enseignes, bâches et plaques pro.", items: ["Enseignes extérieures", "Bâches & banderoles PVC", "Plaques professionnelles laiton / alu"] },
   { id: "support-rigide", name: "Supports rigides", blurb: "Panneaux rigides sur mesure.", items: ["Panneaux & supports rigides"] },
-  { id: "tampons", name: "Tampons", blurb: "Tampons encreurs personnalisés, fabriqués à l'atelier.", items: ["Tampon rectangulaire", "Tampon rond", "Tampon dateur", "Tampon avec logo"] },
+  { id: "tampons", name: "Tampons", blurb: "Tampons encreurs personnalisés, fabriqués à l'atelier.", items: ["Tampon Trodat Printy", "Tampon Trodat Professional", "Tampon avec logo", "Tampon carré"] },
   { id: "plv-expo", name: "PLV & expo", blurb: "Stands, présentoirs et PLV.", items: ["PLV, stands & expo"] },
   { id: "objets-packaging", name: "Sacs, objets pub & packaging", blurb: "Textile, goodies et boîtes personnalisées.", items: [{ n: "Sac kraft personnalisé restaurant · 26 × 17 × 29 cm", from: 99.99, h: "sac.html" }, { n: "Papier alimentaire personnalisé", h: "perso.html?p=papier" }, { n: "Serviettes personnalisées", h: "perso.html?p=serviette" }, "Sacs personnalisés", "Objets publicitaires", "Packaging & boîtes", "Textile personnalisé"] },
 ];
@@ -575,20 +575,29 @@ const flyerLineup = (sel = -1) => lineupHTML(FORMATS.flyers.sizes.map((s) => ({ 
     sizes: [{ label: "A6", w: 10.5, h: 14.8, hint: "10,5 × 14,8 cm" }, { label: "A5", w: 14.8, h: 21, hint: "14,8 × 21 cm · le plus commandé", star: true }, { label: "Carré 21", w: 21, h: 21, hint: "21 × 21 cm" }, { label: "A4", w: 21, h: 29.7, hint: "21 × 29,7 cm" }],
     defSize: 1, qty: [10, 25, 50, 100, 250, 500],
     groups: [{ id: "reliure", label: "Reliure", options: opt({ label: "Agrafée", hint: "8 à 64 pages" }, { label: "Spirale métallique" }, { label: "Dos carré collé", hint: "Effet livre" }, { label: "Couverture rigide" }) }, { id: "pages", label: "Nombre de pages", options: opt("8 pages", "16 pages", "32 pages", "48 pages et plus") }] });
-  /* Tampons encreurs (fabrication atelier) : prix HT alignés sur le marché des tampons automatiques Trodat Printy */
+  /* Tampons encreurs Trodat (gamme GTI France Pro) : prix HT = prix GTI + 30 % environ, arrondi à ,90. Gravure à l'atelier. */
   mk("tampons", { name: "Tampons personnalisés", catId: "tampons", cat: "Tampons", art: "stamp", kind: "stamp", unit: "tampon(s)",
-    desc: "Tampons encreurs automatiques Trodat Printy, gravés à votre texte ou à votre logo et fabriqués dans notre atelier. Encrage intégré, cassette rechargeable.",
+    desc: "Tampons encreurs automatiques Trodat Printy et Professional, gravés à votre texte ou à votre logo dans notre atelier. Encrage intégré, cassette rechargeable.",
     sizes: [
-      { label: "Printy 4911", photo: "6445417", w: 3.8, h: 1.4, hint: "38 × 14 mm · 4 lignes", price: 24.9 },
-      { label: "Printy 4912", photo: "6445417", w: 4.7, h: 1.8, hint: "47 × 18 mm · 5 lignes", price: 27.9 },
-      { label: "Printy 4913", photo: "6445417", w: 5.8, h: 2.2, hint: "58 × 22 mm · 6 lignes · le plus commandé", price: 32.9, star: true },
-      { label: "Printy 4915", photo: "6445417", w: 7, h: 2.5, hint: "70 × 25 mm · 6 lignes", price: 36.9 },
-      { label: "Printy 4929", photo: "6445417", w: 5, h: 3, hint: "50 × 30 mm · 7 lignes", price: 39.9 },
-      { label: "Printy 4927", photo: "6445417", w: 6, h: 4, hint: "60 × 40 mm · 9 lignes", price: 46.9 },
-      { label: "Rond Ø 40", photo: "6358834", w: 4, h: 4, round: true, hint: "Ø 40 mm · texte en cercle + logo", price: 42.9 },
-      { label: "Dateur 4750", photo: "6445417", w: 4.1, h: 2.4, hint: "41 × 24 mm · date + texte", price: 59.9 },
+      { label: "Printy 4910", w: 2.6, h: 0.9, hint: "26 × 9 mm · 2 lignes", price: 9.9 },
+      { label: "Printy 4911", w: 3.8, h: 1.4, hint: "38 × 14 mm · 3 lignes", price: 9.9 },
+      { label: "Printy 4912", w: 4.7, h: 1.8, hint: "47 × 18 mm · 4 lignes", price: 11.9 },
+      { label: "Printy 4913", w: 5.8, h: 2.2, hint: "58 × 22 mm · 5 lignes · le plus commandé", price: 14.9, star: true },
+      { label: "Printy 4914", w: 6.4, h: 2.6, hint: "64 × 26 mm · 6 lignes", price: 18.9 },
+      { label: "Printy 4915", w: 7.0, h: 2.5, hint: "70 × 25 mm · 6 lignes", price: 19.9 },
+      { label: "Printy 4916", w: 7.0, h: 1.0, hint: "70 × 10 mm · 2 lignes", price: 13.9 },
+      { label: "Printy 4921", w: 1.2, h: 1.2, hint: "12 × 12 mm · 2 lignes", price: 9.9 },
+      { label: "Printy 4922", w: 2.0, h: 2.0, hint: "20 × 20 mm · 5 lignes", price: 12.9 },
+      { label: "Printy 4923", w: 3.0, h: 3.0, hint: "30 × 30 mm · 7 lignes", price: 15.9 },
+      { label: "Printy 4924", w: 4.0, h: 4.0, hint: "40 × 40 mm · 10 lignes", price: 19.9 },
+      { label: "Printy 4926", w: 7.5, h: 3.8, hint: "75 × 38 mm · 8 lignes", price: 23.9 },
+      { label: "Printy 4928", w: 6.0, h: 3.3, hint: "60 × 33 mm · 9 lignes", price: 19.9 },
+      { label: "Professional 5200", w: 4.1, h: 2.4, hint: "41 × 24 mm · 6 lignes", price: 32.9 },
+      { label: "Professional 5203", w: 4.9, h: 2.8, hint: "49 × 28 mm · 8 lignes", price: 37.9 },
+      { label: "Professional 5204", w: 5.6, h: 2.6, hint: "56 × 26 mm · 7 lignes", price: 39.9 },
+      { label: "Professional 5206", w: 5.6, h: 3.3, hint: "56 × 33 mm · 10 lignes", price: 39.9 },
     ],
-    defSize: 2, qty: [1, 2, 3, 5, 10], deliv: D3("Fabriqué à l'atelier en 24 h"),
+    defSize: 3, qty: [1, 2, 3, 5, 10], deliv: D3("Fabriqué à l'atelier en 24 h"),
     groups: [
       { id: "encre", label: "Couleur d'encre", options: opt({ label: "Noir" }, { label: "Bleu" }, { label: "Rouge" }, { label: "Vert" }, { label: "Violet" }) },
       { id: "contenu", label: "Contenu de l'empreinte", options: opt({ label: "Texte seul" }, { label: "Texte + logo", hint: "Logo inclus, sans supplément" }) },
@@ -1100,4 +1109,40 @@ function pixartFiche(lines, livraison) {
     return `${head}\n   Ouvrir : ${PX_SITE}${path}\n   ${conf || l.detail}${day}`;
   });
   return out.join("\n\n") + "\n\n" + (livraison ? "LIVRAISON (cocher « livraison neutre » chez Pixartprinting) :\n" + livraison : "RÉCEPTION : retrait à l'atelier → se faire livrer à l'atelier, 24 rue de Chabrol 75010 Paris.");
+}
+
+/* Rendu produit d'un tampon automatique (style photo catalogue, fond blanc), proportionnel à l'empreinte */
+let stampUid = 0;
+function stampSVG(z) {
+  const id = "st" + (++stampUid), mmW = z.w * 10, mmH = z.h * 10, pro = /Professional/.test(z.label);
+  const W = Math.max(28, mmW + 12), H = pro ? 84 : 72, X = 6, VW = W + 12, VH = H + 14;
+  const top = 6, capB = H * (pro ? .5 : .56), baseY = H - 4, r = Math.min(10, W * .14);
+  const fx = X + W * .1, fw = W * .8;
+  return `<svg class="stamp3d" viewBox="0 0 ${VW} ${VH}" role="img" aria-label="Tampon ${esc(z.label)}">
+  <defs>
+    <linearGradient id="${id}c" x1="0" x2="1"><stop offset="0" stop-color="#101114"/><stop offset=".45" stop-color="#3b3e45"/><stop offset=".6" stop-color="#2a2c31"/><stop offset="1" stop-color="#0c0d0f"/></linearGradient>
+    <linearGradient id="${id}f" x1="0" x2="1"><stop offset="0" stop-color="${pro ? "#8d939b" : "#1c1d21"}"/><stop offset=".5" stop-color="${pro ? "#d7dbe0" : "#44474e"}"/><stop offset="1" stop-color="${pro ? "#7d838b" : "#16171a"}"/></linearGradient>
+  </defs>
+  <ellipse cx="${VW / 2}" cy="${H + 6}" rx="${W * .55}" ry="3.2" fill="#000" opacity=".18"/>
+  <rect x="${X - 1}" y="${baseY - 7}" width="${W + 2}" height="9" rx="2" fill="url(#${id}c)"/>
+  <rect x="${fx}" y="${capB - 2}" width="${fw}" height="${baseY - capB - 3}" rx="1.5" fill="url(#${id}f)"/>
+  <rect x="${fx + fw * .12}" y="${capB + (baseY - capB) * .22}" width="${fw * .76}" height="${(baseY - capB) * .42}" rx="1" fill="#eef1f5" stroke="#9aa1ab" stroke-width=".4"/>
+  <rect x="${fx + fw * .22}" y="${capB + (baseY - capB) * .31}" width="${fw * .56}" height="1.6" rx=".8" fill="#2a4bb3" opacity=".75"/>
+  <rect x="${fx + fw * .3}" y="${capB + (baseY - capB) * .45}" width="${fw * .4}" height="1.3" rx=".65" fill="#2a4bb3" opacity=".6"/>
+  <path d="M${X} ${capB} V${top + r} Q${X} ${top} ${X + r} ${top} H${X + W - r} Q${X + W} ${top} ${X + W} ${top + r} V${capB} Z" fill="url(#${id}c)"/>
+  <path d="M${X + 2} ${top + r * .6} Q${X + W / 2} ${top - 1.5} ${X + W - 2} ${top + r * .6}" stroke="#fff" stroke-opacity=".18" stroke-width="1.2" fill="none"/>
+  <text x="${X + W / 2}" y="${top + (capB - top) * .55}" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="${Math.min(6, W * .13)}" fill="#c9ccd2" letter-spacing=".3">trodat</text>
+</svg>`;
+}
+
+/* Visuel « catalogue » des tampons (fond clair, 3 modèles + une empreinte), en image SVG */
+function stampScene() {
+  const pick = (l) => FORMATS.tampons.sizes.find((z) => z.label === l);
+  const inner = (z, x, y, w) => stampSVG(z).replace("<svg ", `<svg x="${x}" y="${y}" width="${w}" `);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400"><rect width="600" height="400" fill="#f4f5f7"/>
+    ${inner(pick("Printy 4911"), 40, 150, 150)}${inner(pick("Printy 4926"), 180, 90, 250)}${inner(pick("Printy 4922"), 430, 160, 120)}
+    <g transform="translate(330 300) rotate(-6)"><rect x="-120" y="-34" width="240" height="68" rx="6" fill="#fff" stroke="#1f3a8a" stroke-width="3"/>
+    <text x="0" y="-6" text-anchor="middle" font-family="Arial" font-weight="800" font-size="22" fill="#1f3a8a">VOTRE SOCIÉTÉ</text>
+    <text x="0" y="20" text-anchor="middle" font-family="Arial" font-size="13" fill="#1f3a8a">24 rue de Chabrol · 75010 Paris</text></g></svg>`;
+  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
 }

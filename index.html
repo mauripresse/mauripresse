@@ -9,13 +9,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=202612071150">
+<link rel="stylesheet" href="assets/style.css?v=202612071154">
 </head>
 <body>
 <div id="site-header"></div>
-<script src="assets/pxdata.js?v=202612071150"></script>
-<script src="assets/data.js?v=202612071150"></script>
-<script src="assets/app.js?v=202612071150"></script>
+<script src="assets/pxdata.js?v=202612071154"></script>
+<script src="assets/data.js?v=202612071154"></script>
+<script src="assets/app.js?v=202612071154"></script>
 
 <main>
 <!-- GRAND CARROUSEL -->
@@ -108,11 +108,11 @@
   </div>
 </article>
 <article class="hcar__slide hcar__slide--tampons" role="group" aria-roledescription="diapositive">
-  <img class="hcar__bg" src="https://images.unsplash.com/photo-1619418602850-35ad20aa1700?auto=format&fit=crop&w=1800&q=75" alt="" loading="lazy">
+  <div class="hcar__stamps" data-stamps aria-hidden="true"></div>
   <div class="hcar__txt">
     <span class="hcar__tag">Nouveau · fabriqué à l'atelier</span>
     <h2>Vos tampons personnalisés,<br><em>prêts en 24 h.</em></h2>
-    <p>Tampons encreurs automatiques Trodat Printy à votre texte ou à votre logo : rectangulaires, ronds ou dateurs, encre au choix. Dès 24,90 € HT.</p>
+    <p>Tampons encreurs automatiques Trodat (Printy et Professional) à votre texte ou à votre logo : 17 modèles, carrés ou rectangulaires, encre au choix. Dès 9,90 € HT.</p>
     <div class="hcar__cta"><a class="btn btn--yellow" href="format.html?p=tampons">Créer mon tampon <span class="arrow">→</span></a><a class="btn btn--light" href="categorie.html?c=tampons">Tous les tampons</a></div>
   </div>
 </article>
@@ -394,7 +394,7 @@
 /* Catalogue de l'accueil : huit familles, une photo et un prix chacune */
 (() => {
   const SHOW = ["roll-up-kakemono", "cartes-de-visite", "flyers-tracts", "depliants-plaquettes", "affiche-poster", "tampons", "etiquettes-autocollants", "vinyle-adhesif", "signaletique-enseignes", "objets-packaging"];
-  const FROM = { "cartes-de-visite": fromPrice("classic"), "flyers-tracts": FORMATS.flyers.from, "roll-up-kakemono": 99.99, "objets-packaging": 99.99, "tampons": 24.9 }; /* prix « dès » du site officiel */
+  const FROM = { "cartes-de-visite": fromPrice("classic"), "flyers-tracts": FORMATS.flyers.from, "roll-up-kakemono": 99.99, "objets-packaging": 99.99, "tampons": 9.9 }; /* prix « dès » du site officiel */
   document.getElementById("cats").innerHTML = SHOW.map((id, i) => {
     const c = CATS.find((x) => x.id === id), k = FROM[id];
     return `<a class="shopcard${i === 0 ? " shopcard--big" : ""}${i >= 7 ? " shopcard--extra" : ""}" href="categorie.html?c=${id}">
@@ -457,6 +457,10 @@
   /* Faire glisser la rangée de roll-up ne change pas de diapositive */
   document.querySelectorAll("[data-rollups-gallery]").forEach((el) => ["touchstart", "touchmove", "touchend"].forEach((ev) => el.addEventListener(ev, (e) => { if (el.scrollWidth > el.clientWidth + 2) e.stopPropagation(); }, { passive: true })));
   document.querySelectorAll("[data-flyers-line]").forEach((el) => { el.innerHTML = formatLineup("flyers", -1, [0, 2, 3, 4, 5]); link(el, "flyers"); });
+  /* Tampons : rendus produits Trodat + empreinte */
+  document.querySelectorAll("[data-stamps]").forEach((el) => { const z = (l) => FORMATS.tampons.sizes.find((x) => x.label === l);
+    el.innerHTML = `<div class="hcar__stamps-row">${["Printy 4911", "Printy 4913", "Printy 4926", "Printy 4922"].map((l) => `<figure>${stampSVG(z(l))}<figcaption>${l.replace("Printy ", "")}</figcaption></figure>`).join("")}</div>
+      <div class="hcar__stamps-imp"><b>VOTRE SOCIÉTÉ</b><span>24 rue de Chabrol · 75010 Paris</span><span>Tél. 01 47 70 79 24</span></div>`; });
   /* Sac kraft : deux exemples (brun et noir) */
   document.querySelectorAll("[data-sac-pics]").forEach((el) => { el.innerHTML = `<div class="sacslide__duo">${bagPhotoHTML({ color: "kraft" })}${bagPhotoHTML({ color: "kraft", side: "back", back: "Bon appétit !" })}</div>
       <div class="sacslide__legend"><span>Kraft brun · recto</span><span>Kraft brun · verso</span></div>`;
@@ -509,6 +513,6 @@
   fill(); update();
 })();
 </script>
-<script src="assets/home.js?v=202612071150"></script>
+<script src="assets/home.js?v=202612071154"></script>
 </body>
 </html>
