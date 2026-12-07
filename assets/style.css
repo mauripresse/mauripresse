@@ -2475,3 +2475,11 @@ img.stamp3d { object-fit: contain; background: #fff; }
 img.stamp3d { transform: none; }
 .stampview--white .stampview__prod, .sz__pic--stamp, .hcar__stamps-row figure { overflow: hidden; }
 .hcar__stamps-row figure { border-radius: 10px; background: #fff; }
+
+/* Bannière tampons : 6 vraies photos, grandes, en grille */
+.hcar__stamps { gap: 14px; padding: 22px 26px; }
+.hcar__stamps-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 16px; align-items: end; max-width: 640px; }
+.hcar__stamps-row figure:nth-child(n) img.stamp3d { height: auto; width: 100%; max-height: 190px; aspect-ratio: 1; }
+.hcar__stamps-row figcaption { font-size: 12px; color: #333; font-weight: 600; }
+.hcar__stamps-imp { padding: 6px 16px; } .hcar__stamps-imp b { font-size: 16px; } .hcar__stamps-imp span { font-size: 11px; }
+@media (max-width: 720px) { .hcar__stamps-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .hcar__stamps-row figure:nth-child(4) { display: flex; } .hcar__stamps-row figure:nth-child(n) img.stamp3d { max-height: 100px; } .hcar__stamps-imp { display: none; } }
