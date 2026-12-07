@@ -9,13 +9,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=202612071452">
+<link rel="stylesheet" href="assets/style.css?v=202612071513">
 </head>
 <body>
 <div id="site-header"></div>
-<script src="assets/pxdata.js?v=202612071452"></script>
-<script src="assets/data.js?v=202612071452"></script>
-<script src="assets/app.js?v=202612071452"></script>
+<script src="assets/pxdata.js?v=202612071513"></script>
+<script src="assets/data.js?v=202612071513"></script>
+<script src="assets/app.js?v=202612071513"></script>
 
 <main>
 <!-- GRAND CARROUSEL -->
@@ -112,7 +112,7 @@
   <div class="hcar__txt">
     <span class="hcar__tag">Nouveau · fabriqué à l'atelier</span>
     <h2>Vos tampons personnalisés,<br><em>prêts en 24 h.</em></h2>
-    <p>Tampons encreurs automatiques Trodat (Printy et Professional) à votre texte ou à votre logo : 17 modèles, carrés ou rectangulaires, encre au choix. Dès 9,90 € HT.</p>
+    <p>Tampons encreurs automatiques Trodat (Printy et Professional) à votre texte ou à votre logo : 17 modèles, carrés ou rectangulaires, encre au choix. Dès 22,90 € HT.</p>
     <div class="hcar__cta"><a class="btn btn--yellow" href="format.html?p=tampons">Créer mon tampon <span class="arrow">→</span></a><a class="btn btn--light" href="categorie.html?c=tampons">Tous les tampons</a></div>
   </div>
 </article>
@@ -394,7 +394,7 @@
 /* Catalogue de l'accueil : huit familles, une photo et un prix chacune */
 (() => {
   const SHOW = ["roll-up-kakemono", "cartes-de-visite", "flyers-tracts", "depliants-plaquettes", "affiche-poster", "tampons", "etiquettes-autocollants", "vinyle-adhesif", "signaletique-enseignes", "objets-packaging"];
-  const FROM = { "cartes-de-visite": fromPrice("classic"), "flyers-tracts": FORMATS.flyers.from, "roll-up-kakemono": 99.99, "objets-packaging": 99.99, "tampons": 9.9 }; /* prix « dès » du site officiel */
+  const FROM = { "cartes-de-visite": fromPrice("classic"), "flyers-tracts": FORMATS.flyers.from, "roll-up-kakemono": 99.99, "objets-packaging": 99.99, "tampons": FORMATS.tampons.from || Math.min(...FORMATS.tampons.sizes.map((z) => z.price)) }; /* prix « dès » du site officiel */
   document.getElementById("cats").innerHTML = SHOW.map((id, i) => {
     const c = CATS.find((x) => x.id === id), k = FROM[id];
     return `<a class="shopcard${i === 0 ? " shopcard--big" : ""}${i >= 7 ? " shopcard--extra" : ""}" href="categorie.html?c=${id}">
@@ -459,7 +459,7 @@
   document.querySelectorAll("[data-flyers-line]").forEach((el) => { el.innerHTML = formatLineup("flyers", -1, [0, 2, 3, 4, 5]); link(el, "flyers"); });
   /* Tampons : rendus produits Trodat + empreinte */
   document.querySelectorAll("[data-stamps]").forEach((el) => { const z = (l) => FORMATS.tampons.sizes.find((x) => x.label === l);
-    el.innerHTML = `<div class="hcar__stamps-row">${["Printy 4911", "Printy 4913", "Printy 4926", "Printy 4922"].map((l) => `<figure><img class="stamp3d" src="${stampImg(z(l))}" alt="Tampon Trodat ${l}"><figcaption>${l.replace("Printy ", "")}</figcaption></figure>`).join("")}</div>
+    el.innerHTML = `<div class="hcar__stamps-row">${["Printy 4911", "Printy 4913", "Printy 4926", "Printy 4922"].map((l) => `<figure>${stampSVG(z(l))}<figcaption>${l.replace("Printy ", "")}</figcaption></figure>`).join("")}</div>
       <div class="hcar__stamps-imp"><b>VOTRE SOCIÉTÉ</b><span>24 rue de Chabrol · 75010 Paris</span><span>Tél. 01 47 70 79 24</span></div>`; });
   /* Sac kraft : deux exemples (brun et noir) */
   document.querySelectorAll("[data-sac-pics]").forEach((el) => { el.innerHTML = `<div class="sacslide__duo">${bagPhotoHTML({ color: "kraft" })}${bagPhotoHTML({ color: "kraft", side: "back", back: "Bon appétit !" })}</div>
@@ -513,6 +513,6 @@
   fill(); update();
 })();
 </script>
-<script src="assets/home.js?v=202612071452"></script>
+<script src="assets/home.js?v=202612071513"></script>
 </body>
 </html>

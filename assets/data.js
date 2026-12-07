@@ -39,7 +39,7 @@ const CAT_PHOTO = {
   "vinyle-adhesif": "vinyle", "roll-up-kakemono": "rollup", "signaletique-enseignes": "signaletique", "support-rigide": "rigide",
   "plv-expo": "plv", "objets-packaging": "packaging", "tampons": "tampons",
 };
-const catPhoto = (id, w) => (id === "tampons" ? "assets/tampons/4926.jpg" : PH(PHOTOS[CAT_PHOTO[id]] || PHOTOS.atelier, w));
+const catPhoto = (id, w) => (id === "tampons" ? stampScene() : PH(PHOTOS[CAT_PHOTO[id]] || PHOTOS.atelier, w));
 
 const SHOP = {
   tel: "01 47 70 79 24", telHref: "tel:0147707924",
@@ -576,27 +576,27 @@ const flyerLineup = (sel = -1) => lineupHTML(FORMATS.flyers.sizes.map((s) => ({ 
     sizes: [{ label: "A6", w: 10.5, h: 14.8, hint: "10,5 × 14,8 cm" }, { label: "A5", w: 14.8, h: 21, hint: "14,8 × 21 cm · le plus commandé", star: true }, { label: "Carré 21", w: 21, h: 21, hint: "21 × 21 cm" }, { label: "A4", w: 21, h: 29.7, hint: "21 × 29,7 cm" }],
     defSize: 1, qty: [10, 25, 50, 100, 250, 500],
     groups: [{ id: "reliure", label: "Reliure", options: opt({ label: "Agrafée", hint: "8 à 64 pages" }, { label: "Spirale métallique" }, { label: "Dos carré collé", hint: "Effet livre" }, { label: "Couverture rigide" }) }, { id: "pages", label: "Nombre de pages", options: opt("8 pages", "16 pages", "32 pages", "48 pages et plus") }] });
-  /* Tampons encreurs Trodat (gamme GTI France Pro) : prix HT = prix GTI + 30 % environ, arrondi à ,90. Gravure à l'atelier. */
+  /* Tampons encreurs Trodat (gamme GTI France Pro) : prix HT = (prix GTI + 30 %) + 130 %, arrondi à ,90. Gravure à l'atelier. */
   mk("tampons", { name: "Tampons personnalisés", catId: "tampons", cat: "Tampons", art: "stamp", kind: "stamp", unit: "tampon(s)",
     desc: "Tampons encreurs automatiques Trodat Printy et Professional, gravés à votre texte ou à votre logo dans notre atelier. Encrage intégré, cassette rechargeable.",
     sizes: [
-      { label: "Printy 4910", w: 2.6, h: 0.9, hint: "26 × 9 mm · 2 lignes", price: 9.9 },
-      { label: "Printy 4911", w: 3.8, h: 1.4, hint: "38 × 14 mm · 3 lignes", price: 9.9 },
-      { label: "Printy 4912", w: 4.7, h: 1.8, hint: "47 × 18 mm · 4 lignes", price: 11.9 },
-      { label: "Printy 4913", w: 5.8, h: 2.2, hint: "58 × 22 mm · 5 lignes · le plus commandé", price: 14.9, star: true },
-      { label: "Printy 4914", w: 6.4, h: 2.6, hint: "64 × 26 mm · 6 lignes", price: 18.9 },
-      { label: "Printy 4915", w: 7.0, h: 2.5, hint: "70 × 25 mm · 6 lignes", price: 19.9 },
-      { label: "Printy 4916", w: 7.0, h: 1.0, hint: "70 × 10 mm · 2 lignes", price: 13.9 },
-      { label: "Printy 4921", w: 1.2, h: 1.2, hint: "12 × 12 mm · 2 lignes", price: 9.9 },
-      { label: "Printy 4922", w: 2.0, h: 2.0, hint: "20 × 20 mm · 5 lignes", price: 12.9 },
-      { label: "Printy 4923", w: 3.0, h: 3.0, hint: "30 × 30 mm · 7 lignes", price: 15.9 },
-      { label: "Printy 4924", w: 4.0, h: 4.0, hint: "40 × 40 mm · 10 lignes", price: 19.9 },
-      { label: "Printy 4926", w: 7.5, h: 3.8, hint: "75 × 38 mm · 8 lignes", price: 23.9 },
-      { label: "Printy 4928", w: 6.0, h: 3.3, hint: "60 × 33 mm · 9 lignes", price: 19.9 },
-      { label: "Professional 5200", w: 4.1, h: 2.4, hint: "41 × 24 mm · 6 lignes", price: 32.9 },
-      { label: "Professional 5203", w: 4.9, h: 2.8, hint: "49 × 28 mm · 8 lignes", price: 37.9 },
-      { label: "Professional 5204", w: 5.6, h: 2.6, hint: "56 × 26 mm · 7 lignes", price: 39.9 },
-      { label: "Professional 5206", w: 5.6, h: 3.3, hint: "56 × 33 mm · 10 lignes", price: 39.9 },
+      { label: "Printy 4910", w: 2.6, h: 0.9, hint: "26 × 9 mm · 2 lignes", price: 22.9 },
+      { label: "Printy 4911", w: 3.8, h: 1.4, hint: "38 × 14 mm · 3 lignes", price: 22.9 },
+      { label: "Printy 4912", w: 4.7, h: 1.8, hint: "47 × 18 mm · 4 lignes", price: 26.9 },
+      { label: "Printy 4913", w: 5.8, h: 2.2, hint: "58 × 22 mm · 5 lignes · le plus commandé", price: 33.9, star: true },
+      { label: "Printy 4914", w: 6.4, h: 2.6, hint: "64 × 26 mm · 6 lignes", price: 43.9 },
+      { label: "Printy 4915", w: 7.0, h: 2.5, hint: "70 × 25 mm · 6 lignes", price: 45.9 },
+      { label: "Printy 4916", w: 7.0, h: 1.0, hint: "70 × 10 mm · 2 lignes", price: 31.9 },
+      { label: "Printy 4921", w: 1.2, h: 1.2, hint: "12 × 12 mm · 2 lignes", price: 22.9 },
+      { label: "Printy 4922", w: 2.0, h: 2.0, hint: "20 × 20 mm · 5 lignes", price: 29.9 },
+      { label: "Printy 4923", w: 3.0, h: 3.0, hint: "30 × 30 mm · 7 lignes", price: 36.9 },
+      { label: "Printy 4924", w: 4.0, h: 4.0, hint: "40 × 40 mm · 10 lignes", price: 45.9 },
+      { label: "Printy 4926", w: 7.5, h: 3.8, hint: "75 × 38 mm · 8 lignes", price: 54.9 },
+      { label: "Printy 4928", w: 6.0, h: 3.3, hint: "60 × 33 mm · 9 lignes", price: 45.9 },
+      { label: "Professional 5200", w: 4.1, h: 2.4, hint: "41 × 24 mm · 6 lignes", price: 75.9 },
+      { label: "Professional 5203", w: 4.9, h: 2.8, hint: "49 × 28 mm · 8 lignes", price: 86.9 },
+      { label: "Professional 5204", w: 5.6, h: 2.6, hint: "56 × 26 mm · 7 lignes", price: 91.9 },
+      { label: "Professional 5206", w: 5.6, h: 3.3, hint: "56 × 33 mm · 10 lignes", price: 91.9 },
     ],
     defSize: 3, qty: [1, 2, 3, 5, 10], deliv: D3("Fabriqué à l'atelier en 24 h"),
     groups: [
