@@ -39,7 +39,7 @@ const CAT_PHOTO = {
   "vinyle-adhesif": "vinyle", "roll-up-kakemono": "rollup", "signaletique-enseignes": "signaletique", "support-rigide": "rigide",
   "plv-expo": "plv", "objets-packaging": "packaging", "tampons": "tampons",
 };
-const catPhoto = (id, w) => (id === "tampons" ? "assets/tampons/4926.jpg" : PH(PHOTOS[CAT_PHOTO[id]] || PHOTOS.atelier, w));
+const catPhoto = (id, w) => (id === "tampons" ? "assets/tampons/4926.jpg?v=3" : PH(PHOTOS[CAT_PHOTO[id]] || PHOTOS.atelier, w));
 
 const SHOP = {
   tel: "01 47 70 79 24", telHref: "tel:0147707924",
@@ -1204,4 +1204,4 @@ async function pixartPDF(fiche, meta = {}) {
 }
 
 /* Photos des tampons Trodat (fournies par Mauri Presse, une par modèle, dans assets/tampons/) */
-const stampImg = (z) => `assets/tampons/${(z.label.match(/\d{4}/) || ["4913"])[0]}.jpg`;
+const stampImg = (z) => `assets/tampons/${(z.label.match(/\d{4}/) || ["4913"])[0]}.jpg?v=3`;
