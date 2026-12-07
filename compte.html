@@ -8,13 +8,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=202612071143">
+<link rel="stylesheet" href="assets/style.css?v=202612071150">
 </head>
 <body>
 <div id="site-header"></div>
-<script src="assets/pxdata.js?v=202612071143"></script>
-<script src="assets/data.js?v=202612071143"></script>
-<script src="assets/app.js?v=202612071143"></script>
+<script src="assets/pxdata.js?v=202612071150"></script>
+<script src="assets/data.js?v=202612071150"></script>
+<script src="assets/app.js?v=202612071150"></script>
 
 <main>
   <section class="pagehead"><div class="wrap">
@@ -59,8 +59,14 @@
           <label class="field"><span>E-mail *</span><input name="email" type="email" required autocomplete="email"></label>
           <label class="field"><span>Téléphone</span><input name="tel" type="tel" autocomplete="tel"></label>
           <label class="field field--full"><span>Mot de passe *</span><input name="password" type="password" required minlength="8" autocomplete="new-password"></label>
+          <div class="field field--full" id="code-box" hidden>
+            <span>Code de vérification *</span>
+            <input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 chiffres reçus par e-mail">
+            <small id="code-info" style="color:var(--ink-soft)"></small>
+            <button type="button" class="btn btn--ghost btn--sm" id="code-again" style="margin-top:8px;justify-self:start">Renvoyer le code</button>
+          </div>
         </div>
-        <button class="btn btn--cyan btn--block" style="margin-top:22px">Créer mon compte <span class="arrow">→</span></button>
+        <button class="btn btn--cyan btn--block" id="signup-go" style="margin-top:22px">Créer mon compte <span class="arrow">→</span></button>
       </form>
       <div class="form__ok" id="ok" role="status"></div>
     </div>
@@ -104,10 +110,32 @@
     ok.classList.remove("is-on", "is-err");
     if (!f.checkValidity()) { f.reportValidity(); return; }
     try { await fn(formData(f)); f.reset(); draw(); }
-    catch (err) { ok.textContent = err.message; ok.classList.add("is-on", "is-err"); }
+    catch (err) { ok.textContent = err.message; ok.classList.add("is-on"); if (!err.info) ok.classList.add("is-err"); }
   });
   run("login", (d) => Account.login(d.email, d.password));
-  run("signup", (d) => Account.signup(d));
+  /* Création de compte avec code envoyé par e-mail (via le script Google, s'il est à jour) */
+  const gas = (body) => fetch(SHOP.gasUrl, { method: "POST", body: JSON.stringify(Object.assign({ token: SHOP.gasToken }, body)) }).then((r) => r.json());
+  let verifOn = false, codeSentTo = "";
+  if (SHOP.gasUrl) fetch(SHOP.gasUrl).then((r) => r.json()).then((j) => { verifOn = /v2/.test(j.message || ""); }).catch(() => {});
+  const sf = document.getElementById("signup"), codeBox = document.getElementById("code-box"), info = document.getElementById("code-info"), go = document.getElementById("signup-go");
+  const sendCode = async (email) => {
+    const j = await gas({ action: "code-envoi", email });
+    if (!j.success) throw new Error(j.message || "Envoi du code impossible.");
+    codeSentTo = email.trim().toLowerCase(); codeBox.hidden = false; sf.code.required = true;
+    info.textContent = "Code envoyé à " + email + " (pensez à regarder les spams). Valable 10 minutes.";
+    go.innerHTML = 'Valider le code et créer mon compte <span class="arrow">→</span>'; sf.code.focus();
+  };
+  document.getElementById("code-again").addEventListener("click", () => sendCode(sf.email.value).catch((e) => { info.textContent = e.message; }));
+  sf.email.addEventListener("input", () => { if (codeSentTo && sf.email.value.trim().toLowerCase() !== codeSentTo) { codeSentTo = ""; codeBox.hidden = true; sf.code.required = false; go.innerHTML = 'Créer mon compte <span class="arrow">→</span>'; } });
+  run("signup", async (d) => {
+    if (verifOn) {
+      if (!codeSentTo) { await sendCode(d.email); throw Object.assign(new Error("Un code vient de vous être envoyé par e-mail : saisissez-le pour terminer."), { info: true }); }
+      const j = await gas({ action: "code-verif", email: d.email, code: d.code });
+      if (!j.success) throw new Error(j.message || "Code incorrect.");
+    }
+    delete d.code;
+    await Account.signup(d);
+  });
   draw();
 })();
 </script>
