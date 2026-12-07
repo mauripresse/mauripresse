@@ -9,13 +9,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=202612071322">
+<link rel="stylesheet" href="assets/style.css?v=202612071452">
 </head>
 <body>
 <div id="site-header"></div>
-<script src="assets/pxdata.js?v=202612071322"></script>
-<script src="assets/data.js?v=202612071322"></script>
-<script src="assets/app.js?v=202612071322"></script>
+<script src="assets/pxdata.js?v=202612071452"></script>
+<script src="assets/data.js?v=202612071452"></script>
+<script src="assets/app.js?v=202612071452"></script>
 
 <main>
 <!-- GRAND CARROUSEL -->
@@ -459,7 +459,7 @@
   document.querySelectorAll("[data-flyers-line]").forEach((el) => { el.innerHTML = formatLineup("flyers", -1, [0, 2, 3, 4, 5]); link(el, "flyers"); });
   /* Tampons : rendus produits Trodat + empreinte */
   document.querySelectorAll("[data-stamps]").forEach((el) => { const z = (l) => FORMATS.tampons.sizes.find((x) => x.label === l);
-    el.innerHTML = `<div class="hcar__stamps-row">${["Printy 4911", "Printy 4913", "Printy 4926", "Printy 4922"].map((l) => `<figure>${stampSVG(z(l))}<figcaption>${l.replace("Printy ", "")}</figcaption></figure>`).join("")}</div>
+    el.innerHTML = `<div class="hcar__stamps-row">${["Printy 4911", "Printy 4913", "Printy 4926", "Printy 4922"].map((l) => `<figure><img class="stamp3d" src="${stampImg(z(l))}" alt="Tampon Trodat ${l}"><figcaption>${l.replace("Printy ", "")}</figcaption></figure>`).join("")}</div>
       <div class="hcar__stamps-imp"><b>VOTRE SOCIÉTÉ</b><span>24 rue de Chabrol · 75010 Paris</span><span>Tél. 01 47 70 79 24</span></div>`; });
   /* Sac kraft : deux exemples (brun et noir) */
   document.querySelectorAll("[data-sac-pics]").forEach((el) => { el.innerHTML = `<div class="sacslide__duo">${bagPhotoHTML({ color: "kraft" })}${bagPhotoHTML({ color: "kraft", side: "back", back: "Bon appétit !" })}</div>
@@ -513,6 +513,6 @@
   fill(); update();
 })();
 </script>
-<script src="assets/home.js?v=202612071322"></script>
+<script src="assets/home.js?v=202612071452"></script>
 </body>
 </html>

@@ -2461,3 +2461,17 @@ button.lineup__it:hover { transform: translateY(-4px); }
 .hcar__stamps-imp { display: flex; flex-direction: column; align-items: center; padding: 10px 22px; border: 3px solid #1f3a8a; border-radius: 6px; color: #1f3a8a; background: #fff; transform: rotate(-4deg); box-shadow: 0 10px 24px -14px rgba(0,0,0,.4); }
 .hcar__stamps-imp b { font-family: var(--display); font-weight: 800; font-size: 20px; letter-spacing: .03em; } .hcar__stamps-imp span { font-size: 12.5px; font-weight: 600; }
 @media (max-width: 720px) { .hcar__stamps { position: relative; inset: auto; order: -1; padding: 18px; } .hcar__slide--tampons { flex-direction: column; align-items: stretch; } .hcar__stamps-row figure:nth-child(n) .stamp3d { height: 90px; } .hcar__stamps-row figure:nth-child(4) { display: none; } }
+
+/* Photos produits des tampons (fond blanc) */
+img.stamp3d { object-fit: contain; background: #fff; }
+.stampview--white .stampview__prod img.stamp3d { width: 100%; max-width: 340px; height: 280px; }
+.sz__pic--stamp img.stamp3d { width: 100%; height: 100%; }
+.hcar__stamps { background: #fff; }
+.hcar__stamps-row img.stamp3d { width: auto; aspect-ratio: 1; border-radius: 10px; }
+.hcar__stamps-row figure:nth-child(1) img.stamp3d { height: 140px; } .hcar__stamps-row figure:nth-child(2) img.stamp3d { height: 180px; }
+.hcar__stamps-row figure:nth-child(3) img.stamp3d { height: 210px; } .hcar__stamps-row figure:nth-child(4) img.stamp3d { height: 150px; }
+@media (max-width: 720px) { .hcar__stamps-row figure:nth-child(n) img.stamp3d { height: 96px; } }
+/* Les photos GTI ont beaucoup de blanc autour : on zoome sur le tampon */
+img.stamp3d { transform: scale(1.55); }
+.stampview--white .stampview__prod, .sz__pic--stamp, .hcar__stamps-row figure { overflow: hidden; }
+.hcar__stamps-row figure { border-radius: 10px; background: #fff; }
