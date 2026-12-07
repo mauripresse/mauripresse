@@ -9,13 +9,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=202612071558">
+<link rel="stylesheet" href="assets/style.css?v=202612071607">
 </head>
 <body>
 <div id="site-header"></div>
-<script src="assets/pxdata.js?v=202612071558"></script>
-<script src="assets/data.js?v=202612071558"></script>
-<script src="assets/app.js?v=202612071558"></script>
+<script src="assets/pxdata.js?v=202612071607"></script>
+<script src="assets/data.js?v=202612071607"></script>
+<script src="assets/app.js?v=202612071607"></script>
 
 <main>
   <section class="pagehead"><div class="wrap">
@@ -190,11 +190,14 @@ stages.forEach((st) => {
   }
 
   function render() {
+    /* Délai impossible avec la finition choisie (jour même) : on bascule sur le délai suivant */
+    if (!isFinite(computePrice(key, state.q, state.c, state.d))) state.d = (p.deliv.find((x) => isFinite(computePrice(key, state.q, state.c, x.id))) || p.deliv[1]).id;
     /* Grille */
     document.getElementById("grid").innerHTML =
       `<thead><tr><th>Quantité</th>${p.deliv.map((d) => `<th><b>${d.label}</b>${d.sub}</th>`).join("")}</tr></thead><tbody>` +
       p.qty.map((q, qi) => `<tr><td>${q.toLocaleString("fr-FR")} ex.</td>${p.deliv.map((d) => {
         const v = computePrice(key, qi, state.c, d.id);
+        if (!isFinite(v)) return `<td><button type="button" class="is-off" disabled><s>Jour même</s><small>Indisponible avec cette finition</small></button></td>`;
         return `<td><button type="button" data-q="${qi}" data-d="${d.id}" class="${qi === state.q && d.id === state.d ? "is-on" : ""}" aria-pressed="${qi === state.q && d.id === state.d}">${eur(v)}<small>${(v / q).toLocaleString("fr-FR", { maximumFractionDigits: 3 })} €/ex.</small></button></td>`;
       }).join("")}</tr>`).join("") + "</tbody>";
 

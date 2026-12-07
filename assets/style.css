@@ -2483,3 +2483,7 @@ img.stamp3d { transform: none; }
 .hcar__stamps-row figcaption { font-size: 12px; color: #333; font-weight: 600; }
 .hcar__stamps-imp { padding: 6px 16px; } .hcar__stamps-imp b { font-size: 16px; } .hcar__stamps-imp span { font-size: 11px; }
 @media (max-width: 720px) { .hcar__stamps-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .hcar__stamps-row figure:nth-child(4) { display: flex; } .hcar__stamps-row figure:nth-child(n) img.stamp3d { max-height: 100px; } .hcar__stamps-imp { display: none; } }
+/* Cartes de visite : case « jour même » barrée quand la finition ne le permet pas */
+.grid td button.is-off { cursor: not-allowed; border: 0; color: var(--ink-soft); background: repeating-linear-gradient(135deg, #eeece6 0 6px, #f6f5f0 6px 12px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.grid td button.is-off s { font-weight: 700; color: #b3261e; }
+.grid td button.is-off small { font-size: 10.5px; }
