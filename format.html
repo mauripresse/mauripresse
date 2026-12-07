@@ -9,13 +9,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=202612071134">
+<link rel="stylesheet" href="assets/style.css?v=202612071143">
 </head>
 <body>
 <div id="site-header"></div>
-<script src="assets/pxdata.js?v=202612071134"></script>
-<script src="assets/data.js?v=202612071134"></script>
-<script src="assets/app.js?v=202612071134"></script>
+<script src="assets/pxdata.js?v=202612071143"></script>
+<script src="assets/data.js?v=202612071143"></script>
+<script src="assets/app.js?v=202612071143"></script>
 
 <main>
   <section class="pagehead"><div class="wrap">
@@ -112,6 +112,9 @@
     if (F.kind === "rollup") {
       el.innerHTML = rollupLineup(st.s);
       document.getElementById("fz-note").innerHTML = `<b>${s.w} × ${s.h} cm</b> · ${esc(s.name)} — toutes les tailles dessinées à l'échelle, à côté d'une personne de 1,70 m.`;
+    } else if (F.kind === "stamp") {
+      el.innerHTML = `<div class="stampview"><img src="${PXL(s.photo, 1100, 700)}" alt="Tampon encreur ${esc(s.label)}"><div class="stampview__imp"><small>Empreinte réelle</small><span class="stampview__mark${s.round ? " is-round" : ""}" style="--w:${s.w};--h:${s.h}">${s.round ? `<b>VOTRE SOCIÉTÉ</b><i>PARIS</i>` : `<b>VOTRE SOCIÉTÉ</b>${s.h >= 1.8 ? "<i>24 rue de Chabrol · 75010 Paris</i>" : ""}<i>Tél. 01 23 45 67 89</i>${s.h >= 2.4 ? "<i>SIRET 123 456 789 00012</i>" : ""}${/Dateur/.test(s.label) ? "<b>07 DÉC. 2026</b>" : ""}`}</span><b>${esc(s.hint.split(" · ")[0])}</b></div></div>`;
+      document.getElementById("fz-note").innerHTML = `<b>${esc(s.label)}</b> · ${esc(s.hint)} — empreinte dessinée en taille réelle.`;
     } else if (F.kind === "sheet") {
       el.innerHTML = formatLineup(key, st.s, null, true);
       document.getElementById("fz-note").innerHTML = `<b>${esc(s.label)}</b> · ${esc(s.hint)} — tous les formats dessinés à l'échelle pour comparer.`;
@@ -122,7 +125,7 @@
   }
 
   /* ---------- Choix de la taille ---------- */
-  const thumb = (z, i) => F.kind === "rollup"
+  const thumb = (z, i) => F.kind === "stamp" ? `<span class="sz__pic sz__pic--photo"><img src="${PXL(z.photo, 360, 240)}" alt="" loading="lazy"></span>` : F.kind === "rollup"
     ? `<span class="sz__pic sz__pic--ru"><span class="lineup__shape ru-shape" style="--w:${z.w};--h:${z.h}">${rollupHTML(ruIndex[i])}</span></span>`
     : F.kind === "fold"
       ? `<span class="sz__pic" style="--mw:${maxW};--mh:${maxH}">${fold(z, true, i)}</span>`

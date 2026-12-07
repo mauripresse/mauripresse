@@ -7,6 +7,8 @@ const IMG = "assets/img/"; /* logo et favicon, hébergés avec le site */
 
 /* Photos libres de droits (Unsplash, licence gratuite), choisies pour correspondre à chaque produit */
 const PH = (id, w = 1200) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=75`;
+/* Photos Pexels (licence libre, usage commercial autorisé, sans attribution obligatoire) */
+const PXL = (id, w = 900, h = 600) => `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=${w}&h=${h}&fit=crop`;
 const PHOTOS = {
   tampons: "1619418602850-35ad20aa1700",       // tampon en bois posé sur un document (Unsplash, licence libre)
   hero: "1777652918682-dec5c79d1301",         // remise de carte de visite en main propre
@@ -37,7 +39,7 @@ const CAT_PHOTO = {
   "vinyle-adhesif": "vinyle", "roll-up-kakemono": "rollup", "signaletique-enseignes": "signaletique", "support-rigide": "rigide",
   "plv-expo": "plv", "objets-packaging": "packaging", "tampons": "tampons",
 };
-const catPhoto = (id, w) => PH(PHOTOS[CAT_PHOTO[id]] || PHOTOS.atelier, w);
+const catPhoto = (id, w) => (id === "tampons" ? PXL("6445417", w || 900, Math.round((w || 900) * 0.66)) : PH(PHOTOS[CAT_PHOTO[id]] || PHOTOS.atelier, w));
 
 const SHOP = {
   tel: "01 47 70 79 24", telHref: "tel:0147707924",
@@ -574,17 +576,17 @@ const flyerLineup = (sel = -1) => lineupHTML(FORMATS.flyers.sizes.map((s) => ({ 
     defSize: 1, qty: [10, 25, 50, 100, 250, 500],
     groups: [{ id: "reliure", label: "Reliure", options: opt({ label: "Agrafée", hint: "8 à 64 pages" }, { label: "Spirale métallique" }, { label: "Dos carré collé", hint: "Effet livre" }, { label: "Couverture rigide" }) }, { id: "pages", label: "Nombre de pages", options: opt("8 pages", "16 pages", "32 pages", "48 pages et plus") }] });
   /* Tampons encreurs (fabrication atelier) : prix HT alignés sur le marché des tampons automatiques Trodat Printy */
-  mk("tampons", { name: "Tampons personnalisés", catId: "tampons", cat: "Tampons", art: "stamp", unit: "tampon(s)",
+  mk("tampons", { name: "Tampons personnalisés", catId: "tampons", cat: "Tampons", art: "stamp", kind: "stamp", unit: "tampon(s)",
     desc: "Tampons encreurs automatiques Trodat Printy, gravés à votre texte ou à votre logo et fabriqués dans notre atelier. Encrage intégré, cassette rechargeable.",
     sizes: [
-      { label: "Printy 4911", w: 3.8, h: 1.4, hint: "38 × 14 mm · 4 lignes", price: 24.9 },
-      { label: "Printy 4912", w: 4.7, h: 1.8, hint: "47 × 18 mm · 5 lignes", price: 27.9 },
-      { label: "Printy 4913", w: 5.8, h: 2.2, hint: "58 × 22 mm · 6 lignes · le plus commandé", price: 32.9, star: true },
-      { label: "Printy 4915", w: 7, h: 2.5, hint: "70 × 25 mm · 6 lignes", price: 36.9 },
-      { label: "Printy 4929", w: 5, h: 3, hint: "50 × 30 mm · 7 lignes", price: 39.9 },
-      { label: "Printy 4927", w: 6, h: 4, hint: "60 × 40 mm · 9 lignes", price: 46.9 },
-      { label: "Rond Ø 40", w: 4, h: 4, round: true, hint: "Ø 40 mm · texte en cercle + logo", price: 42.9 },
-      { label: "Dateur 4750", w: 4.1, h: 2.4, hint: "41 × 24 mm · date + texte", price: 59.9 },
+      { label: "Printy 4911", photo: "6445417", w: 3.8, h: 1.4, hint: "38 × 14 mm · 4 lignes", price: 24.9 },
+      { label: "Printy 4912", photo: "6445417", w: 4.7, h: 1.8, hint: "47 × 18 mm · 5 lignes", price: 27.9 },
+      { label: "Printy 4913", photo: "6445417", w: 5.8, h: 2.2, hint: "58 × 22 mm · 6 lignes · le plus commandé", price: 32.9, star: true },
+      { label: "Printy 4915", photo: "6445417", w: 7, h: 2.5, hint: "70 × 25 mm · 6 lignes", price: 36.9 },
+      { label: "Printy 4929", photo: "6445417", w: 5, h: 3, hint: "50 × 30 mm · 7 lignes", price: 39.9 },
+      { label: "Printy 4927", photo: "6445417", w: 6, h: 4, hint: "60 × 40 mm · 9 lignes", price: 46.9 },
+      { label: "Rond Ø 40", photo: "6358834", w: 4, h: 4, round: true, hint: "Ø 40 mm · texte en cercle + logo", price: 42.9 },
+      { label: "Dateur 4750", photo: "6445417", w: 4.1, h: 2.4, hint: "41 × 24 mm · date + texte", price: 59.9 },
     ],
     defSize: 2, qty: [1, 2, 3, 5, 10], deliv: D3("Fabriqué à l'atelier en 24 h"),
     groups: [

@@ -2421,3 +2421,19 @@ button.lineup__it:hover { transform: translateY(-4px); }
 .sheet--stamp i:nth-child(4) { top: 78% !important; left: 30% !important; right: 30% !important; }
 .opts--inline { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 @media (max-width: 520px) { .opts--inline { grid-template-columns: 1fr; } }
+
+/* Tampons : vraie photo du modèle + empreinte en taille réelle */
+.stampview { position: relative; width: 100%; max-width: 860px; margin: 0 auto; border-radius: 18px; overflow: hidden; aspect-ratio: 16 / 9; background: #ddd; }
+.stampview > img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.stampview__imp { position: absolute; right: 18px; bottom: 18px; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 18px; border-radius: 14px; background: rgba(255,255,255,.96); color: var(--ink); box-shadow: 0 14px 30px -14px rgba(0,0,0,.6); }
+.stampview__imp small { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-soft); }
+.stampview__imp b { font-size: 13px; }
+.stampview__mark { --k: 4.2px; display: block; position: relative; width: calc(var(--w) * 10 * var(--k)); height: calc(var(--h) * 10 * var(--k)); }
+.stampview__mark .sheet { position: absolute; inset: 0; }
+.sz__pic--photo { padding: 0 !important; overflow: hidden; }
+.sz__pic--photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+@media (max-width: 720px) { .stampview { aspect-ratio: 4 / 3; } .stampview__mark { --k: 2.6px; } .stampview__imp { right: 10px; bottom: 10px; padding: 10px 12px; } }
+.stampview__mark { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; border: 2px solid #1f3a8a; border-radius: 4px; color: #1f3a8a; background: #fff; text-align: center; overflow: hidden; line-height: 1.15; padding: 2px 4px; }
+.stampview__mark.is-round { border-radius: 50%; border-width: 3px; }
+.stampview__mark b { font-family: var(--display); font-weight: 800; font-size: clamp(10px, calc(var(--h) * 7.5px), 20px); letter-spacing: .02em; }
+.stampview__mark i { font-style: normal; font-weight: 600; font-size: clamp(8px, calc(var(--h) * 5.2px), 14px); white-space: nowrap; }
