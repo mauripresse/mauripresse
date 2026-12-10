@@ -249,6 +249,22 @@ document.querySelector("[data-search-toggle]").addEventListener("click", () => {
   if (on) setTimeout(() => document.getElementById("q").focus(), 60);
 });
 
+    /* « Votre configuration » : pas de défilement interne. Si l'encadré est plus haut que l'écran,
+       il avance avec la page (vers le bas jusqu'au bouton, vers le haut jusqu'au titre). */
+    document.querySelectorAll(".config .recap").forEach((box) => {
+      const MAX = 150, GAP = 24;
+      let top = MAX, last = window.scrollY;
+      const place = () => {
+        const y = window.scrollY, min = Math.min(MAX, window.innerHeight - box.offsetHeight - GAP);
+        top = Math.max(min, Math.min(MAX, top - (y - last))); last = y;
+        box.style.top = top + "px";
+      };
+      window.addEventListener("scroll", place, { passive: true });
+      window.addEventListener("resize", place);
+      if ("ResizeObserver" in window) new ResizeObserver(place).observe(box);
+      place();
+    });
+
     /* Suggestions de recherche */
     const norm = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
     const INDEX = CATS.flatMap((c) => [{ n: c.name, k: "Famille", h: "categorie.html?c=" + c.id }, ...c.items.map((it) => ({ n: itemName(it), k: c.name, h: itemHref(it) }))]).map((x) => ({ ...x, s: norm(x.n + " " + x.k) }));

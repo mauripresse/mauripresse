@@ -1547,7 +1547,6 @@ body { overflow-x: clip; }
 
 /* Page produit — le récapitulatif défile tout seul sur ordinateur */
 @media (min-width: 1021px) {
-  .config .recap { max-height: calc(100vh - 170px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
 }
 
 /* Page produit — aperçu : sans 3D imbriquée (Safari) et tailles de secours */
