@@ -2487,3 +2487,67 @@ img.stamp3d { transform: none; }
 .grid td button.is-off { cursor: not-allowed; border: 0; color: var(--ink-soft); background: repeating-linear-gradient(135deg, #eeece6 0 6px, #f6f5f0 6px 12px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
 .grid td button.is-off s { font-weight: 700; color: #b3261e; }
 .grid td button.is-off small { font-size: 10.5px; }
+
+/* ---------- Cartes « photo + nom » : enseignes et modèles de tampons ---------- */
+.pcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; }
+.pcards[hidden], .items[hidden] { display: none; }
+.pcard { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 10px 10px 16px; background: #fff; border: 1.5px solid var(--line, #dedcd2); border-radius: 18px; color: var(--ink); text-decoration: none; transition: border-color .2s, transform .2s, box-shadow .2s; }
+.pcard:hover, .pcard:focus-visible { border-color: var(--ink); transform: translateY(-3px); box-shadow: 0 14px 30px -18px rgba(21, 19, 58, .45); }
+.pcard.is-on { border-color: var(--cyan); box-shadow: 0 0 0 2px var(--cyan); }
+.pcard__img { display: block; aspect-ratio: 7 / 5; border-radius: 12px; overflow: hidden; margin-bottom: 8px; background: #eceae2; }
+.pcard__img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pcard b { font-size: 17px; line-height: 1.25; padding: 0 6px; }
+.pcard small { font-size: 14px; line-height: 1.4; color: #5c5a72; padding: 0 6px; }
+.pcard strong { font-size: 17px; padding: 6px 6px 0; margin-top: auto; }
+.pcard strong i { font-style: normal; font-weight: 500; font-size: 13px; color: #5c5a72; }
+.pcard__star { position: absolute; top: 16px; left: 16px; background: var(--yellow); color: var(--ink); font-style: normal; font-weight: 700; font-size: 12px; padding: 4px 10px; border-radius: 99px; }
+.pcards--stamps { grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); }
+.pcard--stamp .pcard__img { background: #fff; aspect-ratio: 1; max-height: 190px; width: 100%; }
+.pcard--stamp .pcard__img img { object-fit: contain; max-width: 180px; max-height: 180px; margin: auto; height: 100%; }
+.pcards__lead { margin: -6px 0 20px; color: #5c5a72; max-width: 60ch; }
+.pcards__note { margin-top: 16px; font-size: 13.5px; color: #5c5a72; }
+.chead__img--stamps { display: grid; grid-template-columns: 1fr 1.35fr 1fr; align-items: end; gap: 6px; background: #fff; padding: 22px 26px; }
+.chead__img--stamps img { width: 100%; height: auto; max-height: 100%; object-fit: contain; }
+.chead__img.chead__img--stamps { aspect-ratio: 16 / 9; }
+/* Page Enseignes */
+.ens-view { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); background: #fff; border: 1.5px solid var(--line, #dedcd2); border-radius: var(--radius-lg); overflow: hidden; }
+.ens-view__img { min-height: 340px; max-height: 460px; }
+.ens-view__img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ens-view__txt { padding: clamp(22px, 3vw, 40px); display: flex; flex-direction: column; justify-content: center; gap: 12px; }
+.ens-view__txt h2 { font-size: clamp(26px, 3vw, 38px); margin: 0; }
+.ens-dims { display: flex; gap: 14px; flex-wrap: wrap; align-items: end; }
+.ens-dims .field { width: 160px; }
+.ens-dims p { margin: 0 0 12px; color: #5c5a72; font-size: 14px; }
+.ens-types { grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 12px; }
+.ens-types .pcard b { font-size: 15px; }
+.ens-types .pcard small { font-size: 13px; }
+@media (max-width: 720px) {
+  .pcards, .pcards--stamps, .ens-types { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .pcard b { font-size: 15px; } .pcard small { font-size: 13px; }
+  .ens-view { grid-template-columns: minmax(0, 1fr); } .ens-view__img { min-height: 0; height: 230px; }
+  .ens-dims .field { width: calc(50% - 7px); }
+}
+/* Pages d'information (mots-clés) et liens du pied de page */
+.seo .pagehead h1 { font-size: clamp(32px, 4.2vw, 56px); line-height: 1.08; text-wrap: balance; }
+.seo .chead__img { display: block; margin: 0; }
+.seo__img.chead__img--one { background: #fff; } .seo__img.chead__img--one img { object-fit: contain; padding: 16px; }
+.seo__grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: clamp(28px, 5vw, 72px); align-items: start; }
+.seo__txt { max-width: 68ch; font-size: 17px; line-height: 1.65; }
+.seo__txt h2 { font-size: clamp(23px, 2.2vw, 30px); line-height: 1.2; margin: 38px 0 12px; } .seo__txt h2:first-child { margin-top: 0; }
+.seo__txt ul, .seo__txt ol { padding-left: 1.2em; display: grid; gap: 8px; list-style: revert; }
+.seo__txt p a, .seo__txt li a, .seo-t a { text-decoration: underline; text-underline-offset: 3px; }
+.seo__side { display: grid; gap: 16px; position: sticky; top: 150px; }
+.seo__box { background: #fff; border: 1.5px solid #dedcd2; border-radius: 18px; padding: 20px; }
+.seo__box > b { font-size: 18px; } .seo__box p { margin: 6px 0 14px; } .seo__box .btn + .btn { margin-top: 8px; }
+.seo__box ul { list-style: none; padding: 0; margin: 10px 0 0; } .seo__box li { border-top: 1px solid #eceae2; } .seo__box li a { display: block; padding: 11px 0; line-height: 1.35; } .seo__box li a:hover { color: var(--indigo); }
+.seo-t { width: 100%; border-collapse: collapse; } .seo-t th, .seo-t td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #dedcd2; }
+.footer__seo { border-top: 1px solid rgba(255, 255, 255, .16); padding: 24px 0 26px; }
+.footer__seo p { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 12px; } .footer__seo a { font-size: 14px; opacity: .8; } .footer__seo a:hover { opacity: 1; text-decoration: underline; }
+@media (max-width: 1020px) { .seo__grid { grid-template-columns: minmax(0, 1fr); } .seo__side { position: static; } }
+/* Ajustements enseignes et tampons */
+.enseigne-view, .ens-view { margin-top: 28px; }
+#c-cards { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.chead__img--stamps img { transform: scale(1.35); transform-origin: 50% 70%; }
+@media (max-width: 720px) { #c-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.hero h1 { font-size: clamp(38px, 4.9vw, 76px); line-height: 1.04; text-wrap: balance; }
+.pcard__img { width: 100%; max-width: none; }

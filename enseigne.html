@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enseigne sur mesure à Paris : plane, relief, lumineuse · Mauri Presse</title>
+<meta name="description" content="Enseigne sur mesure pour votre commerce à Paris : plane, drapeau, tôle tablette, en relief, sur rail, sur socle ou lumineuse LED. Devis gratuit, pose possible en Île-de-France.">
+<link rel="icon" href="assets/img/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=202612101329">
+</head>
+<body>
+<div id="site-header"></div>
+<script src="assets/pxdata.js?v=202612101329"></script>
+<script src="assets/data.js?v=202612101329"></script>
+<script src="assets/app.js?v=202612101329"></script>
+
+<main>
+  <section class="pagehead"><div class="wrap">
+    <nav class="crumbs" aria-label="Fil d'Ariane"><a href="index.html">Accueil</a><span>/</span><a href="catalogue.html">Catalogue</a><span>/</span><a href="categorie.html?c=enseignes">Enseignes</a></nav>
+    <h1 id="e-name"></h1>
+    <div class="badges"><span class="badge">📐 Fabriquée sur mesure</span><span class="badge">🔧 Pose possible à Paris & IDF</span><span class="badge">✎ Devis gratuit</span></div>
+  </div></section>
+
+  <div class="wrap">
+    <div class="ens-view"><div class="ens-view__img"><img id="e-img" src="" alt=""></div>
+      <div class="ens-view__txt"><h2 id="e-short"></h2><p id="e-text"></p><small style="color:#5c5a72">Photo d'illustration : votre enseigne porte votre nom et votre logo.</small></div></div>
+  </div>
+
+  <div class="wrap config">
+    <div>
+      <section class="og"><div class="og__head"><span class="og__n">1</span><h3>Type d'enseigne</h3></div><div class="pcards ens-types" id="e-types"></div></section>
+      <section class="og"><div class="og__head"><span class="og__n">2</span><h3>Dimensions</h3></div>
+        <div class="ens-dims"><label class="field"><span>Largeur (cm)</span><input id="e-w" type="number" min="10" max="2000" inputmode="numeric"></label><label class="field"><span>Hauteur (cm)</span><input id="e-h" type="number" min="10" max="1000" inputmode="numeric"></label></div>
+        <p style="color:#5c5a72;font-size:14px;margin-top:10px">Une estimation suffit : l'atelier vérifie les cotes avec vous avant la fabrication.</p></section>
+      <form id="e-options"></form>
+    </div>
+    <aside class="recap" aria-live="polite">
+      <h3>Votre enseigne</h3>
+      <dl id="e-recap"></dl>
+      <div class="recap__quote"><b>Prix sur devis</b><span>Réponse de l'atelier en général dans la journée.</span></div>
+      <a class="btn btn--cyan btn--block" id="e-go" href="contact.html">Recevoir mon devis gratuit <span class="arrow">→</span></a>
+      <a class="btn btn--ghost btn--block" style="margin-top:10px" href="tel:0147707924">01 47 70 79 24</a>
+      <ul class="assure"><li>Joignez une photo de votre façade au devis</li><li>Maquette avant fabrication</li><li>Une enseigne visible de la rue demande une autorisation de la mairie</li></ul>
+    </aside>
+  </div>
+  <div class="wrap" id="reviews"></div>
+</main>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  let e = ENSEIGNES.find((x) => x.id === new URLSearchParams(location.search).get("t")) || ENSEIGNES[0], c = [];
+  $("reviews").innerHTML = reviewsHTML("enseignes");
+  const rows = () => [["Modèle", e.name], ["Dimensions", `${$("e-w").value || "?"} × ${$("e-h").value || "?"} cm`], ...e.groups.map((g, i) => [g.label, g.options[c[i]].label])];
+  function recap() {
+    $("e-recap").innerHTML = rows().map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("");
+    $("e-go").href = "contact.html?" + new URLSearchParams({ produit: e.name, config: rows().slice(1).map(([k, v]) => k + " : " + v).join(" | ") });
+  }
+  function load() {
+    c = e.groups.map(() => 0);
+    document.title = e.name + " sur mesure à Paris · Mauri Presse";
+    $("e-name").textContent = e.name; $("e-short").textContent = e.short + "."; $("e-text").textContent = e.text;
+    $("e-img").src = ensImg(e, 1300, 860); $("e-img").alt = e.name;
+    $("e-types").innerHTML = ensCards(e.id); $("e-w").value = e.w; $("e-h").value = e.h;
+    $("e-options").innerHTML = e.groups.map((g, gi) => `<fieldset class="og" style="border-left:0;border-right:0;border-bottom:0;margin:0;padding-inline:0"><legend class="sr">${esc(g.label)}</legend>
+      <div class="og__head"><span class="og__n">${gi + 3}</span><h3>${esc(g.label)}</h3></div><div class="opts">${g.options.map((o, oi) => `<label class="opt"><input type="radio" name="g${gi}" value="${oi}" ${oi === 0 ? "checked" : ""}><span><b>${esc(o.label)}</b>${o.hint ? `<small>${esc(o.hint)}</small>` : ""}</span></label>`).join("")}</div></fieldset>`).join("");
+    recap();
+  }
+  $("e-types").addEventListener("click", (ev) => { const a = ev.target.closest("[data-t]"); if (!a) return; ev.preventDefault(); e = ENSEIGNES.find((x) => x.id === a.dataset.t); history.replaceState(null, "", "enseigne.html?t=" + e.id); load(); document.querySelector(".ens-view").scrollIntoView({ behavior: "smooth", block: "center" }); });
+  $("e-options").addEventListener("change", (ev) => { c[+ev.target.name.slice(1)] = +ev.target.value; recap(); });
+  ["e-w", "e-h"].forEach((i) => $(i).addEventListener("input", recap));
+  load();
+})();
+</script>
+</body>
+</html>

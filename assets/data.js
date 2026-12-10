@@ -26,6 +26,7 @@ const PHOTOS = {
   vinyle: "1769437541941-22aaaef1247c", // lettrage adhésif sur vitrine
   rollup: "1761225646548-bc92fea0dc72",        // stand avec visuel imprimé
   signaletique: "1754326450638-840ba690a379", // enseigne suspendue
+  enseignes: "1502739423516-a7da6332f56f",     // lettres en relief sur façade
   rigide: "1543487945-139a97f387d5",           // affiche encadrée
   plv: "1761195689615-9469b65dac01",           // salon professionnel
   packaging: "1648587456176-4969b0124b12", // emballages kraft personnalisés
@@ -36,10 +37,10 @@ const PHOTOS = {
 const CAT_PHOTO = {
   "reprographie": "reprographie", "cartes-de-visite": "cartes", "flyers-tracts": "flyers", "depliants-plaquettes": "depliants",
   "catalogue-brochures": "brochures", "affiche-poster": "affiches", "papeterie-bureautique": "papeterie", "etiquettes-autocollants": "etiquettes",
-  "vinyle-adhesif": "vinyle", "roll-up-kakemono": "rollup", "signaletique-enseignes": "signaletique", "support-rigide": "rigide",
+  "vinyle-adhesif": "vinyle", "roll-up-kakemono": "rollup", "signaletique-enseignes": "signaletique", "enseignes": "enseignes", "support-rigide": "rigide",
   "plv-expo": "plv", "objets-packaging": "packaging", "tampons": "tampons",
 };
-const catPhoto = (id, w) => (id === "tampons" ? "assets/tampons/4926.jpg?v=3" : PH(PHOTOS[CAT_PHOTO[id]] || PHOTOS.atelier, w));
+const catPhoto = (id, w) => (id === "tampons" ? "assets/tampons/5206.jpg?v=3" : PH(PHOTOS[CAT_PHOTO[id]] || PHOTOS.atelier, w));
 
 const SHOP = {
   tel: "01 47 70 79 24", telHref: "tel:0147707924",
@@ -48,7 +49,7 @@ const SHOP = {
   mail: "mauripresse24@gmail.com",
   /* Réception des formulaires (FormSubmit). Après activation, on peut remplacer l'adresse par la clé fournie. */
   formKey: "",
-  /* Paiement en ligne : à remplir quand les comptes existent (sinon seul le paiement à l'atelier est proposé).
+  /* Paiement en ligne : à remplir quand les comptes existent (sinon l'atelier envoie un lien de paiement).
      sumup = true quand la clé SumUp est enregistrée dans le script Google (gasUrl) : le client paie par carte
        sur la page sécurisée SumUp et l'argent arrive sur le compte SumUp. La clé secrète reste dans le script Google.
      paypal = identifiant PayPal.me ; stripe = lien de paiement Stripe (non utilisés). */
@@ -180,9 +181,10 @@ const CATS = [
   { id: "etiquettes-autocollants", name: "Étiquettes & autocollants", blurb: "Rouleaux, holographiques, imperméables.", items: ["Étiquettes en rouleau standards", "Étiquettes en plastique", "Étiquettes en papier", "Étiquettes avec finitions spéciales", "Étiquettes holographiques", "Étiquettes Premium", "Étiquettes imperméables", "Étiquettes repositionnables"] },
   { id: "vinyle-adhesif", name: "Vinyle adhésif", blurb: "Vitrines, murs, sols et véhicules.", items: ["Adhésifs pour vitrines", "Adhésifs muraux", "Adhésifs pour voitures et motos", "Covering voiture", "Adhésif pour sols", "Lettrage adhésif", "Adhésif vinyle transparent", "Adhésifs dépoli", "Adhésifs microperforé", "Vitrophanie"] },
   { id: "roll-up-kakemono", name: "Roll-up & kakémono", blurb: "Imprimé en 24h, livré dans la journée.", items: [{ n: "Roll-up 85 × 200 cm · Classique", from: 99.99, f: "rollup", t: 0, x: 1 }, { n: "Roll-up 100 × 200 cm · Large", f: "rollup", t: 1, x: 1 }, { n: "Roll-up 120 × 200 cm · XL", f: "rollup", t: 2, x: 1 }, { n: "Roll-up 150 × 200 cm · XXL", f: "rollup", t: 3, x: 1 }, { n: "Roll-up 200 × 200 cm · Géant", f: "rollup", t: 4, x: 1 }] },
-  { id: "signaletique-enseignes", name: "Signalétique & enseignes", blurb: "Enseignes, bâches et plaques pro.", items: ["Enseignes extérieures", "Bâches & banderoles PVC", "Plaques professionnelles laiton / alu"] },
+  { id: "enseignes", name: "Enseignes", blurb: "Planes, drapeau, en relief, sur rail ou lumineuses.", items: [{ n: "Enseigne plane", h: "enseigne.html?t=plane" }, { n: "Enseigne drapeau", h: "enseigne.html?t=drapeau" }, { n: "Enseigne tôle tablette", h: "enseigne.html?t=tablette" }, { n: "Enseigne en relief", h: "enseigne.html?t=relief" }, { n: "Enseigne sur rail", h: "enseigne.html?t=rail" }, { n: "Enseigne sur socle", h: "enseigne.html?t=socle" }, { n: "Enseigne lumineuse", h: "enseigne.html?t=lumineuse" }] },
+  { id: "signaletique-enseignes", name: "Bâches & signalétique", blurb: "Bâches, banderoles et plaques pro.", items: ["Bâches & banderoles PVC", "Plaques professionnelles laiton / alu"] },
   { id: "support-rigide", name: "Supports rigides", blurb: "Panneaux rigides sur mesure.", items: ["Panneaux & supports rigides"] },
-  { id: "tampons", name: "Tampons", blurb: "Tampons encreurs personnalisés, fabriqués à l'atelier.", items: ["Tampon Trodat Printy", "Tampon Trodat Professional", "Tampon avec logo", "Tampon carré"] },
+  { id: "tampons", name: "Tampons", blurb: "Tampons encreurs personnalisés, fabriqués à l'atelier.", items: [{ n: "Tampon Trodat Printy", from: 22.9, f: "tampons", t: 3 }, { n: "Tampon Trodat Professional", from: 75.9, f: "tampons", t: 14 }, { n: "Tampon rond", from: 36.9, f: "tampons", t: 13 }, { n: "Tampon carré", from: 22.9, f: "tampons", t: 9 }] },
   { id: "plv-expo", name: "PLV & expo", blurb: "Stands, présentoirs et PLV.", items: ["PLV, stands & expo"] },
   { id: "objets-packaging", name: "Sacs, objets pub & packaging", blurb: "Textile, goodies et boîtes personnalisées.", items: [{ n: "Sac kraft personnalisé restaurant · 26 × 17 × 29 cm", from: 99.99, h: "sac.html" }, { n: "Papier alimentaire personnalisé", h: "perso.html?p=papier" }, { n: "Serviettes personnalisées", h: "perso.html?p=serviette" }, "Sacs personnalisés", "Objets publicitaires", "Packaging & boîtes", "Textile personnalisé"] },
 ];
@@ -226,6 +228,7 @@ const CAT_ICONS = {
   "vinyle-adhesif": '<path d="M4 4h16v10l-6 6H4z"/><path d="M20 14h-4a2 2 0 0 0-2 2v4"/>',
   "roll-up-kakemono": '<rect x="7" y="3" width="10" height="15" rx="1"/><path d="M12 18v3M8 21h8"/>',
   "signaletique-enseignes": '<path d="M12 3v18M5 6h11l3 2.5-3 2.5H5zM8 21h8"/>',
+  "enseignes": '<rect x="3" y="6" width="18" height="9" rx="2"/><path d="M7 15v4M17 15v4M8 12.5V9l4 3.5V9M15 9h2M15 10.7h2M15 12.5h2"/>',
   "support-rigide": '<path d="M12 3l9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/>',
   "tampons": '<path d="M9 3h6v6a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2z"/><path d="M5 14h14v4H5zM7 21h10"/>',
   "plv-expo": '<path d="M4 9l1.5-5h13L20 9M4 9v11h16V9M4 9h16M9 20v-6h6v6"/>',
@@ -262,21 +265,21 @@ const rollupHTML = (i) => {
    Le tout premier envoi déclenche un e-mail d'activation à SHOP.mail : il faut cliquer dessus une fois. */
 /* Envoi par le script Google, fichiers inclus (base64) */
 const fileB64 = (f) => new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = ko; r.readAsDataURL(f); });
-async function sendGas(subject, data, file, extra) {
+async function sendGas(subject, data, file, extra, commande) {
   const files = file && file.size <= 10 * 1024 * 1024 ? [{ name: file.name, type: file.type, data: await fileB64(file) }] : [];
   (extra || []).forEach((x) => x && files.push(x));
   const fields = Object.assign({}, data); if (file && !files.length) fields.fichier = file.name + " (trop lourd : à envoyer séparément)";
   const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), 25000);
   try {
-    const r = await fetch(SHOP.gasUrl, { method: "POST", body: JSON.stringify({ token: SHOP.gasToken, subject, fields, files }), signal: ctrl.signal });
+    const r = await fetch(SHOP.gasUrl, { method: "POST", body: JSON.stringify({ token: SHOP.gasToken, subject, fields, files, commande }), signal: ctrl.signal });
     const j = await r.json().catch(() => ({}));
     if (!j.success) throw new Error(j.message || "Envoi impossible");
     return j;
   } finally { clearTimeout(t); }
 }
 const fileAuto = (file) => !!(file && ((SHOP.gasUrl && file.size <= 10 * 1024 * 1024) || (SHOP.web3key && SHOP.web3pro)));
-async function sendMail(subject, data, file, extra) {
-  if (SHOP.gasUrl) { try { return await sendGas(subject, data, file, extra); } catch (e) { /* secours : Web3Forms ci-dessous */ } }
+async function sendMail(subject, data, file, extra, commande) {
+  if (SHOP.gasUrl) { try { return await sendGas(subject, data, file, extra, commande); } catch (e) { /* secours : Web3Forms ci-dessous */ } }
   /* Le texte part par un service d'e-mail (Web3Forms si une clé est configurée, sinon FormSubmit).
      Les fichiers ne passent pas par ces services gratuits (non pris en charge ou instables) :
      le nom du fichier est indiqué, et le client l'envoie ensuite par WhatsApp ou e-mail (voir fileShareHTML). */
@@ -551,7 +554,7 @@ const flyerLineup = (sel = -1) => lineupHTML(FORMATS.flyers.sizes.map((s) => ({ 
     sizes: [{ label: "Lettrage", w: 80, h: 25, hint: "80 × 25 cm" }, { label: "Porte vitrée", w: 90, h: 200, hint: "90 × 200 cm" }, { label: "Vitrine", w: 150, h: 120, hint: "150 × 120 cm · le plus commandé", star: true }, { label: "Grande vitrine", w: 250, h: 200, hint: "250 × 200 cm" }],
     defSize: 2, qty: [1, 2, 3, 5, 10], unit: "pièce(s)",
     groups: [{ id: "type", label: "Type d'adhésif", options: opt({ label: "Vinyle couleur", hint: "Lettrage, logo" }, { label: "Vitrophanie", hint: "Lisible des deux côtés" }, { label: "Dépoli", hint: "Effet verre sablé" }, { label: "Microperforé", hint: "On voit à travers" }) }, { id: "pose", label: "Pose", options: opt({ label: "Sans pose" }, { label: "Pose par l'atelier", hint: "Paris & IDF" }) }] });
-  mk("signaletique", { name: "Bâches & enseignes", catId: "signaletique-enseignes", cat: "Signalétique & enseignes", art: "banner", person: true,
+  mk("signaletique", { name: "Bâches & enseignes", catId: "signaletique-enseignes", cat: "Bâches & signalétique", art: "banner", person: true,
     desc: "Bâches PVC avec œillets, banderoles et enseignes pour façades, chantiers et événements. Résistantes à l'extérieur.",
     sizes: [{ label: "100 × 50", w: 100, h: 50, hint: "Petite bâche" }, { label: "200 × 100", w: 200, h: 100, hint: "le plus commandé", star: true }, { label: "300 × 100", w: 300, h: 100, hint: "Façade" }, { label: "400 × 80", w: 400, h: 80, hint: "Banderole" }],
     defSize: 1, qty: [1, 2, 3, 5, 10], unit: "pièce(s)",
@@ -576,7 +579,7 @@ const flyerLineup = (sel = -1) => lineupHTML(FORMATS.flyers.sizes.map((s) => ({ 
     sizes: [{ label: "A6", w: 10.5, h: 14.8, hint: "10,5 × 14,8 cm" }, { label: "A5", w: 14.8, h: 21, hint: "14,8 × 21 cm · le plus commandé", star: true }, { label: "Carré 21", w: 21, h: 21, hint: "21 × 21 cm" }, { label: "A4", w: 21, h: 29.7, hint: "21 × 29,7 cm" }],
     defSize: 1, qty: [10, 25, 50, 100, 250, 500],
     groups: [{ id: "reliure", label: "Reliure", options: opt({ label: "Agrafée", hint: "8 à 64 pages" }, { label: "Spirale métallique" }, { label: "Dos carré collé", hint: "Effet livre" }, { label: "Couverture rigide" }) }, { id: "pages", label: "Nombre de pages", options: opt("8 pages", "16 pages", "32 pages", "48 pages et plus") }] });
-  /* Tampons encreurs Trodat (gamme GTI France Pro) : prix HT = (prix GTI + 30 %) + 130 %, arrondi à ,90. Gravure à l'atelier. */
+  /* Tampons encreurs Trodat : prix HT. Gravure à l'atelier. */
   mk("tampons", { name: "Tampons personnalisés", catId: "tampons", cat: "Tampons", art: "stamp", kind: "stamp", unit: "tampon(s)",
     desc: "Tampons encreurs automatiques Trodat Printy et Professional, gravés à votre texte ou à votre logo dans notre atelier. Encrage intégré, cassette rechargeable.",
     sizes: [
@@ -840,7 +843,7 @@ FORMATS.flyers.grid = FLY_GRID;
 FLY_GRID.cols.forEach((c) => { if (c.old) { c.now = c.old.slice(); delete c.old; c.badge = c.id === "j5" ? "Le moins cher" : ""; } });
 FORMATS.flyers.from = FLY_GRID.cols.find((c) => c.id === "j5").now[0];
 
-/* ---------- Flyers : prix par format (relevé Pixartprinting du 25/11/2026, prix non remisés, HT) ----------
+/* ---------- Flyers : prix par format (relevé fournisseur du 25/11/2026, prix non remisés, HT) ----------
    Ordre des formats = FORMATS.flyers.sizes : A6, 10×15, DL (10×21), A5, A4, A3.
    Chaque ligne = quantité, colonnes = [J+2, J+3, J+5]. */
 FLY_GRID.byFormat = [
@@ -863,9 +866,9 @@ FLY_GRID.apply = (sizeIdx, rectoVerso) => {
 (() => { const day = FLY_GRID.cols.find((c) => c.sameDay); day.badge = "Express +40 %"; FLY_GRID.apply(3, false);
   FORMATS.flyers.from = Math.min(...FLY_GRID.byFormat.map((f) => f[0][2])); })();
 
-/* ---------- Flyers : prix par papier (relevé Pixartprinting du 25/11/2026, prix barrés, HT) ----------
-   Papier 0 = couché brillant (130 g chez Pixartprinting), 1 = couché mat 170 g, 2 = 250 g, 3 = 350 g.
-   null = délai non proposé (Pixartprinting : pas de J+2 / J+3 au-delà de 5 000 ex. en 130, 250 et 350 g). */
+/* ---------- Flyers : prix par papier (relevé fournisseur du 25/11/2026, prix barrés, HT) ----------
+   Papier 0 = couché brillant (130 g chez le fournisseur), 1 = couché mat 170 g, 2 = 250 g, 3 = 350 g.
+   null = délai non proposé (fournisseur : pas de J+2 / J+3 au-delà de 5 000 ex. en 130, 250 et 350 g). */
 FLY_GRID.byPaper = [
   [
     [[37.7,32.96,27.09],[38.97,34.07,28],[43.76,38.26,31.44],[48.27,42.2,34.69],[61.82,54.04,44.42],[79.89,69.84,57.41],[null,null,70.46],[null,null,76.15],[null,null,127.79],[null,null,153.53],[null,null,213.39]],
@@ -893,8 +896,7 @@ FLY_GRID.byPaper = [
     [[75.95,66.4,54.58],[113.31,99.06,81.42],[158.96,138.97,114.23],[231.94,202.77,166.66],[494.28,432.13,355.17],[1013,885.62,727.91],[null,null,1056.06],[null,null,1384.2],[null,null,2147.9],[null,null,2838.73],[null,null,4211.73]]
   ],
 ];
-/* Marge Mauri Presse : tous les prix relevés chez Pixartprinting (flyers, cartes, dépliants, affiches, étiquettes,
-   vinyle, bâches, panneaux, brochures, papeterie, PLV, packaging) sont augmentés de 5 %. Roll-up et sac kraft : prix fixes. */
+/* Coefficient appliqué aux grilles de prix. */
 const PX_MARGE = 1.05;
 const pxMarge = (rows) => rows.map((r) => r.map((v) => (v == null ? v : Math.round(v * PX_MARGE * 100) / 100)));
 FLY_GRID.byPaper = FLY_GRID.byPaper.map((g) => (g === FLY_GRID.byFormat ? g : g.map(pxMarge)));
@@ -913,9 +915,9 @@ FLY_GRID.apply = (sizeIdx, rectoVerso, paperIdx) => {
 FLY_GRID.apply(3, false, 0);
 FORMATS.flyers.from = Math.min(...FLY_GRID.byPaper.flatMap((g) => g.map((f) => f[0][2])));
 
-/* ---------- Cartes de visite : prix Pixartprinting (relevé du 25/11/2026, prix barrés, HT) ----------
+/* ---------- Cartes de visite : prix fournisseur (relevé du 25/11/2026, prix barrés, HT) ----------
    Prix de base par format (couché mat 350 g, recto/verso, sans pelliculage) pour 100 → 2 500 ex. et 3 dates
-   (J+2, J+3, J+5 ouvrés). Chaque option applique le rapport de prix relevé chez Pixartprinting.
+   (J+2, J+3, J+5 ouvrés). Chaque option applique le rapport de prix relevé chez le fournisseur.
    Jour même = prix J+2 + 40 % (+10 % en recto/verso). */
 const CARD_PX = {
   qty: [100, 250, 500, 1000, 2500],
@@ -951,14 +953,14 @@ const FIN_PX = [{ label: "Sans pelliculage" }, { label: "Pelliculage mat soft-to
     if (g("coins")) g("coins").options[1].px = "round";
     p.px = price(p);
   });
-  /* Cartes classiques : papiers et grammages proposés chez Pixartprinting */
+  /* Cartes classiques : papiers et grammages proposés chez le fournisseur */
   PRODUCTS.cartes.groups.find((x) => x.id === "papier").options = [{ label: "Classic demimatt – Couché mat" }, { label: "Classic gloss – Couché brillant" }, { label: "Papier recyclé", px: "recycle" }, { label: "Papier Havane (kraft)", px: "havane" }];
   PRODUCTS.cartes.groups.find((x) => x.id === "grammage").options = [{ label: "350 g", hint: "Le standard, rigide" }, { label: "300 g", px: "g300" }, { label: "250 g", px: "g250" }, { label: "130 g", hint: "Fin et léger", px: "g130" }];
   PRODUCTS.cartes.groups.find((x) => x.id === "grammage").label = "Grammage";
   const kraft = PRODUCTS.classic.groups.find((x) => x.id === "papier").options.find((o) => /kraft/i.test(o.label)); if (kraft) kraft.px = "havane";
 })();
 
-/* ---------- Grille Pixartprinting pour les autres familles (relevé du 25/11/2026, prix barrés HT) ----------
+/* ---------- Grille fournisseur pour les autres familles (relevé du 25/11/2026, prix barrés HT) ----------
    F.px = { qty, days: [3 délais en jours ouvrés], t: tableaux relevés, key(s, choix) → nom du tableau,
             r: rapports de prix des options (option.px) }. Jour même = 1er délai + 40 % (+10 % recto/verso), jusqu'à 5 000. */
 function pxGrid(F) {
@@ -983,7 +985,7 @@ function pxGrid(F) {
   return G;
 }
 
-/* ---------- Branchement des relevés Pixartprinting (assets/pxdata.js) sur les familles ---------- */
+/* ---------- Branchement des relevés fournisseur (assets/pxdata.js) sur les familles ---------- */
 (() => {
   if (typeof PXDATA === "undefined") return;
   const wire = (fk, key, extra) => {
@@ -998,7 +1000,7 @@ function pxGrid(F) {
   if (typeof PXDATA === "undefined") return;
   const wire = (fk, key, extra) => { const d = PXDATA[fk], F = FORMATS[fk]; if (!d || !F) return; F.px = Object.assign({ qty: d.qty, days: d.days || [2, 3, 5], t: d.t, r: d.r || {}, kd: d.kd, key }, extra || {}); pxGrid(F); };
   const ci = (F, id, ch) => { const i = F.groups.findIndex((g) => g.id === id); return i < 0 ? 0 : ch[i] || 0; };
-  /* Affiches : papiers des affiches grand format Pixartprinting (prix à l'unité, 1 à 5 affiches) */
+  /* Affiches : papiers des affiches grand format fournisseur (prix à l'unité, 1 à 5 affiches) */
   const A = FORMATS.affiches;
   A.groups.find((g) => g.id === "papier").options = [
     { label: "Papier affiche dos blanc", hint: "Le standard intérieur" }, { label: "Papier photo haute qualité", hint: "Couleurs et détails photo" },
@@ -1010,7 +1012,7 @@ function pxGrid(F) {
   if (typeof PXDATA === "undefined") return;
   const wire = (fk, key, extra) => { const d = PXDATA[fk], F = FORMATS[fk]; if (!d || !F) return; F.px = Object.assign({ qty: d.qty, days: d.days || [2, 3, 5], t: d.t, r: d.r || {}, kd: d.kd, key }, extra || {}); pxGrid(F); };
   const ci = (F, id, ch) => { const i = F.groups.findIndex((g) => g.id === id); return i < 0 ? 0 : ch[i] || 0; };
-  /* Étiquettes : autocollants Pixartprinting (polypropylène blanc / transparent, papier couché) */
+  /* Étiquettes : autocollants fournisseur (polypropylène blanc / transparent, papier couché) */
   const E = FORMATS.etiquettes, M = E.groups.find((g) => g.id === "matiere"), C = E.groups.find((g) => g.id === "livraison");
   M.options = [{ label: "Vinyle blanc (polypropylène)", hint: "Résiste à l'eau", k: 1 }, { label: "Papier couché adhésif", hint: "Usage intérieur, livré en 8 jours", k: 0 }, { label: "Transparent (polypropylène)", k: 3 }, { label: "Holographique", quote: true }];
   C.options = [{ label: "À l'unité (découpe pleine chair)" }, { label: "Planches (découpe mi-chair)" }, { label: "Rouleau", quote: true }];
@@ -1020,7 +1022,7 @@ function pxGrid(F) {
   if (typeof PXDATA === "undefined") return;
   const wire = (fk, key, extra) => { const d = PXDATA[fk], F = FORMATS[fk]; if (!d || !F) return; F.px = Object.assign({ qty: d.qty, days: d.days || [2, 3, 5], t: d.t, r: d.r || {}, kd: d.kd, key }, extra || {}); pxGrid(F); };
   const ci = (F, id, ch) => { const i = F.groups.findIndex((g) => g.id === id); return i < 0 ? 0 : ch[i] || 0; };
-  /* Vinyle adhésif : adhésifs pour vitrines Pixartprinting, prix à la pièce (1 à 4 pièces) */
+  /* Vinyle adhésif : adhésifs pour vitrines fournisseur, prix à la pièce (1 à 4 pièces) */
   const V = FORMATS.vinyle, T = V.groups.find((g) => g.id === "type"), P = V.groups.find((g) => g.id === "pose");
   T.options = [{ label: "Vinyle couleur brillant", hint: "Lettrage, logo, vitrine", k: 0 }, { label: "Vitrophanie (double face)", hint: "Lisible des deux côtés", k: 1 }, { label: "Dépoli", hint: "Effet verre sablé", quote: true }, { label: "Microperforé", hint: "On voit à travers", k: 3 }];
   P.options[1].quote = true;
@@ -1030,12 +1032,12 @@ function pxGrid(F) {
   if (typeof PXDATA === "undefined") return;
   const wire = (fk, key, extra) => { const d = PXDATA[fk], F = FORMATS[fk]; if (!d || !F) return; F.px = Object.assign({ qty: d.qty, days: d.days || [2, 3, 5], t: d.t, r: d.r || {}, kd: d.kd, key }, extra || {}); F.qty = d.qty; pxGrid(F); };
   const ci = (F, id, ch) => { const i = F.groups.findIndex((g) => g.id === id); return i < 0 ? 0 : ch[i] || 0; };
-  /* Bâches & enseignes : bâche PVC 500 g, mesh micro-perforé, Dibond (Pixartprinting) */
+  /* Bâches & enseignes : bâche PVC 500 g, mesh micro-perforé, Dibond (fournisseur) */
   const S = FORMATS.signaletique, SF = S.groups.find((g) => g.id === "finition");
   S.groups.find((g) => g.id === "matiere").options = [{ label: "Bâche PVC 500 g", hint: "Extérieur, résistante" }, { label: "Bâche micro-perforée (mesh)", hint: "Laisse passer le vent" }, { label: "Enseigne Dibond", hint: "Panneau aluminium 3 mm" }];
   SF.options = [{ label: "Œillets aluminium", px: "oe" }, { label: "Renfort périmétral + œillets", px: "re" }, { label: "Fourreaux haut et bas", px: "fo" }, { label: "Sans finition" }];
   wire("signaletique", (s, ch) => "s" + s + "_" + ci(S, "matiere", ch));
-  /* Panneaux rigides : Forex 3 mm, Dibond 3 mm, carton (Pixartprinting) */
+  /* Panneaux rigides : Forex 3 mm, Dibond 3 mm, carton (fournisseur) */
   const R = FORMATS.rigide;
   R.groups.find((g) => g.id === "matiere").options = [{ label: "Forex PVC 3 mm", hint: "Léger, intérieur" }, { label: "Dibond aluminium 3 mm", hint: "Extérieur, premium" }, { label: "Carton rigide", hint: "Exposition, éphémère" }];
   wire("rigide", (s, ch) => "s" + s + "_" + ci(R, "matiere", ch));
@@ -1044,14 +1046,14 @@ function pxGrid(F) {
   if (typeof PXDATA === "undefined") return;
   const wire = (fk, key, extra) => { const d = PXDATA[fk], F = FORMATS[fk]; if (!d || !F) return; F.px = Object.assign({ qty: d.qty, days: d.days || [2, 3, 5], t: d.t, r: d.r || {}, kd: d.kd, key }, extra || {}); F.qty = d.qty; pxGrid(F); };
   const ci = (F, id, ch) => { const i = F.groups.findIndex((g) => g.id === id); return i < 0 ? 0 : ch[i] || 0; };
-  /* Brochures : reliure agrafée Pixartprinting par format et nombre de pages ; spirale, dos carré collé
-     et couverture rigide = rapport de prix relevé chez Pixartprinting (48 pages). */
+  /* Brochures : reliure agrafée fournisseur par format et nombre de pages ; spirale, dos carré collé
+     et couverture rigide = rapport de prix relevé chez le fournisseur (48 pages). */
   const B = FORMATS.brochures, RL = B.groups.find((g) => g.id === "reliure");
   ["", "spi", "dcc", "cr"].forEach((k, i) => { if (k && RL.options[i]) RL.options[i].px = k; });
   B.groups.find((g) => g.id === "pages").options[3].label = "48 pages";
   wire("brochures", (s, ch) => "s" + s + "_" + ci(B, "pages", ch));
 })();
-/* Papeterie, PLV et packaging : relevés Pixartprinting du 04/12/2026 (prix barrés, HT). Plaque gravée, vergé,
+/* Papeterie, PLV et packaging : relevés fournisseur du 04/12/2026 (prix barrés, HT). Plaque gravée, vergé,
    sac kraft (page dédiée) et options spéciales : sur devis. */
 (() => {
   if (typeof PXDATA === "undefined") return;
@@ -1088,32 +1090,17 @@ function pxGrid(F) {
   wire("packaging", (s, ch) => (ci(K, "marquage", ch) ? "devis" : "s" + s));
 })();
 
-/* ---------- Fiche « À commander chez Pixartprinting » (ajoutée au mail de chaque commande) ----------
-   Pour chaque article du panier : la page Pixartprinting à ouvrir et les réglages à cliquer. */
-const PX_SITE = "https://www.pixartprinting.fr";
-const PX_PAGES = {
-  cartes: "/cartes-de-visite/cartes-visite-standard/", classic: "/cartes-de-visite/cartes-visite-standard/",
-  flyers: "/petit-format/impression-flyers-tractes/", depliants: "/petit-format/impression-depliants/",
-  affiches: "/petit-format/imprimerie-affiches/", etiquettes: "/impression-etiquettes/etiquettes-adhesives/",
-  vinyle: "/grand-format/imprimerie-pvc-adhesifs/adhesif-pour-vitrines/", brochures: "/impression-revues-catalogues-livres/catalogues/",
-  signaletique: (s, c) => ["/grand-format/imprimerie-baches-et-micro-perfores/baches/", "/grand-format/imprimerie-baches-et-micro-perfores/bache-mesh/", "/grand-format/imprimerie-supports-rigides/impression-dibond/"][c[0] || 0],
-  rigide: (s, c) => ["/grand-format/imprimerie-supports-rigides/panneau-pvc/", "/grand-format/imprimerie-supports-rigides/impression-dibond/", "/grand-format/imprimerie-supports-rigides/panneau-alveolaire/"][c[0] || 0],
-  papeterie: (s) => ["/petit-format/impression-flyers-tractes/", "/petit-format/enveloppes/enveloppes-commerciales/", "/petit-format/articles-de-bureau/impression-papier-a-lettres/", null][s],
-  plv: (s) => ["/presentoir/chevalet-publicitaire/chevalet-personnalise/", "/presentoir/chevalet-publicitaire/chevalet-personnalise/", "/presentoir/chevalet-publicitaire/chevalet-exterieur/", "/presentoir/totem-publicitaire/panneau-autoportant/", "/presentoir/totem-publicitaire/panneau-autoportant/", "/presentoir/comptoir-de-salon/comptoir-en-carton/"][s],
-  packaging: (s) => ["/packaging/boites-d-expedition/boites-postales/", null, "/packaging/boites-d-expedition/boites-postales/", "/sac-personnalise/sacs-fourre-tout/sac-en-toile/"][s],
-};
-function pixartFiche(lines, livraison) {
+/* ---------- Récapitulatif d'une commande (mails et PDF) : neutre, sans prix ni nom de fournisseur ---------- */
+function orderFiche(lines, livraison) {
   const out = lines.map((l, i) => {
-    const x = l.px || {}, pg = PX_PAGES[x.k], path = typeof pg === "function" ? pg(x.s, x.c || []) : pg;
-    const head = `${i + 1}) ${l.name} — ${eur(l.price)} HT (prix client)`;
-    if (x.k === "test") return head + "\n   Article de test : rien à commander.";
-    if (!path) return head + "\n   ➜ À produire à l'atelier (pas de produit Pixartprinting).\n   " + l.detail;
-    const conf = (x.conf || []).map(([k, v]) => `${k} : ${v}`).join("\n   ");
-    const day = x.col === "day" ? "\n   ⚡ JOUR MÊME demandé : à imprimer à l'atelier (Pixartprinting ne livre pas le jour même)." : "";
-    return `${head}\n   Ouvrir : ${PX_SITE}${path}\n   ${conf || l.detail}${day}`;
+    const x = l.px || {}, conf = confNet(x.conf).map(([k, v]) => `${k} : ${v}`).join("\n   ");
+    return `${i + 1}) ${l.name}\n   ${conf || l.detail}`;
   });
-  return out.join("\n\n") + "\n\n" + (livraison ? "LIVRAISON (cocher « livraison neutre » chez Pixartprinting) :\n" + livraison : "RÉCEPTION : retrait à l'atelier → se faire livrer à l'atelier, 24 rue de Chabrol 75010 Paris.");
+  return out.join("\n\n") + "\n\n" + (livraison ? "LIVRAISON :\n" + livraison : "LIVRAISON À L'ATELIER :\nMauri Presse\n24 rue de Chabrol, 75010 Paris\n01 47 70 79 24");
 }
+/* Articles du panier, tels que le script Google en a besoin */
+const confNet = (c) => (c || []).map(([k, v]) => [k, String(v).replace(" · le plus commandé", "")]);
+const orderLines = (cart) => cart.map((l) => { const x = l.px || {}; return { name: l.name, price: l.price, detail: l.detail, k: x.k || "", s: x.s, c: x.c, col: x.col || "", days: x.days || null, conf: confNet(x.conf) }; });
 
 /* Rendu produit d'un tampon automatique (style photo catalogue, fond blanc), proportionnel à l'empreinte */
 let stampUid = 0;
@@ -1151,7 +1138,7 @@ function stampScene() {
   return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
 }
 
-/* ---------- Fiche « À commander chez Pixartprinting » en PDF (pièce jointe des mails de commande) ----------
+/* ---------- Récapitulatif de commande en PDF (pièce jointe des mails) ----------
    Fabriquée dans le navigateur avec jsPDF (chargé à la demande). Renvoie une pièce jointe { name, type, data(base64) }. */
 let jsPdfLoad = null;
 const loadJsPdf = () => jsPdfLoad || (jsPdfLoad = new Promise((ok, ko) => {
@@ -1159,7 +1146,7 @@ const loadJsPdf = () => jsPdfLoad || (jsPdfLoad = new Promise((ok, ko) => {
   const sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js";
   sc.onload = () => ok(window.jspdf); sc.onerror = ko; document.head.appendChild(sc);
 }));
-async function pixartPDF(fiche, meta = {}) {
+async function orderPDF(fiche, meta = {}) {
   try {
     const { jsPDF } = await loadJsPdf();
     const doc = new jsPDF({ unit: "mm", format: "a4" }), W = 210, M = 16;
@@ -1170,9 +1157,9 @@ async function pixartPDF(fiche, meta = {}) {
     /* En-tête */
     doc.setFillColor(21, 19, 58); doc.rect(0, 0, W, 30, "F");
     doc.setTextColor(255, 255, 255); doc.setFont("helvetica", "bold"); doc.setFontSize(16);
-    doc.text("À commander chez Pixartprinting", M, 13);
+    doc.text("Récapitulatif de commande", M, 13);
     doc.setFont("helvetica", "normal"); doc.setFontSize(10);
-    doc.text(clean(`Mauri Presse · commande ${meta.numero || ""} · ${new Date().toLocaleDateString("fr-FR")}`), M, 21);
+    doc.text(clean(`Commande ${meta.numero || ""} · ${new Date().toLocaleDateString("fr-FR")}`), M, 21);
     if (meta.paye) { doc.setFillColor(46, 160, 90); doc.roundedRect(W - M - 34, 9, 34, 10, 2, 2, "F"); doc.setFont("helvetica", "bold"); doc.text("PAYÉ", W - M - 17, 15.6, { align: "center" }); }
     y = 40; doc.setTextColor(21, 19, 58);
     if (meta.client) { doc.setFont("helvetica", "bold"); doc.setFontSize(10); doc.text("Client", M, y); doc.setFont("helvetica", "normal"); doc.text(doc.splitTextToSize(clean(meta.client), W - 2 * M - 22), M + 22, y); y += 10; }
@@ -1180,7 +1167,7 @@ async function pixartPDF(fiche, meta = {}) {
     const blocks = clean(fiche).split(/\n\n+/);
     blocks.forEach((b) => {
       const lines = b.split("\n").map((l) => l.trim()).filter(Boolean); if (!lines.length) return;
-      const isLiv = /^(LIVRAISON|RÉCEPTION)/.test(lines[0]);
+      const isLiv = /^LIVRAISON/.test(lines[0]);
       const body = [];
       lines.slice(1).forEach((l) => body.push(...doc.splitTextToSize(l, W - 2 * M - 10)));
       const h = 10 + body.length * 5.2 + 4;
@@ -1202,9 +1189,39 @@ async function pixartPDF(fiche, meta = {}) {
     need(12); doc.setFontSize(8.5); doc.setTextColor(120, 120, 130);
     doc.text("Mauri Presse · 24 rue de Chabrol, 75010 Paris · 01 47 70 79 24 · mauripresse24@gmail.com", M, 290);
     const data = doc.output("datauristring").split(",")[1];
-    return { name: `Pixartprinting-${meta.numero || "commande"}.pdf`, type: "application/pdf", data };
+    return { name: `Commande-${meta.numero || "recap"}.pdf`, type: "application/pdf", data };
   } catch (e) { return null; }
 }
 
 /* Photos des tampons Trodat (fournies par Mauri Presse, une par modèle, dans assets/tampons/) */
 const stampImg = (z) => `assets/tampons/${(z.label.match(/\d{4}/) || ["4913"])[0]}.jpg?v=3`;
+
+/* ---------- Enseignes (devis) : les modèles fabriqués, leurs options et une photo d'illustration libre de droits (Unsplash) ---------- */
+const ENS_POSE = { id: "pose", label: "Pose", options: [{ label: "Sans pose", hint: "Retrait ou livraison" }, { label: "Avec pose", hint: "Paris & Île-de-France, sur devis" }] };
+const ENSEIGNES = [
+  { id: "plane", name: "Enseigne plane", img: "1762424361024-766d1a44f54e", short: "Panneau imprimé, posé à plat sur la façade", w: 300, h: 60,
+    text: "Un panneau aluminium imprimé à vos couleurs, fixé à plat sur la devanture. C'est la solution la plus simple et la plus économique pour une façade de commerce.",
+    groups: [{ id: "support", label: "Support", options: [{ label: "Dibond blanc 3 mm", hint: "Aluminium composite, extérieur" }, { label: "Dibond brossé argent 3 mm", hint: "Effet métal" }, { label: "PVC expansé", hint: "Léger, intérieur ou abrité" }] }, ENS_POSE] },
+  { id: "drapeau", name: "Enseigne drapeau", img: "1693259074195-4235f7946471", short: "Perpendiculaire à la façade, vue de loin", w: 60, h: 60,
+    text: "Fixée en saillie, elle est visible des deux côtés du trottoir. Idéale dans une rue passante, en complément de l'enseigne de façade.",
+    groups: [{ id: "forme", label: "Forme", options: [{ label: "Rectangulaire" }, { label: "Carrée" }, { label: "Ronde" }] }, { id: "eclairage", label: "Éclairage", options: [{ label: "Non lumineuse" }, { label: "Lumineuse LED", hint: "Double face éclairée" }] }, ENS_POSE] },
+  { id: "tablette", name: "Enseigne tôle tablette", img: "1577980158219-1d4fb3ec8378", short: "Bandeau en tôle à bords pliés", w: 300, h: 60,
+    text: "Une tôle dont les bords sont pliés pour donner de l'épaisseur au bandeau. Aspect net et rigide, sans vis apparentes sur les côtés.",
+    groups: [{ id: "decor", label: "Décor", options: [{ label: "Impression personnalisée", hint: "Logo, photo, texte" }, { label: "Fond uni + lettrage" }] }, { id: "couleur", label: "Fond", options: [{ label: "Blanc" }, { label: "Noir" }, { label: "Autre couleur (à préciser)" }] }, ENS_POSE] },
+  { id: "relief", name: "Enseigne en relief", img: "1502739423516-a7da6332f56f", short: "Lettres et logo découpés en 3D", w: 200, h: 40,
+    text: "Vos lettres et votre logo sont découpés puis fixés un par un sur le mur ou la façade. Un rendu en volume, haut de gamme, en extérieur comme à l'accueil.",
+    groups: [{ id: "support", label: "Matière des lettres", options: [{ label: "PVC 10 mm" }, { label: "PVC 19 mm", hint: "Relief plus marqué" }, { label: "Dibond 3 mm", hint: "Fin, aspect métal" }, { label: "À conseiller par l'atelier" }] }, { id: "fixation", label: "Fixation", options: [{ label: "Collée au mur" }, { label: "Sur entretoises", hint: "Lettres décollées du mur" }] }, ENS_POSE] },
+  { id: "rail", name: "Enseigne sur rail", img: "1592494650469-631e0e924291", short: "Lettres découpées montées sur rails", w: 300, h: 50,
+    text: "Les lettres découpées sont déjà alignées sur des rails discrets : la pose est rapide et la façade reçoit moins de trous.",
+    groups: [{ id: "support", label: "Matière des lettres", options: [{ label: "PVC 10 mm" }, { label: "PVC 19 mm" }, { label: "Dibond 3 mm" }, { label: "À conseiller par l'atelier" }] }, { id: "rail", label: "Couleur du rail", options: [{ label: "Blanc" }, { label: "Noir" }, { label: "Gris aluminium" }] }, ENS_POSE] },
+  { id: "socle", name: "Enseigne sur socle", img: "1633215882385-a992fbc74ec6", short: "Lettres en relief sur un bandeau", w: 300, h: 60,
+    text: "Les lettres en relief sont fixées sur un bandeau en tôle, uni ou imprimé. Tout arrive assemblé, prêt à poser sur la devanture.",
+    groups: [{ id: "socle", label: "Socle", options: [{ label: "Uni" }, { label: "Imprimé", hint: "Motif ou photo" }] }, { id: "support", label: "Matière des lettres", options: [{ label: "PVC 10 mm" }, { label: "PVC 19 mm" }, { label: "Dibond 3 mm" }] }, ENS_POSE] },
+  { id: "lumineuse", name: "Enseigne lumineuse", img: "1766390002429-9e2d817150f2", short: "Éclairage LED, visible jour et nuit", w: 300, h: 60,
+    text: "Lettres ou caisson éclairés par LED : votre commerce reste visible le soir et l'hiver. Pour restaurants, pharmacies, bars et boutiques.",
+    groups: [{ id: "modele", label: "Modèle", options: [{ label: "Lettres lumineuses" }, { label: "Caisson lumineux" }, { label: "À conseiller par l'atelier" }] }, { id: "lumiere", label: "Lumière", options: [{ label: "Blanc froid" }, { label: "Blanc chaud" }, { label: "Couleur (à préciser)" }] }, ENS_POSE] },
+];
+const ensImg = (e, w = 900, h = 640) => `https://images.unsplash.com/photo-${e.img}?auto=format&fit=crop&w=${w}&h=${h}&q=75`;
+/* Cartes « photo + nom » : modèles d'enseignes et modèles de tampons */
+const ensCards = (sel) => ENSEIGNES.map((e) => `<a class="pcard${e.id === sel ? " is-on" : ""}" href="enseigne.html?t=${e.id}" data-t="${e.id}"><span class="pcard__img"><img src="${ensImg(e, 560, 400)}" alt="${esc(e.name)}" loading="lazy"></span><b>${esc(e.name)}</b><small>${esc(e.short)}</small></a>`).join("");
+const stampCards = () => FORMATS.tampons.sizes.map((z, i) => ({ z, i })).sort((a, b) => a.z.w * a.z.h - b.z.w * b.z.h).map(({ z, i }) => { const [dim, nb] = z.hint.split(" · "); return `<a class="pcard pcard--stamp" href="format.html?p=tampons&t=${i}"><span class="pcard__img"><img src="${stampImg(z)}" alt="Tampon Trodat ${esc(z.label)}" loading="lazy"></span>${z.star ? '<em class="pcard__star">Le plus commandé</em>' : ""}<b>${esc(z.label)}</b><small>${esc(dim)}<br>${esc(nb || "")}</small><strong>${eur(z.price)} <i>HT</i></strong></a>`; }).join("");

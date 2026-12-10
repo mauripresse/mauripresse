@@ -9,13 +9,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=202612071607">
+<link rel="stylesheet" href="assets/style.css?v=202612101329">
 </head>
 <body>
 <div id="site-header"></div>
-<script src="assets/pxdata.js?v=202612071607"></script>
-<script src="assets/data.js?v=202612071607"></script>
-<script src="assets/app.js?v=202612071607"></script>
+<script src="assets/pxdata.js?v=202612101329"></script>
+<script src="assets/data.js?v=202612101329"></script>
+<script src="assets/app.js?v=202612101329"></script>
 
 <main>
   <section class="pagehead"><div class="wrap">
@@ -107,7 +107,7 @@
   const cartHT = cart.reduce((s, l) => s + l.price, 0);
   const pays = [];
   if (SHOP.pay.sumup && SHOP.gasUrl) pays.push({ id: "sumup", label: "Carte bancaire — payer maintenant", hint: "Paiement sécurisé SumUp · CB, Visa, Mastercard, Apple Pay" });
-  pays.push({ id: "atelier", label: "Au retrait à l'atelier", hint: "CB ou espèces, 24 rue de Chabrol" });
+  pays.push({ id: "lien", label: "Carte bancaire — lien de paiement", hint: "L'atelier vous envoie un lien de paiement sécurisé par e-mail" });
   if (SHOP.pay.stripe) pays.push({ id: "carte", label: "Carte bancaire en ligne", hint: "Paiement sécurisé Stripe" });
   if (SHOP.pay.paypal) pays.push({ id: "paypal", label: "PayPal", hint: "Compte PayPal ou carte" });
   if (order) {
@@ -124,7 +124,7 @@
       </div>
       <div class="field field--full" style="margin-top:20px"><span>Paiement</span><div class="opts">${pays.map((p, i) => `
       <label class="opt"><input type="radio" name="paiement" value="${p.label}" data-pay="${p.id}" ${i === 0 ? "checked" : ""}><span><b>${p.label}</b><small>${p.hint}</small></span></label>`).join("")}</div></div>
-      <p class="form__pay" id="pay-note">L'atelier vérifie vos fichiers avant impression. ${pays.length > 1 ? "Le paiement en ligne s'ouvre juste après l'envoi de la commande." : "Vous réglez au retrait, ou par le lien de paiement que l'atelier vous envoie."}</p>`);
+      <p class="form__pay" id="pay-note">L'atelier vérifie vos fichiers avant impression. Le paiement se fait à la commande : l'impression démarre dès qu'il est reçu.</p>`);
   }
 
   /* Livraison : l'adresse est demandée seulement si le client se fait livrer */
@@ -134,18 +134,18 @@
     ["adresse", "cp", "ville"].forEach((k) => { if (known[k] && !f[k].value) f[k].value = known[k]; });
   }
 
-  /* Le paiement par carte n'apparaît que si SumUp est bien configuré dans le script Google */
-  const cardOpt = f.querySelector('[data-pay="sumup"]');
-  if (cardOpt) {
-    const lab = cardOpt.closest("label"); lab.hidden = true; f.querySelector('[data-pay="atelier"]').checked = true;
+  /* Paiement par carte en ligne ; le lien de paiement ne prend le relais que si SumUp ne répond pas */
+  const cardOpt = f.querySelector('[data-pay="sumup"]'), linkOpt = f.querySelector('[data-pay="lien"]');
+  if (cardOpt && linkOpt) {
+    const show = (card) => { cardOpt.closest("label").hidden = !card; linkOpt.closest("label").hidden = card; (card ? cardOpt : linkOpt).checked = true; };
+    show(true);
     fetch(SHOP.gasUrl, { method: "POST", body: JSON.stringify({ token: SHOP.gasToken, action: "sumup-statut", id: "verification" }) })
-      .then((r) => r.json()).then((j) => { if (j.success) { lab.hidden = false; cardOpt.checked = true; } })
-      .catch(() => {});
+      .then((r) => r.json()).then((j) => show(!!j.success)).catch(() => show(false));
   }
 
   /* Récapitulatif affiché à la fin : la demande reste sous les yeux du client */
   const LABELS = { type: "Client", nom: "Nom", email: "E-mail", tel: "Téléphone", societe: "Société", siret: "SIRET", produit: "Produit", message: "Projet", total: "Total", reception: "Réception", adresse: "Adresse", cp: "Code postal", ville: "Ville", paiement: "Paiement" };
-  function recap(d, num, sent, payId) {
+  function recap(d, num, sent, payId, commande) {
     const lines = Object.keys(LABELS).filter((k) => d[k]).map((k) => [LABELS[k], d[k]]);
     if (file.files[0]) lines.push(["Fichier", file.files[0].name + (fileAuto(file.files[0]) ? " (joint à l'e-mail)" : " (à nous envoyer, voir ci-dessous)")]);
     const body = `${order ? "Commande" : "Demande de devis"} ${num}\n\n` + lines.map(([k, v]) => `${k} : ${v}`).join("\n");
@@ -158,7 +158,7 @@
     f.insertAdjacentHTML("afterend", `<div class="form qdone" id="qdone">
       <span class="qdone__badge${sent ? "" : " is-warn"}">${sent ? "✓ Envoyé à l'atelier" : "⚠ Envoi automatique indisponible"}</span>
       <h2>${order ? "Votre commande" : "Votre demande de devis"} <span>${num}</span></h2>
-      <p class="qdone__lead">${sent ? (order ? "L'atelier a bien reçu votre commande : nous vous recontactons pour confirmer." : "L'atelier a bien reçu votre demande et vous répond avec un prix et un délai, en général dans la journée.") + ` Une copie est enregistrée${me ? " dans votre compte" : ""}.`
+      <p class="qdone__lead">${sent ? (order ? (payId === "sumup" ? "L'atelier a bien reçu votre commande. Réglez-la ci-dessous pour lancer l'impression." : "L'atelier a bien reçu votre commande et vous envoie un lien de paiement par e-mail.") : "L'atelier a bien reçu votre demande et vous répond avec un prix et un délai, en général dans la journée.") + ` Une copie est enregistrée${me ? " dans votre compte" : ""}.`
         : "Votre demande n'a pas pu partir automatiquement. Cliquez sur « Envoyer par e-mail » : le message est déjà rédigé, il suffit de l'envoyer."}</p>
       <dl class="qdone__list">${lines.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
       ${fileShareHTML(file.files[0], num)}
@@ -168,24 +168,23 @@
       <p class="qdone__help">Une question ? <a href="tel:0147707924">01 47 70 79 24</a> · <a href="${SHOP.wa}" target="_blank" rel="noopener">WhatsApp</a></p>
     </div>`);
     bindFileShare(document.getElementById("qdone"), file.files[0], num);
-    if (payId === "sumup") document.getElementById("paynow-go").addEventListener("click", (e) => paySumup(e.currentTarget, total, num, d["À commander chez Pixartprinting"], d.nom));
+    if (payId === "sumup") document.getElementById("paynow-go").addEventListener("click", (e) => paySumup(e.currentTarget, total, num, commande));
     document.getElementById("qdone").scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   /* Paiement par carte SumUp : le script Google crée la page de paiement SumUp (la clé secrète reste chez Google) */
-  async function paySumup(btn, total, num, fiche, nom) {
+  async function paySumup(btn, total, num, commande) {
     const label = btn.innerHTML; btn.disabled = true; btn.textContent = "Ouverture du paiement sécurisé…";
     try {
       const retour = location.origin + location.pathname + "?paiement=" + encodeURIComponent(num);
-      const r = await fetch(SHOP.gasUrl, { method: "POST", body: JSON.stringify({ token: SHOP.gasToken, action: "sumup", amount: total.toFixed(2), reference: num, retour }) });
+      const r = await fetch(SHOP.gasUrl, { method: "POST", body: JSON.stringify({ token: SHOP.gasToken, action: "sumup", amount: total.toFixed(2), reference: num, retour, commande }) });
       const j = await r.json();
       if (!j.success || !j.url) throw new Error(j.message);
-      const prev = (() => { try { return JSON.parse(localStorage.getItem("mp_pay")) || {}; } catch (e) { return {}; } })();
-      localStorage.setItem("mp_pay", JSON.stringify({ id: j.id, num, total, fiche: fiche || prev.fiche || "", nom: nom || prev.nom || "" }));
+      localStorage.setItem("mp_pay", JSON.stringify({ id: j.id, num, total, commande }));
       location.href = j.url;
     } catch (err) {
       btn.disabled = false; btn.innerHTML = label;
-      btn.insertAdjacentHTML("afterend", `<p class="paynow__t is-err">Le paiement en ligne est momentanément indisponible : l'atelier vous envoie un lien de paiement, ou réglez au retrait.</p>`);
+      btn.insertAdjacentHTML("afterend", `<p class="paynow__t is-err">Le paiement en ligne est momentanément indisponible : réessayez dans un instant, sinon l'atelier vous envoie un lien de paiement.</p>`);
     }
   }
   /* Retour de la page SumUp : on vérifie le paiement et on l'affiche */
@@ -196,14 +195,15 @@
     let j = {};
     try { j = await (await fetch(SHOP.gasUrl, { method: "POST", body: JSON.stringify({ token: SHOP.gasToken, action: "sumup-statut", id: p.id }) })).json(); } catch (e) {}
     box.innerHTML = j.paid
-      ? `<span class="qdone__badge">✓ Paiement reçu</span><h2>Merci ! <span>${esc(p.num || "")}</span></h2><p class="qdone__lead">Votre paiement de <b>${eur(+j.amount || p.total || 0)} TTC</b> est bien reçu. L'atelier vérifie vos fichiers et lance l'impression.</p><div class="qdone__btns"><a class="btn btn--ghost" href="index.html">Retour à l'accueil</a></div>`
-      : `<span class="qdone__badge is-warn">⚠ Paiement non finalisé</span><h2>Commande <span>${esc(p.num || "")}</span></h2><p class="qdone__lead">Le paiement n'a pas été confirmé. Votre commande est bien enregistrée : réessayez, réglez au retrait, ou appelez-nous au <a href="tel:0147707924">01 47 70 79 24</a>.</p>${p.id && p.total ? `<div class="qdone__btns"><button class="btn btn--cyan" type="button" id="paynow-go">Réessayer le paiement · ${eur(p.total)} <span class="arrow">→</span></button></div>` : ""}`;
+      ? `<span class="qdone__badge">✓ Paiement reçu</span><h2>Merci ! <span>${esc(p.num || "")}</span></h2><p class="qdone__lead">Votre paiement de <b>${eur(+j.amount || p.total || 0)} TTC</b> est bien reçu. L'atelier vérifie vos fichiers et lance l'impression.${j.v >= 3 ? ` Un e-mail de confirmation vient de vous être envoyé${p.commande && p.commande.email ? ` à <b>${esc(p.commande.email)}</b>` : ""}.` : ""}</p><div class="qdone__btns"><a class="btn btn--ghost" href="index.html">Retour à l'accueil</a></div>`
+      : `<span class="qdone__badge is-warn">⚠ Paiement non finalisé</span><h2>Commande <span>${esc(p.num || "")}</span></h2><p class="qdone__lead">Le paiement n'a pas été confirmé. Votre commande est bien enregistrée : réessayez ou appelez-nous au <a href="tel:0147707924">01 47 70 79 24</a>.</p>${p.id && p.total ? `<div class="qdone__btns"><button class="btn btn--cyan" type="button" id="paynow-go">Réessayer le paiement · ${eur(p.total)} <span class="arrow">→</span></button></div>` : ""}`;
     if (j.paid) {
-      /* Paiement confirmé : mail à l'atelier avec la fiche prête à commander chez Pixartprinting */
-      if (p.fiche) pixartPDF(p.fiche, { numero: p.num, client: p.nom, paye: true }).then((pdf) => sendMail("✅ PAYÉ " + (p.num || "") + " — à commander chez Pixartprinting (PDF joint)", { numero: p.num || "", nom: p.nom || "", montant: eur(+j.amount || p.total || 0) + " TTC payé par carte (SumUp)", "À commander chez Pixartprinting": p.fiche }, null, [pdf])).catch(() => {});
+      /* Paiement confirmé : le script envoie la confirmation au client et le mail de commande à l'atelier */
+      if (j.v >= 3) fetch(SHOP.gasUrl, { method: "POST", keepalive: true, body: JSON.stringify({ token: SHOP.gasToken, action: "commande-payee", id: p.id }) }).catch(() => {});
+      else if (p.commande) orderPDF(p.commande.fiche, { numero: p.num, client: p.commande.nom, paye: true }).then((pdf) => sendMail("✅ PAYÉ " + (p.num || "") + " — " + p.commande.nom, { numero: p.num || "", nom: p.commande.nom, montant: eur(+j.amount || p.total || 0) + " TTC payé par carte (SumUp)", commande: p.commande.fiche }, null, [pdf])).catch(() => {});
       localStorage.removeItem("mp_pay");
     }
-    const retry = document.getElementById("paynow-go"); if (retry) retry.addEventListener("click", (e) => paySumup(e.currentTarget, p.total, p.num, p.fiche, p.nom));
+    const retry = document.getElementById("paynow-go"); if (retry) retry.addEventListener("click", (e) => paySumup(e.currentTarget, p.total, p.num, p.commande));
   })();
 
   f.addEventListener("submit", async (e) => {
@@ -214,19 +214,23 @@
     const now = new Date(), num = "MP-" + now.toISOString().slice(2, 10).replace(/-/g, "") + "-" + String(Math.floor(Math.random() * 9000) + 1000);
     d.numero = num;
     if (order) d.total = `${eur(cartHT)} HT · ${eur(cartHT * 1.2)} TTC`;
-    if (order) d["À commander chez Pixartprinting"] = pixartFiche(cart, d.reception === "Livraison" ? [d.nom, d.societe, d.adresse, (d.cp || "") + " " + (d.ville || ""), d.tel, d.email].filter((v) => v && v.trim()).join("\n") : "");
+    /* Commande complète : sert au PDF, à la confirmation du client et au mail de l'atelier */
+    const liv = d.reception === "Livraison", adresse = liv ? [d.adresse, (d.cp || "") + " " + (d.ville || "")].filter((v) => v && v.trim()).join(", ") : "";
+    const commande = order ? { numero: num, nom: d.nom, email: d.email, tel: d.tel || "", societe: d.societe || "", siret: d.siret || "", reception: d.reception, adresse,
+      lignes: orderLines(cart), totalHT: Math.round(cartHT * 100) / 100, totalTTC: Math.round(cartHT * 120) / 100, enLigne: payId === "sumup",
+      fiche: orderFiche(cart, liv ? [d.nom, d.societe, adresse, d.tel].filter((v) => v && v.trim()).join("\n") : "") } : null;
+    if (order) d.commande = commande.fiche;
     btn.disabled = true; btn.textContent = "Envoi en cours… (quelques secondes)";
     ok.classList.remove("is-on", "is-err");
     let sent = true;
-    const clientTxt = [d.nom, d.societe && (d.societe + (d.siret ? " · SIRET " + d.siret : "")), d.email, d.tel].filter(Boolean).join(" · ");
-    const pdf = order ? await pixartPDF(d["À commander chez Pixartprinting"], { numero: num, client: clientTxt }) : null;
-    try { await sendMail((order ? "Nouvelle commande " : "Demande de devis ") + num + " — " + d.nom, d, file.files[0], [pdf]); }
+    const pdf = order ? await orderPDF(commande.fiche, { numero: num }) : null;
+    try { await sendMail((order ? (payId === "sumup" ? "Nouvelle commande (paiement en cours) " : "Nouvelle commande, lien de paiement à envoyer ") : "Demande de devis ") + num + " — " + d.nom, d, file.files[0], [pdf], commande); }
     catch (err) { sent = false; }
     Account.remember(d);
     Account.addOrder({ type: (order ? "Commande " : "Devis ") + num, detail: (d.produit ? d.produit + " — " : "") + d.message, total: d.total });
     if (order && sent) { localStorage.removeItem("mp_cart"); Cart.render(); }
     btn.disabled = false; btn.innerHTML = label;
-    recap(d, num, sent, payId);
+    recap(d, num, sent, payId, commande);
   });
 })();
 </script>

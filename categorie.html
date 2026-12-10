@@ -8,13 +8,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=202612071607">
+<link rel="stylesheet" href="assets/style.css?v=202612101329">
 </head>
 <body>
 <div id="site-header"></div>
-<script src="assets/pxdata.js?v=202612071607"></script>
-<script src="assets/data.js?v=202612071607"></script>
-<script src="assets/app.js?v=202612071607"></script>
+<script src="assets/pxdata.js?v=202612101329"></script>
+<script src="assets/data.js?v=202612101329"></script>
+<script src="assets/app.js?v=202612101329"></script>
 
 <main>
   <section class="pagehead"><div class="wrap">
@@ -32,6 +32,7 @@
   <section class="section section--tight"><div class="wrap">
     <div class="cgroup__head"><span id="c-count"></span><h2>Choisissez votre produit</h2></div>
     <div class="items items--lg" id="c-items"></div>
+    <div class="pcards" id="c-cards" hidden></div>
   </div></section>
 
 <section class="section section--tight" id="fmt-block" hidden><div class="wrap">
@@ -101,7 +102,20 @@ if (c.id === "roll-up-kakemono") {
   g.addEventListener("click", (e) => { const b = e.target.closest("[data-i]"); if (b) location.href = "format.html?p=rollup&t=" + b.dataset.i; });
 }
 
-const FK = c.id === "roll-up-kakemono" ? null : window.CAT_FORMAT[c.id];
+/* Enseignes : les modèles en photo */
+if (c.id === "enseignes") {
+  document.getElementById("c-items").hidden = true;
+  const g = document.getElementById("c-cards"); g.hidden = false; g.innerHTML = ensCards();
+  g.insertAdjacentHTML("afterend", '<p class="pcards__note">Photos d\'illustration : votre enseigne est fabriquée avec votre nom et votre logo.</p>');
+}
+/* Tampons : visuel d'en-tête net (photo entière) et modèles en cartes lisibles, du plus petit au plus grand */
+if (c.id === "tampons") {
+  img.closest(".chead__img").classList.add("chead__img--stamps");
+  img.closest(".chead__img").innerHTML = ["4630", "5206", "5200"].map((n) => `<img src="assets/tampons/${n}.jpg?v=3" alt="Tampon Trodat ${n}">`).join("");
+  const b = document.getElementById("fmt-block"); b.hidden = false;
+  b.querySelector(".wrap").innerHTML = `<div class="cgroup__head"><h2>${FORMATS.tampons.sizes.length} modèles, du plus petit au plus grand</h2></div><p class="pcards__lead">La taille indiquée est celle de l'empreinte sur le papier. Cliquez sur un modèle pour le personnaliser.</p><div class="pcards pcards--stamps">${stampCards()}</div>`;
+}
+const FK = c.id === "roll-up-kakemono" || c.id === "tampons" ? null : window.CAT_FORMAT[c.id];
 if (FK) {
   const F = FORMATS[FK], line = document.getElementById("fmt-line");
   document.getElementById("fmt-block").hidden = false;

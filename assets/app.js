@@ -2,7 +2,7 @@
 document.documentElement.classList.add("js");
 
 (function () {
-  const TOP = ["cartes-de-visite", "flyers-tracts", "depliants-plaquettes", "affiche-poster", "etiquettes-autocollants", "vinyle-adhesif", "roll-up-kakemono", "signaletique-enseignes", "tampons"];
+  const TOP = ["cartes-de-visite", "flyers-tracts", "depliants-plaquettes", "affiche-poster", "etiquettes-autocollants", "vinyle-adhesif", "roll-up-kakemono", "tampons", "enseignes", "signaletique-enseignes"];
   const cat = (id) => CATS.find((c) => c.id === id);
   const icon = {
     search: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
@@ -36,6 +36,7 @@ const QS = new URLSearchParams(location.search);
 const CUR = PAGE === "categorie.html" ? (cat(QS.get("c")) || CATS[0]).id
 : PAGE === "produit.html" ? (PRODUCTS[QS.get("p")] || PRODUCTS.cartes).catId
 : PAGE === "format.html" ? (FORMATS[QS.get("p")] || FORMATS.rollup).catId
+: PAGE === "enseigne.html" ? "enseignes"
 : PAGE === "sac.html" || PAGE === "perso.html" ? "objets-packaging"
 : null;
 const ALL_ON = PAGE === "catalogue.html" && QS.get("express") !== "1";
@@ -124,8 +125,9 @@ const header = `
         <li><a href="contact.html">Demander un devis</a></li>
         <li><a href="compte.html">Mon compte</a></li>
       </ul></div>
-      <div><h4>Paiements acceptés</h4><div class="pay"><span>Espèces</span><span>CB</span><span>Visa</span><span>Mastercard</span><span>Virement</span><span>PayPal</span></div></div>
+      <div><h4>Paiements acceptés</h4><div class="pay"><span>CB</span><span>Visa</span><span>Mastercard</span><span>Apple Pay</span></div></div>
     </div>
+    <nav class="footer__seo" aria-label="Nos impressions à Paris"><h4>Nos impressions à Paris</h4><p><a href="imprimerie-paris-10.html">Imprimerie Paris 10e</a><a href="imprimerie-urgence-paris.html">Imprimerie urgence Paris</a><a href="impression-flyer-paris.html">Impression flyer Paris</a><a href="carte-de-visite-paris.html">Carte de visite Paris</a><a href="impression-roll-up-paris.html">Roll-up Paris</a><a href="roll-up-urgence-paris.html">Roll-up en urgence</a><a href="impression-affiche-paris.html">Impression affiche Paris</a><a href="impression-stickers-paris.html">Stickers personnalisés</a><a href="impression-bache-paris.html">Bâche publicitaire</a><a href="impression-brochure-paris.html">Brochures et catalogues</a><a href="impression-menu-restaurant-paris.html">Menus de restaurant</a><a href="enseigne-paris.html">Enseigne lumineuse Paris</a><a href="sac-kraft-personnalise-paris.html">Sac kraft personnalisé</a><a href="tampon-personnalise-paris.html">Tampon personnalisé Paris</a><a href="impression-panneau-paris.html">Panneau PVC et Dibond</a><a href="gravure-laser-paris.html">Gravure laser Paris</a><a href="impression-grand-format-paris.html">Impression grand format</a><a href="objet-publicitaire-paris.html">Mugs et objets publicitaires</a><a href="livraison-impression-ile-de-france.html">Livraison Île-de-France</a><a href="imprimerie-93-saint-denis-aubervilliers.html">Imprimerie express 93</a></p></nav>
     <div class="footer__bottom"><span>© ${new Date().getFullYear()} Mauri Presse. Tous droits réservés.</span><span class="cmyk" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>
   </div></footer>
   <div class="fab-stack">

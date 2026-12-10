@@ -9,13 +9,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=202612071607">
+<link rel="stylesheet" href="assets/style.css?v=202612101329">
 </head>
 <body>
 <div id="site-header"></div>
-<script src="assets/pxdata.js?v=202612071607"></script>
-<script src="assets/data.js?v=202612071607"></script>
-<script src="assets/app.js?v=202612071607"></script>
+<script src="assets/pxdata.js?v=202612101329"></script>
+<script src="assets/data.js?v=202612101329"></script>
+<script src="assets/app.js?v=202612101329"></script>
 
 <main>
   <section class="pagehead"><div class="wrap">
@@ -222,7 +222,7 @@
   document.getElementById("go").addEventListener("click", () => {
     const ht = priced();
     if (!ht) { location.href = devisHref(); return; }
-    Cart.add({ name: F.name + " " + String(F.sizes[st.s].w).replace(".", ",") + " × " + String(F.sizes[st.s].h).replace(".", ",") + " cm", detail: rows().slice(2).map(([, v]) => v).join(" · "), price: Math.round(ht * 100) / 100, px: { k: key, s: st.s, c: st.c.slice(), col: G ? st.col : "", conf: rows().slice(1) } });
+    Cart.add({ name: F.name + " " + String(F.sizes[st.s].w).replace(".", ",") + " × " + String(F.sizes[st.s].h).replace(".", ",") + " cm", detail: rows().slice(2).map(([, v]) => v).join(" · "), price: Math.round(ht * 100) / 100, px: { k: key, s: st.s, c: st.c.slice(), col: G ? st.col : st.d === "day" ? "day" : "", days: G ? G.cols.find((c) => c.id === st.col).days || null : null, conf: rows().slice(1) } });
   });
   document.body.classList.add("has-buybar");
   document.getElementById("bb-go").addEventListener("click", () => document.getElementById("go").click());

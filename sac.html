@@ -9,13 +9,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=202612071607">
+<link rel="stylesheet" href="assets/style.css?v=202612101329">
 </head>
 <body>
 <div id="site-header"></div>
-<script src="assets/pxdata.js?v=202612071607"></script>
-<script src="assets/data.js?v=202612071607"></script>
-<script src="assets/app.js?v=202612071607"></script>
+<script src="assets/pxdata.js?v=202612101329"></script>
+<script src="assets/data.js?v=202612101329"></script>
+<script src="assets/app.js?v=202612101329"></script>
 
 <main>
   <section class="pagehead"><div class="wrap">
@@ -170,7 +170,7 @@
   document.getElementById("go").addEventListener("click", () => {
     const ht = price();
     if (!ht) { location.href = devisHref(); return; }
-    Cart.add({ name: "Sac kraft personnalisé 26 × 17 × 29 cm", detail: rows().slice(2).map(([k, v]) => (k === "Logo" ? "Logo : " + v : v)).join(" · "), price: ht, px: { k: "sac" } });
+    Cart.add({ name: "Sac kraft personnalisé 26 × 17 × 29 cm", detail: rows().slice(2).map(([k, v]) => (k === "Logo" ? "Logo : " + v : v)).join(" · "), price: ht, px: { k: "sac", conf: rows().slice(1) } });
   });
   document.body.classList.add("has-buybar");
   document.getElementById("bb-go").addEventListener("click", () => document.getElementById("go").click());
