@@ -157,7 +157,11 @@ const header = `
   const KEY = "mp_cart";
   const Cart = {
     get() { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; } },
-    set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} this.render(); },
+    set(v) {
+      /* Roll-up : −10 % dès 2 pièces dans le panier, même ajoutées en plusieurs fois */
+      const ru = v.filter((l) => l.px && l.px.k === "rollup" && l.px.pu), n = ru.reduce((s, l) => s + l.px.q, 0);
+      ru.forEach((l) => { l.price = Math.round(l.px.pu * l.px.q * (n >= 2 ? 1 - FORMATS.rollup.lot : 1) * 100) / 100; });
+      try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} this.render(); },
     add(line) { const c = this.get(); c.push(line); this.set(c); toast("Ajouté au panier"); this.open(); document.querySelectorAll("[data-cart-count]").forEach((e) => { e.classList.remove("is-new"); void e.offsetWidth; e.classList.add("is-new"); }); },
     remove(i) { const c = this.get(); c.splice(i, 1); this.set(c); },
     open() { const d = document.querySelector("[data-drawer]"); d.classList.add("is-open"); d.setAttribute("aria-hidden", "false"); },

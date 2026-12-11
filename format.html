@@ -9,13 +9,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=202612101410">
+<link rel="stylesheet" href="assets/style.css?v=202612111202">
 </head>
 <body>
 <div id="site-header"></div>
-<script src="assets/pxdata.js?v=202612101410"></script>
-<script src="assets/data.js?v=202612101410"></script>
-<script src="assets/app.js?v=202612101410"></script>
+<script src="assets/pxdata.js?v=202612111202"></script>
+<script src="assets/data.js?v=202612111202"></script>
+<script src="assets/app.js?v=202612111202"></script>
 
 <main>
   <section class="pagehead"><div class="wrap">
@@ -89,6 +89,10 @@
   const key = FORMATS[qs.get("p")] ? qs.get("p") : "rollup", F = FORMATS[key];
   const st = { s: qs.has("t") && F.sizes[+qs.get("t")] ? +qs.get("t") : F.defSize, c: F.groups.map(() => 0), q: F.grid ? Math.min(2, F.grid.qty.length - 1) : 0, d: F.deliv[0].id, col: F.grid ? F.grid.cols.find((c) => !c.sameDay).id : "j2" };
   const G = F.grid;
+  /* Affiches : passage entre unité, petite série et grande série */
+  const AFF = [["affiches", "À l'unité", "1 à 10 · jour même possible"], ["affichespetite", "Petite série", "1 à 99 affiches"], ["affichesgrande", "Grande série", "Dès 100 affiches"]];
+  if (AFF.some(([k]) => k === key)) document.getElementById("sizes").closest(".og").insertAdjacentHTML("beforebegin", `<nav class="serie" aria-label="Type d'affiche">${AFF.map(([k, n, h]) => `<a href="format.html?p=${k}" data-k="${k}"${k === key ? ' class="is-on" aria-current="page"' : ""}><b>${n}</b><small>${h}</small></a>`).join("")}</nav>`);
+  document.querySelectorAll(".serie a").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); location.href = `format.html?p=${a.dataset.k}&t=${st.s}`; }));
   const colLabel = (c) => c.sameDay ? "Livraison jour même" : c.label ? "Livraison " + c.label.toLowerCase() + " (" + c.sub + ")" : "Livraison le " + fmtDay(workDate(c.days)).join(" ");
 
   const MODEL = qs.get("n") || "";
@@ -98,7 +102,7 @@
   const cc = document.getElementById("crumb-cat"); cc.textContent = F.cat; cc.href = "categorie.html?c=" + F.catId;
   document.getElementById("f-badges").innerHTML = (key === "rollup"
     ? ["⚡ Imprimé en 24h", "🚚 Livré dans la journée · Paris & IDF", "📍 Retrait gratuit Paris 10<sup>e</sup>"]
-    : ["📐 " + F.sizes.length + " formats dessinés à l'échelle", "🚚 Livraison jour même Paris & IDF", "✓ Contrôle des fichiers inclus"]).map((b) => `<span class="badge">${b}</span>`).join("");
+    : ["📐 " + F.sizes.length + " formats dessinés à l'échelle", F.noDay ? "🚚 Livraison en 2 à 5 jours ouvrés" : "🚚 Livraison jour même Paris & IDF", "✓ Contrôle des fichiers inclus"]).map((b) => `<span class="badge">${b}</span>`).join("");
   document.getElementById("reviews").innerHTML = reviewsHTML(F.catId);
 
   /* ---------- Dessins à l'échelle ---------- */
@@ -150,7 +154,7 @@
     </fieldset>`).join("");
   document.getElementById("qty-n").textContent = F.groups.length + 2;
   document.getElementById("deliv-n").textContent = F.groups.length + 3;
-  document.getElementById("qty").innerHTML = F.qty.map((q, i) => `<button type="button" data-q="${i}">${q.toLocaleString("fr-FR")} ${F.unit}</button>`).join("");
+  document.getElementById("qty").innerHTML = F.qty.map((q, i) => `<button type="button" data-q="${i}">${q.toLocaleString("fr-FR")} ${F.unit}${F.lot && q > 1 ? ` <em class="lot">−${F.lot * 100} %</em>` : ""}</button>`).join("");
   document.getElementById("deliv").innerHTML = F.deliv.map((d, i) => `
     <label class="opt"><input type="radio" name="deliv" value="${d.id}" ${i === 0 ? "checked" : ""}><span><b>${esc(d.label)}</b><small>${esc(d.sub)}</small>${d.paid ? "<em>+ frais</em>" : ""}</span></label>`).join("");
 
@@ -174,12 +178,12 @@
       <div class="pgrid__scroll"><table class="pgrid"><thead><tr><th class="pgrid__q">Quantité</th>${G.cols.map((c) => {
       const [wd, dd] = c.sameDay ? ["Aujourd'hui", ""] : fmtDay(workDate(c.days));
       const tag = c.sameDay ? (c.badge || "Express") : c.badge.replace("jusqu'à ", "jusqu'à ");
-      return `<th class="${c.sameDay ? "is-day" : ""}"><span class="pgrid__ico">${c.sameDay ? "⚡" : "🚚"}</span><b>${c.sameDay ? "Jour même" : wd}</b><small>${c.sameDay ? "Paris & IDF" : dd}</small>${c.sameDay ? `<span class="pgrid__note">Livraison Paris 20 € · Île-de-France 40 €</span>` : ""}${tag ? `<span class="pgrid__tag">${tag}</span>` : ""}</th>`; }).join("")}</tr></thead><tbody>${G.qty.map((n, qi) => `<tr><th class="pgrid__q" scope="row">${n.toLocaleString("fr-FR")}<small>${esc(F.unit || "ex.")}</small></th>${G.cols.map((c) => {
+      return `<th class="${c.sameDay ? "is-day" : ""}"><span class="pgrid__ico">${c.sameDay ? "⚡" : "🚚"}</span><b>${c.sameDay ? "Jour même" : wd}</b><small>${c.sameDay ? "Paris & IDF" : dd}</small>${c.sameDay ? `<span class="pgrid__note">Livraison Paris 20 € · Île-de-France 40 €</span>` : ""}${tag ? `<span class="pgrid__tag">${tag}</span>` : ""}</th>`; }).join("")}</tr></thead><tbody>${G.qty.map((n, qi) => F.noDay && G.cols.every((c) => c.now[qi] == null) ? "" : `<tr><th class="pgrid__q" scope="row">${n.toLocaleString("fr-FR")}<small>${esc(F.unit || "ex.")}</small></th>${G.cols.map((c) => {
         const now = c.now[qi], old = c.old ? c.old[qi] : null;
         if (now == null) return `<td class="${c.sameDay ? "is-day" : ""}"><button type="button" class="is-off" disabled><b>Indisponible</b><small>${n > 5000 ? "max. 5 000 ex." : "autre date"}</small></button></td>`;
         return `<td class="${c.sameDay ? "is-day" : ""}"><button type="button" data-q="${qi}" data-col="${c.id}">${old && old > now ? `<s>${eur(old)}</s>` : ""}<b>${eur(now)}</b><small>${unit(now, n)}</small></button></td>`; }).join("")}</tr>`).join("")}</tbody></table></div>`;
   }
-  const priced = () => { if (G) return G.cols.find((c) => c.id === st.col).now[st.q]; const s = F.sizes[st.s]; return s.price && F.groups.every((g, i) => !g.options[st.c[i]].quote) ? s.price * F.qty[st.q] : null; };
+  const priced = () => { if (G) return G.cols.find((c) => c.id === st.col).now[st.q]; const s = F.sizes[st.s]; return s.price && F.groups.every((g, i) => !g.options[st.c[i]].quote) ? s.price * F.qty[st.q] * (F.lot && F.qty[st.q] > 1 ? 1 - F.lot : 1) : null; };
   const rows = () => {
     const s = F.sizes[st.s], d = F.deliv.find((x) => x.id === st.d);
     return [["Produit", MODEL ? MODEL : F.name], ["Taille", F.kind === "rollup" ? `${s.w} × ${s.h} cm (${s.name})` : F.kind === "fold" ? `${s.label} · ${s.pli} (${s.w} × ${s.h} cm ouvert)` : `${s.label} · ${s.hint}`],
@@ -188,6 +192,8 @@
   const devisHref = () => "contact.html?" + new URLSearchParams({ produit: (MODEL || F.name) + " " + rows()[1][1], config: rows().slice(1).map(([k, v]) => k + " : " + v).join(" | ") });
 
   function render() {
+    /* Séries d'affiches : le papier dépend du format */
+    if (F.papierTaille) { F.groups[0].options[0].label = F.papierTaille[st.s]; document.querySelector("#options .opt b").textContent = F.papierTaille[st.s]; }
     if (G) buildGrid();
     stage(); sizes();
     document.getElementById("size-val").textContent = rows()[1][1];
@@ -199,7 +205,7 @@
     if (G) document.getElementById("recap-date").innerHTML = st.col === "day" ? "⚡ <b>Livré aujourd'hui</b> à Paris et en Île-de-France.<br><small>Livraison Paris 20 € · Île-de-France 40 €</small>" : `🚚 <b>${esc(colLabel(G.cols.find((c) => c.id === st.col)))}</b>`;
     const ht = priced(), go = document.getElementById("go"), bb = document.getElementById("bb-go"), alt = document.getElementById("go-devis");
     if (ht) {
-      document.getElementById("recap-price").innerHTML = `<div class="recap__sum"><div><span>Prix HT</span><span>${eur(ht)}</span></div><div><span>Livraison</span><span>${G ? "Incluse" : d.paid ? "Selon l'adresse" : d.id === "pickup" ? "Retrait gratuit" : "Offerte"}</span></div></div><div class="recap__ttc"><span>Total HT</span><b>${eur(ht)}</b></div><div class="recap__note">TVA (20 %) ajoutée au moment du paiement.</div>`;
+      document.getElementById("recap-price").innerHTML = `<div class="recap__sum">${F.lot && F.qty[st.q] > 1 ? `<div><span>${F.qty[st.q]} × ${eur(F.sizes[st.s].price)}</span><span>${eur(F.sizes[st.s].price * F.qty[st.q])}</span></div><div class="recap__lot"><span>Remise dès 2 roll-up</span><span>−${F.lot * 100} %</span></div>` : ""}<div><span>Prix HT</span><span>${eur(ht)}</span></div><div><span>Livraison</span><span>${G ? "Incluse" : d.paid ? "Selon l'adresse" : d.id === "pickup" ? "Retrait gratuit" : "Offerte"}</span></div></div><div class="recap__ttc"><span>Total HT</span><b>${eur(ht)}</b></div><div class="recap__note">TVA (20 %) ajoutée au moment du paiement.</div>`;
       go.innerHTML = 'Ajouter au panier <span class="arrow">→</span>'; bb.textContent = "Ajouter au panier";
       document.getElementById("bb-k").textContent = "Total HT"; document.getElementById("bb-ttc").textContent = eur(ht);
       alt.hidden = false; alt.href = devisHref();
@@ -222,7 +228,7 @@
   document.getElementById("go").addEventListener("click", () => {
     const ht = priced();
     if (!ht) { location.href = devisHref(); return; }
-    Cart.add({ name: F.name + " " + String(F.sizes[st.s].w).replace(".", ",") + " × " + String(F.sizes[st.s].h).replace(".", ",") + " cm", detail: rows().slice(2).map(([, v]) => v).join(" · "), price: Math.round(ht * 100) / 100, px: { k: key, s: st.s, c: st.c.slice(), col: G ? st.col : st.d === "day" ? "day" : "", days: G ? G.cols.find((c) => c.id === st.col).days || null : null, conf: rows().slice(1) } });
+    Cart.add({ name: F.name + " " + String(F.sizes[st.s].w).replace(".", ",") + " × " + String(F.sizes[st.s].h).replace(".", ",") + " cm", detail: rows().slice(2).map(([, v]) => v).join(" · "), price: Math.round(ht * 100) / 100, px: { ...(F.lot ? { q: F.qty[st.q], pu: F.sizes[st.s].price } : {}), k: key, s: st.s, c: st.c.slice(), col: G ? st.col : st.d === "day" ? "day" : "", days: G ? G.cols.find((c) => c.id === st.col).days || null : null, conf: rows().slice(1) } });
   });
   document.body.classList.add("has-buybar");
   document.getElementById("bb-go").addEventListener("click", () => document.getElementById("go").click());

@@ -2550,3 +2550,15 @@ img.stamp3d { transform: none; }
 @media (max-width: 720px) { #c-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .hero h1 { font-size: clamp(38px, 4.9vw, 76px); line-height: 1.04; text-wrap: balance; }
 .pcard__img { width: 100%; max-width: none; }
+
+/* Affiches : unité, petite série, grande série · remise roll-up */
+.serie { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 26px; }
+.serie a { display: block; padding: 14px 16px; border: 1.5px solid #d9d8e6; border-radius: 14px; background: #fff; color: #15133a; text-decoration: none; }
+.serie a b, .serie a small { display: block; }
+.serie a small { color: #5d5b78; margin-top: 2px; }
+.serie a.is-on { border-color: #15133a; box-shadow: inset 0 0 0 1px #15133a; }
+.serie a:hover { border-color: #15133a; }
+@media (max-width: 620px) { .serie { grid-template-columns: 1fr; gap: 8px; } }
+.lot { font-style: normal; font-weight: 700; color: #1c7a45; margin-left: 4px; }
+.chips-q button.is-on .lot { color: inherit; }
+.recap__lot { color: #1c7a45; font-weight: 600; }

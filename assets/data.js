@@ -176,7 +176,7 @@ const CATS = [
   { id: "flyers-tracts", name: "Flyers & tracts", blurb: "Du A6 au A3, pour vos événements et opérations commerciales.", items: [{ n: "Flyers & tracts", from: 28.44, f: "flyers" }, { n: "Flyer A6", f: "flyers", t: 0 }, { n: "Flyer 10×15 cm", f: "flyers", t: 1 }, { n: "Flyer DL 10×21 cm", f: "flyers", t: 2 }, { n: "Flyer A5", f: "flyers", t: 3 }, { n: "Flyer A4", f: "flyers", t: 4 }, { n: "Flyer A3", f: "flyers", t: 5 }] },
   { id: "depliants-plaquettes", name: "Dépliants & plaquettes", blurb: "1, 2 ou 3 plis pour vos présentations.", items: [{ n: "Dépliant 1 pli", f: "depliants", t: 0 }, { n: "Dépliant 2 plis roulés", f: "depliants", t: 2 }, { n: "Dépliant 2 plis accordéon", f: "depliants", t: 3 }] },
   { id: "catalogue-brochures", name: "Catalogues & brochures", blurb: "Agrafé, spirale, dos carré collé.", items: ["Brochure agrafée", "Spirale métallique", "Dos carré collé", "Couverture rigide"] },
-  { id: "affiche-poster", name: "Affiches & posters", blurb: "À l'unité ou en série, jusqu'à l'Abribus.", items: ["Affiches à l'unité", "Affiches petit format", "Affiche grand format", "Affiche Abribus", "Affiche dos bleu", "Affiche fluo", "Affiche autocollante", "Affiche backlight"] },
+  { id: "affiche-poster", name: "Affiches & posters", blurb: "À l'unité ou en série, jusqu'à l'Abribus.", items: [{ n: "Affiches à l'unité · 1 à 10", f: "affiches" }, { n: "Affiches petite série · 1 à 99", f: "affichespetite" }, { n: "Affiches grande série · dès 100", f: "affichesgrande" }, "Affiche Abribus", "Affiche dos bleu", "Affiche fluo", "Affiche autocollante", "Affiche backlight"] },
   { id: "papeterie-bureautique", name: "Papeterie & bureautique", blurb: "En-têtes, administratif, plaques gravées.", items: ["Bureautique", "Administratif", "Plaque gravure"] },
   { id: "etiquettes-autocollants", name: "Étiquettes & autocollants", blurb: "Rouleaux, holographiques, imperméables.", items: ["Étiquettes en rouleau standards", "Étiquettes en plastique", "Étiquettes en papier", "Étiquettes avec finitions spéciales", "Étiquettes holographiques", "Étiquettes Premium", "Étiquettes imperméables", "Étiquettes repositionnables"] },
   { id: "vinyle-adhesif", name: "Vinyle adhésif", blurb: "Vitrines, murs, sols et véhicules.", items: ["Adhésifs pour vitrines", "Adhésifs muraux", "Adhésifs pour voitures et motos", "Covering voiture", "Adhésif pour sols", "Lettrage adhésif", "Adhésif vinyle transparent", "Adhésifs dépoli", "Adhésifs microperforé", "Vitrophanie"] },
@@ -306,8 +306,8 @@ async function sendMail(subject, data, file, extra, commande) {
   throw last;
 }
 /* Envoi d'un fichier (capture, devis, maquette) : partage natif sur téléphone, sinon WhatsApp / e-mail */
-function fileShareHTML(file, ref) {
-  if (!file || fileAuto(file)) return "";
+function fileShareHTML(file, ref, force) {
+  if (!file || (!force && fileAuto(file))) return "";
   const txt = `Bonjour Mauri Presse, voici le fichier de ma demande ${ref}.`;
   return `<div class="fshare"><b>📎 Dernière étape : envoyez-nous votre fichier « ${esc(file.name)} »</b>
     <p>Les pièces jointes ne passent pas par le formulaire : envoyez-la en un clic, avec la référence ${esc(ref)}.</p>
@@ -393,7 +393,7 @@ const FORMATS = {
       { id: "structure", label: "Structure", options: [{ label: "Standard aluminium", hint: "Housse incluse" }, { label: "Premium pied large", hint: "Plus stable, bâche interchangeable", quote: true }] },
       { id: "bache", label: "Bâche", options: [{ label: "Polyester anti-froissement 210 g", hint: "Aspect mat, ne gondole pas" }, { label: "PVC opaque 440 g", hint: "Anti-reflets, très couvrant", quote: true }] },
     ],
-    qty: [1, 2, 3, 5, 10], unit: "roll-up",
+    qty: [1, 2, 3, 5, 10], unit: "roll-up", lot: 0.1, /* −10 % dès 2 roll-up */
     deliv: [
       { id: "pickup", label: "Retrait à l'atelier", sub: "Prêt en 24h · gratuit" },
       { id: "day", label: "Livraison jour même", sub: "Paris & IDF · tarif selon l'adresse", paid: true },
@@ -965,15 +965,16 @@ const FIN_PX = [{ label: "Sans pelliculage" }, { label: "Pelliculage mat soft-to
             r: rapports de prix des options (option.px) }. Jour même = 1er délai + 40 % (+10 % recto/verso), jusqu'à 5 000. */
 function pxGrid(F) {
   const P = F.px, r2 = (n) => Math.round(n * 100) / 100;
-  const G = { qty: P.qty, cols: [{ id: "day", sameDay: true, badge: "Express +40 %" }, { id: "j2", days: P.days[0], badge: "" }, { id: "j3", days: P.days[1], badge: "" }, { id: "j5", days: P.days[2], badge: "Le moins cher" }] };
+  const G = { qty: P.qty, cols: [...(F.noDay ? [] : [{ id: "day", sameDay: true, badge: "Express +40 %" }]), { id: "j2", days: P.days[0], badge: "" }, { id: "j3", days: P.days[1], badge: "" }, { id: "j5", days: P.days[2], badge: "Le moins cher" }] };
+  const nc = { day: 0, j2: 0, j3: 1, j5: 2 }; /* colonne du relevé */
   const rows = (s, ch) => P.t[P.key(s, ch || [])];
   const mult = (ch, q, c) => F.groups.reduce((m, g, i) => { const o = g.options[(ch || [])[i] || 0]; const r = o && o.px && P.r && P.r[o.px]; return r ? m * (r[q] && r[q][c] != null ? r[q][c] : NaN) : m; }, 1);
   G.apply = (s, rv, pi, ch) => {
     const t = rows(s, ch) || [], kd = P.kd && P.kd[P.key(s, ch || [])];
-    G.cols.forEach((col, ci) => { if (!col.sameDay) col.days = (kd || P.days)[ci - 1]; });
-    G.cols.forEach((col, ci) => {
+    G.cols.forEach((col) => { if (!col.sameDay) col.days = (kd || P.days)[nc[col.id]]; });
+    G.cols.forEach((col) => {
       col.now = P.qty.map((n, q) => {
-        const c = col.sameDay ? 0 : ci - 1, b = t[q] && t[q][c], m = mult(ch, q, c);
+        const c = nc[col.id], b = t[q] && t[q][c], m = mult(ch, q, c);
         if (b == null || !isFinite(m) || (col.sameDay && n > 5000)) return null;
         return r2(b * m * (col.sameDay ? 1.4 * (rv ? 1.1 : 1) : 1));
       });
@@ -1006,7 +1007,37 @@ function pxGrid(F) {
     { label: "Papier affiche dos blanc", hint: "Le standard intérieur" }, { label: "Papier photo haute qualité", hint: "Couleurs et détails photo" },
     { label: "Papier affiche dos bleu", hint: "Affichage extérieur, opaque" }, { label: "Backlight", hint: "Caisson lumineux", quote: true }];
   A.unit = "affiche(s)";
+  /* Coefficient par format : A3 −40 %, A2 −20 %, A1 +35 %, A0 +50 %, Abribus inchangé */
+  const COEF = [0.6, 0.8, 1.35, 1.5, 1], r2 = (n) => Math.round(n * 100) / 100, U = PXDATA.affiches;
+  Object.keys(U.t).forEach((k) => {
+    const s = +k[1], t = U.t[k], cinq = t[4];
+    /* De 6 à 10 affiches : même prix à la pièce que pour 5, sans descendre sous le forfait minimum */
+    const unit = t[4].map((v, c) => (k.endsWith("_1") ? PX_MARGE * [47.78, 37.54, 34.13][c] * A.sizes[s].w * A.sizes[s].h / 10000 : v / 5));
+    for (let n = 6; n <= 10; n++) t.push(unit.map((u, c) => Math.max(cinq[c], u * n)));
+    U.t[k] = t.map((r) => r.map((v) => r2(v * COEF[s])));
+  });
+  U.qty = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+  A.name = "Affiches à l'unité";
+  A.desc = "De 1 à 10 affiches, du A3 au format Abribus. Papier affiche, papier photo ou dos bleu, livraison possible le jour même à Paris et en Île-de-France.";
   wire("affiches", (s, ch) => "s" + s + "_" + ci(A, "papier", ch));
+  /* Petite série (1 à 99) et grande série (dès 100) : A3 et A2 en couché 170 g, plus grands formats en dos bleu 120 g. Pas de jour même. */
+  const SR = PXDATA.affiches_series; if (!SR) return;
+  const serie = (fk, name, desc, qty) => {
+    const F = FORMATS[fk] = Object.assign({}, A, { name, desc, noDay: true, deliv: A.deliv.filter((d) => !d.paid), sizes: A.sizes.map((z) => Object.assign({}, z)),
+      papierTaille: ["Couché brillant 170 g", "Couché brillant 170 g", "Dos bleu 120 g", "Dos bleu 120 g", "Dos bleu 120 g"],
+      groups: [{ id: "papier", label: "Papier", options: [{ label: "Dos bleu 120 g" }] }] });
+    const t = {};
+    F.sizes.forEach((z, s) => {
+      const q = SR.q["s" + s], tb = SR.t["s" + s], maj = Math.max(1, COEF[s]); /* hausses appliquées ; pas de baisse sur les séries */
+      t["s" + s] = qty.map((n) => {
+        const i = q.findIndex((x) => x >= n); if (i < 0 || (n >= 100 && q[i] !== n)) return [null, null, null];
+        return tb[i].map((v, c) => r2(Math.min(v * maj, n < 100 ? U.t["s" + s + "_2"][0][c] * n : Infinity)));
+      });
+    });
+    F.px = { qty, days: [2, 3, 5], t, r: {}, key: (s) => "s" + s }; pxGrid(F);
+  };
+  serie("affichespetite", "Affiches petite série", "De 1 à 99 affiches du même visuel. Le prix à la pièce baisse vite avec la quantité. Livraison en 2 à 5 jours ouvrés.", [1, 2, 3, 5, 10, 20, 30, 50, 75, 99]);
+  serie("affichesgrande", "Affiches grande série", "À partir de 100 affiches du même visuel, jusqu'à 5 000 exemplaires en A3 et A2. Livraison en 2 à 5 jours ouvrés.", [100, 150, 200, 250, 300, 500, 1000, 2500, 5000]);
 })();
 (() => {
   if (typeof PXDATA === "undefined") return;

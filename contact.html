@@ -9,13 +9,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=202612101410">
+<link rel="stylesheet" href="assets/style.css?v=202612111202">
 </head>
 <body>
 <div id="site-header"></div>
-<script src="assets/pxdata.js?v=202612101410"></script>
-<script src="assets/data.js?v=202612101410"></script>
-<script src="assets/app.js?v=202612101410"></script>
+<script src="assets/pxdata.js?v=202612111202"></script>
+<script src="assets/data.js?v=202612111202"></script>
+<script src="assets/app.js?v=202612111202"></script>
 
 <main>
   <section class="pagehead"><div class="wrap">
@@ -112,7 +112,7 @@
   if (SHOP.pay.paypal) pays.push({ id: "paypal", label: "PayPal", hint: "Compte PayPal ou carte" });
   if (order) {
     f.querySelector("h2").textContent = "Finaliser ma commande";
-    btn.innerHTML = `Envoyer ma commande · ${eur(cartHT * 1.2)} TTC <span class="arrow">→</span>`;
+    btn.innerHTML = `Continuer vers le paiement · ${eur(cartHT * 1.2)} TTC <span class="arrow">→</span>`;
     btn.insertAdjacentHTML("beforebegin", `<div class="paysum"><div><span>Total HT</span><span>${eur(cartHT)}</span></div><div><span>TVA (20 %)</span><span>${eur(cartHT * 0.2)}</span></div><div class="paysum__ttc"><span>Total TTC à payer</span><b>${eur(cartHT * 1.2)}</b></div></div>
       <div class="field field--full" style="margin-top:20px"><span>Réception de la commande</span><div class="opts">
         <label class="opt"><input type="radio" name="reception" value="Retrait à l'atelier" checked><span><b>Retrait à l'atelier</b><small>24 rue de Chabrol, Paris 10e · gratuit</small></span></label>
@@ -136,18 +136,20 @@
 
   /* Paiement par carte en ligne ; le lien de paiement ne prend le relais que si SumUp ne répond pas */
   const cardOpt = f.querySelector('[data-pay="sumup"]'), linkOpt = f.querySelector('[data-pay="lien"]');
+  let gasV = 0, verif = null; /* version du script Google : dès la 4, aucun mail ne part avant le paiement */
   if (cardOpt && linkOpt) {
-    const show = (card) => { cardOpt.closest("label").hidden = !card; linkOpt.closest("label").hidden = card; (card ? cardOpt : linkOpt).checked = true; };
+    const show = (card) => { cardOpt.closest("label").hidden = !card; linkOpt.closest("label").hidden = card; (card ? cardOpt : linkOpt).checked = true; btn.innerHTML = `${card ? "Continuer vers le paiement" : "Envoyer ma commande"} · ${eur(cartHT * 1.2)} TTC <span class="arrow">→</span>`; };
     show(true);
-    fetch(SHOP.gasUrl, { method: "POST", body: JSON.stringify({ token: SHOP.gasToken, action: "sumup-statut", id: "verification" }) })
-      .then((r) => r.json()).then((j) => show(!!j.success)).catch(() => show(false));
+    verif = fetch(SHOP.gasUrl, { method: "POST", body: JSON.stringify({ token: SHOP.gasToken, action: "sumup-statut", id: "verification" }) })
+      .then((r) => r.json()).then((j) => { gasV = j.v || 0; show(!!j.success); }).catch(() => show(false));
   }
 
   /* Récapitulatif affiché à la fin : la demande reste sous les yeux du client */
   const LABELS = { type: "Client", nom: "Nom", email: "E-mail", tel: "Téléphone", societe: "Société", siret: "SIRET", produit: "Produit", message: "Projet", total: "Total", reception: "Réception", adresse: "Adresse", cp: "Code postal", ville: "Ville", paiement: "Paiement" };
   function recap(d, num, sent, payId, commande) {
+    const attente = payId === "sumup" && gasV >= 4, fichier = file.files[0], recu = attente ? !!commande.depot : fichier && fileAuto(fichier);
     const lines = Object.keys(LABELS).filter((k) => d[k]).map((k) => [LABELS[k], d[k]]);
-    if (file.files[0]) lines.push(["Fichier", file.files[0].name + (fileAuto(file.files[0]) ? " (joint à l'e-mail)" : " (à nous envoyer, voir ci-dessous)")]);
+    if (file.files[0]) lines.push(["Fichier", file.files[0].name + (recu ? (attente ? " (bien reçu)" : " (joint à l'e-mail)") : " (à nous envoyer, voir ci-dessous)")]);
     const body = `${order ? "Commande" : "Demande de devis"} ${num}\n\n` + lines.map(([k, v]) => `${k} : ${v}`).join("\n");
     const mailto = `mailto:${SHOP.mail}?subject=${encodeURIComponent((order ? "Commande " : "Demande de devis ") + num)}&body=${encodeURIComponent(body.slice(0, 1800))}`;
     const total = order ? cartHT * 1.2 : 0;
@@ -156,12 +158,12 @@
       : payId === "carte" ? `<a class="btn btn--cyan" href="${SHOP.pay.stripe}${SHOP.pay.stripe.includes("?") ? "&" : "?"}prefilled_email=${encodeURIComponent(d.email)}&client_reference_id=${encodeURIComponent(num)}" target="_blank" rel="noopener">Payer ${eur(total)} par carte <span class="arrow">→</span></a>` : "";
     f.hidden = true;
     f.insertAdjacentHTML("afterend", `<div class="form qdone" id="qdone">
-      <span class="qdone__badge${sent ? "" : " is-warn"}">${sent ? "✓ Envoyé à l'atelier" : "⚠ Envoi automatique indisponible"}</span>
+      <span class="qdone__badge${sent ? "" : " is-warn"}">${attente ? "Dernière étape : le paiement" : sent ? "✓ Envoyé à l'atelier" : "⚠ Envoi automatique indisponible"}</span>
       <h2>${order ? "Votre commande" : "Votre demande de devis"} <span>${num}</span></h2>
-      <p class="qdone__lead">${sent ? (order ? (payId === "sumup" ? "L'atelier a bien reçu votre commande. Réglez-la ci-dessous pour lancer l'impression." : "L'atelier a bien reçu votre commande et vous envoie un lien de paiement par e-mail.") : "L'atelier a bien reçu votre demande et vous répond avec un prix et un délai, en général dans la journée.") + ` Une copie est enregistrée${me ? " dans votre compte" : ""}.`
+      <p class="qdone__lead">${attente ? "Vérifiez votre commande puis réglez-la : elle est transmise à l'atelier dès que le paiement est reçu." : sent ? (order ? (payId === "sumup" ? "L'atelier a bien reçu votre commande. Réglez-la ci-dessous pour lancer l'impression." : "L'atelier a bien reçu votre commande et vous envoie un lien de paiement par e-mail.") : "L'atelier a bien reçu votre demande et vous répond avec un prix et un délai, en général dans la journée.") + ` Une copie est enregistrée${me ? " dans votre compte" : ""}.`
         : "Votre demande n'a pas pu partir automatiquement. Cliquez sur « Envoyer par e-mail » : le message est déjà rédigé, il suffit de l'envoyer."}</p>
       <dl class="qdone__list">${lines.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
-      ${fileShareHTML(file.files[0], num)}
+      ${recu ? "" : fileShareHTML(fichier, num, attente)}
       <div class="qdone__btns">${payBtn}${sent ? "" : `<a class="btn btn--cyan" href="${mailto}">Envoyer par e-mail <span class="arrow">→</span></a>`}
         <button class="btn btn--ghost" type="button" onclick="window.print()">Imprimer / PDF</button>
         ${me ? '<a class="btn btn--ghost" href="compte.html">Mon compte</a>' : ""}<a class="btn btn--ghost" href="contact.html">Nouvelle demande</a></div>
@@ -180,11 +182,11 @@
       const r = await fetch(SHOP.gasUrl, { method: "POST", body: JSON.stringify({ token: SHOP.gasToken, action: "sumup", amount: total.toFixed(2), reference: num, retour, commande }) });
       const j = await r.json();
       if (!j.success || !j.url) throw new Error(j.message);
-      localStorage.setItem("mp_pay", JSON.stringify({ id: j.id, num, total, commande }));
+      localStorage.setItem("mp_pay", JSON.stringify({ id: j.id, num, total, commande, v: commande.v }));
       location.href = j.url;
     } catch (err) {
       btn.disabled = false; btn.innerHTML = label;
-      btn.insertAdjacentHTML("afterend", `<p class="paynow__t is-err">Le paiement en ligne est momentanément indisponible : réessayez dans un instant, sinon l'atelier vous envoie un lien de paiement.</p>`);
+      btn.insertAdjacentHTML("afterend", `<p class="paynow__t is-err">Le paiement en ligne est momentanément indisponible : réessayez dans un instant ou appelez-nous au 01 47 70 79 24.</p>`);
     }
   }
   /* Retour de la page SumUp : on vérifie le paiement et on l'affiche */
@@ -196,12 +198,16 @@
     try { j = await (await fetch(SHOP.gasUrl, { method: "POST", body: JSON.stringify({ token: SHOP.gasToken, action: "sumup-statut", id: p.id }) })).json(); } catch (e) {}
     box.innerHTML = j.paid
       ? `<span class="qdone__badge">✓ Paiement reçu</span><h2>Merci ! <span>${esc(p.num || "")}</span></h2><p class="qdone__lead">Votre paiement de <b>${eur(+j.amount || p.total || 0)} TTC</b> est bien reçu. L'atelier vérifie vos fichiers et lance l'impression.${j.v >= 3 ? ` Un e-mail de confirmation vient de vous être envoyé${p.commande && p.commande.email ? ` à <b>${esc(p.commande.email)}</b>` : ""}.` : ""}</p><div class="qdone__btns"><a class="btn btn--ghost" href="index.html">Retour à l'accueil</a></div>`
-      : `<span class="qdone__badge is-warn">⚠ Paiement non finalisé</span><h2>Commande <span>${esc(p.num || "")}</span></h2><p class="qdone__lead">Le paiement n'a pas été confirmé. Votre commande est bien enregistrée : réessayez ou appelez-nous au <a href="tel:0147707924">01 47 70 79 24</a>.</p>${p.id && p.total ? `<div class="qdone__btns"><button class="btn btn--cyan" type="button" id="paynow-go">Réessayer le paiement · ${eur(p.total)} <span class="arrow">→</span></button></div>` : ""}`;
+      : `<span class="qdone__badge is-warn">⚠ Paiement non finalisé</span><h2>Commande <span>${esc(p.num || "")}</span></h2><p class="qdone__lead">Le paiement n'a pas été confirmé. Votre commande ne part à l'atelier qu'une fois payée : réessayez ou appelez-nous au <a href="tel:0147707924">01 47 70 79 24</a>.</p>${p.id && p.total ? `<div class="qdone__btns"><button class="btn btn--cyan" type="button" id="paynow-go">Réessayer le paiement · ${eur(p.total)} <span class="arrow">→</span></button></div>` : ""}`;
     if (j.paid) {
       /* Paiement confirmé : le script envoie la confirmation au client et le mail de commande à l'atelier */
       if (j.v >= 3) fetch(SHOP.gasUrl, { method: "POST", keepalive: true, body: JSON.stringify({ token: SHOP.gasToken, action: "commande-payee", id: p.id }) }).catch(() => {});
       else if (p.commande) orderPDF(p.commande.fiche, { numero: p.num, client: p.commande.nom, paye: true }).then((pdf) => sendMail("✅ PAYÉ " + (p.num || "") + " — " + p.commande.nom, { numero: p.num || "", nom: p.commande.nom, montant: eur(+j.amount || p.total || 0) + " TTC payé par carte (SumUp)", commande: p.commande.fiche }, null, [pdf])).catch(() => {});
       localStorage.removeItem("mp_pay");
+      if (p.v >= 4 && p.commande) {
+        localStorage.removeItem("mp_cart"); Cart.render();
+        Account.addOrder({ type: "Commande " + p.num, detail: p.commande.lignes.map((l) => l.name + " — " + l.detail).join("\n"), total: `${eur(p.commande.totalHT)} HT · ${eur(p.commande.totalTTC)} TTC` });
+      }
     }
     const retry = document.getElementById("paynow-go"); if (retry) retry.addEventListener("click", (e) => paySumup(e.currentTarget, p.total, p.num, p.commande));
   })();
@@ -210,6 +216,7 @@
     e.preventDefault();
     const ok = document.getElementById("ok");
     if (!f.checkValidity()) { f.reportValidity(); return; }
+    if (verif) { btn.disabled = true; await verif; btn.disabled = false; }
     const d = formData(f), label = btn.innerHTML, payId = (f.querySelector("[data-pay]:checked") || {}).dataset?.pay;
     const now = new Date(), num = "MP-" + now.toISOString().slice(2, 10).replace(/-/g, "") + "-" + String(Math.floor(Math.random() * 9000) + 1000);
     d.numero = num;
@@ -219,12 +226,34 @@
     const commande = order ? { numero: num, nom: d.nom, email: d.email, tel: d.tel || "", societe: d.societe || "", siret: d.siret || "", reception: d.reception, adresse,
       lignes: orderLines(cart), totalHT: Math.round(cartHT * 100) / 100, totalTTC: Math.round(cartHT * 120) / 100, enLigne: payId === "sumup",
       fiche: orderFiche(cart, liv ? [d.nom, d.societe, adresse, d.tel].filter((v) => v && v.trim()).join("\n") : "") } : null;
-    if (order) d.commande = commande.fiche;
+    if (order) {
+      d.commande = commande.fiche; commande.v = gasV;
+      /* Message du client, sans la liste des articles écrite automatiquement */
+      commande.message = String(d.message || "").split("\n").filter((l) => !cart.some((c) => l === `• ${c.name} — ${c.detail} — ${eur(c.price)} HT`)).join("\n").trim().slice(0, 1500);
+    }
     btn.disabled = true; btn.textContent = "Envoi en cours… (quelques secondes)";
     ok.classList.remove("is-on", "is-err");
+    if (payId === "sumup" && gasV >= 4) {
+      /* Paiement en ligne : le fichier est mis de côté, l'atelier ne reçoit qu'un seul mail, une fois la commande payée */
+      const fi = file.files[0];
+      if (!fi) commande.fichierNote = "Le client n'a pas joint de fichier : à lui demander.";
+      else if (fi.size > 10 * 1024 * 1024) commande.fichierNote = `Fichier trop lourd pour le site (${fi.name}) : le client doit l'envoyer par WhatsApp ou e-mail.`;
+      else {
+        btn.textContent = "Envoi de votre fichier…";
+        try {
+          const r = await fetch(SHOP.gasUrl, { method: "POST", body: JSON.stringify({ token: SHOP.gasToken, action: "commande-depot", files: [{ name: fi.name, type: fi.type, data: await fileB64(fi) }] }) });
+          const j = await r.json(); if (!j.success || !j.depot) throw new Error(j.message);
+          commande.depot = j.depot;
+        } catch (err) { commande.fichierNote = `Le fichier du client (${fi.name}) n'est pas arrivé : à lui redemander.`; }
+      }
+      Account.remember(d);
+      btn.disabled = false; btn.innerHTML = label;
+      recap(d, num, true, payId, commande);
+      return;
+    }
     let sent = true;
     const pdf = order ? await orderPDF(commande.fiche, { numero: num }) : null;
-    try { await sendMail((order ? (payId === "sumup" ? "Nouvelle commande (paiement en cours) " : "Nouvelle commande, lien de paiement à envoyer ") : "Demande de devis ") + num + " — " + d.nom, d, file.files[0], [pdf], commande); }
+    try { await sendMail((order ? (payId === "sumup" ? "Nouvelle commande " : "Nouvelle commande, lien de paiement à envoyer ") : "Demande de devis ") + num + " — " + d.nom, d, file.files[0], [pdf], commande); }
     catch (err) { sent = false; }
     Account.remember(d);
     Account.addOrder({ type: (order ? "Commande " : "Devis ") + num, detail: (d.produit ? d.produit + " — " : "") + d.message, total: d.total });
