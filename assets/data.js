@@ -1016,6 +1016,8 @@ function pxGrid(F) {
     for (let n = 6; n <= 10; n++) t.push(unit.map((u, c) => Math.max(cinq[c], u * n)));
     U.t[k] = t.map((r) => r.map((v) => r2(v * COEF[s])));
   });
+  /* A3 papier affiche (dos blanc et dos bleu) : 2 € TTC la pièce (2, 4, 6 … 20 €), quel que soit le délai standard */
+  ["s0_0", "s0_2"].forEach((k) => { U.t[k] = U.t[k].map((r, i) => r.map(() => (i + 1) * 2 / 1.2)); });
   U.qty = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
   A.name = "Affiches à l'unité";
   A.desc = "De 1 à 10 affiches, du A3 au format Abribus. Papier affiche, papier photo ou dos bleu, livraison possible le jour même à Paris et en Île-de-France.";
