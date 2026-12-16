@@ -1039,16 +1039,17 @@ function pxGrid(F) {
     F.px = { qty, days: [2, 3, 5], t, r: {}, key: (s) => "s" + s }; pxGrid(F);
   };
   serie("affichespetite", "Affiches petite série", "De 1 à 99 affiches du même visuel. Le prix à la pièce baisse vite avec la quantité. Livraison en 2 à 5 jours ouvrés.", [1, 2, 3, 5, 10, 20, 30, 50, 75, 99]);
-  /* Roll-up : grille par date. Jour même = grille Mauri Presse (RU_SIZES.tiers) ; autres dates = relevé fournisseur
-     roll-up classique, PVC 500 g, impression + structure (prix HT par pièce, 1 à 5 ; total pour 10), relevé du 16/12/2026.
+  /* Roll-up : grille par date. Jour même = grille Mauri Presse (RU_SIZES.tiers) ; autres dates = prix fournisseur exact
+     (roll-up classique, PVC 500 g, impression + structure, prix HT à la pièce relevé le 16/12/2026), sans marge,
+     avec les mêmes remises par quantité : −5 % de 2 à 4, −10 % de 5 à 9, −15 % dès 10.
      120 × 200 et 200 × 200 n'existent pas chez le fournisseur : jour même uniquement. */
   (() => {
     const R = FORMATS.rollup, Q = [1, 2, 3, 4, 5, 10];
-    const REL = [[[79.66, 62.59, 56.9], [768.6, 603.9, 549]], [[92.26, 72.49, 65.9], [894.6, 702.9, 639]], null, [[134.26, 105.49, 95.9], [1314.6, 1032.9, 939]], null];
+    const REL = [[79.66, 62.59, 56.9], [92.26, 72.49, 65.9], null, [134.26, 105.49, 95.9], null], REM = [1, 0.95, 0.9, 0.85];
     const t = {}, day = {};
     R.sizes.forEach((z, s) => {
       day["s" + s] = Q.map((n) => z.tiers[ruTier(n)] * n);
-      t["s" + s] = Q.map((n) => (REL[s] ? (n === 10 ? REL[s][1] : REL[s][0].map((u) => u * n)).map((v) => r2(v * PX_MARGE)) : [null, null, null]));
+      t["s" + s] = Q.map((n) => (REL[s] ? REL[s].map((u) => r2(u * REM[ruTier(n)] * n)) : [null, null, null]));
     });
     R.px = { qty: Q, days: [2, 3, 5], t, day, r: {}, key: (s) => "s" + s }; pxGrid(R);
     R.sizes.forEach((z) => { z.price = z.tiers[0]; }); R.from = R.sizes[0].price;
