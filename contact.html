@@ -9,13 +9,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=202612151311">
+<link rel="stylesheet" href="assets/style.css?v=202612161045">
 </head>
 <body>
 <div id="site-header"></div>
-<script src="assets/pxdata.js?v=202612151311"></script>
-<script src="assets/data.js?v=202612151311"></script>
-<script src="assets/app.js?v=202612151311"></script>
+<script src="assets/pxdata.js?v=202612161045"></script>
+<script src="assets/data.js?v=202612161045"></script>
+<script src="assets/app.js?v=202612161045"></script>
 
 <main>
   <section class="pagehead"><div class="wrap">
@@ -104,7 +104,27 @@
   /* Commande depuis le panier */
   const cart = params.get("panier") && window.Cart ? Cart.get() : [];
   const order = cart.length > 0, btn = f.querySelector("button");
-  const cartHT = cart.reduce((s, l) => s + l.price, 0);
+  const itemsHT = cart.reduce((s, l) => s + l.price, 0);
+  let cartHT = itemsHT, livHT = 0;
+  /* Livraison : Paris (75) 20 € HT, reste de l'Île-de-France 40 € HT, pas de livraison hors IDF.
+     Gratuite si tous les articles ont la livraison incluse (date choisie dans la grille, hors jour même). */
+  const coursier = cart.some((l) => { const x = l.px || {}; return !/^test/.test(x.k || "") && !(x.days && x.col && x.col !== "day"); });
+  const fraisLiv = () => {
+    const r = f.querySelector('[name="reception"]:checked'); if (!r || r.value !== "Livraison") return 0;
+    const cp = String(f.cp.value || "").replace(/\s/g, "");
+    if (!/^(75|77|78|91|92|93|94|95)\d{3}$/.test(cp)) return null;
+    return !coursier ? 0 : cp.startsWith("75") ? 20 : 40;
+  };
+  const payLabel = (card) => cartHT < 0.005 ? `Envoyer la commande test · 0,00 € <span class="arrow">→</span>` : `${card ? "Continuer vers le paiement" : "Envoyer ma commande"} · ${eur(cartHT * 1.2)} TTC <span class="arrow">→</span>`;
+  let payCard = true;
+  const majTotal = () => {
+    const fr = fraisLiv(), liv = f.querySelector('[name="reception"]:checked')?.value === "Livraison";
+    livHT = fr || 0; cartHT = itemsHT + livHT;
+    const ps = document.getElementById("paysum"); if (!ps) return;
+    ps.innerHTML = `<div><span>Articles HT</span><span>${eur(itemsHT)}</span></div>${liv ? `<div><span>Livraison HT</span><span>${fr === null ? (/^\d{5}$/.test(String(f.cp.value).trim()) ? "Hors Île-de-France : retrait à l'atelier uniquement" : "Code postal à saisir (Paris et Île-de-France uniquement)") : fr ? eur(fr) : "Incluse"}</span></div>` : ""}<div><span>Total HT</span><span>${eur(cartHT)}</span></div><div><span>TVA (20 %)</span><span>${eur(cartHT * 0.2)}</span></div><div class="paysum__ttc"><span>Total TTC à payer</span><b>${eur(cartHT * 1.2)}</b></div>`;
+    btn.innerHTML = payLabel(payCard);
+    f.cp.setCustomValidity(liv && fr === null ? "Livraison uniquement à Paris et en Île-de-France (75, 77, 78, 91, 92, 93, 94, 95). Sinon, choisissez le retrait à l'atelier." : "");
+  };
   const pays = [];
   if (SHOP.pay.sumup && SHOP.gasUrl) pays.push({ id: "sumup", label: "Carte bancaire — payer maintenant", hint: "Paiement sécurisé SumUp · CB, Visa, Mastercard, Apple Pay" });
   pays.push({ id: "lien", label: "Carte bancaire — lien de paiement", hint: "L'atelier vous envoie un lien de paiement sécurisé par e-mail" });
@@ -113,10 +133,10 @@
   if (order) {
     f.querySelector("h2").textContent = "Finaliser ma commande";
     btn.innerHTML = `Continuer vers le paiement · ${eur(cartHT * 1.2)} TTC <span class="arrow">→</span>`;
-    btn.insertAdjacentHTML("beforebegin", `<div class="paysum"><div><span>Total HT</span><span>${eur(cartHT)}</span></div><div><span>TVA (20 %)</span><span>${eur(cartHT * 0.2)}</span></div><div class="paysum__ttc"><span>Total TTC à payer</span><b>${eur(cartHT * 1.2)}</b></div></div>
+    btn.insertAdjacentHTML("beforebegin", `<div class="paysum" id="paysum"></div>
       <div class="field field--full" style="margin-top:20px"><span>Réception de la commande</span><div class="opts">
         <label class="opt"><input type="radio" name="reception" value="Retrait à l'atelier" checked><span><b>Retrait à l'atelier</b><small>24 rue de Chabrol, Paris 10e · gratuit</small></span></label>
-        <label class="opt"><input type="radio" name="reception" value="Livraison"><span><b>Livraison à mon adresse</b><small>Partout en France</small></span></label></div></div>
+        <label class="opt"><input type="radio" name="reception" value="Livraison"><span><b>Livraison à mon adresse</b><small>Paris 20 € HT · Île-de-France 40 € HT</small></span></label></div></div>
       <div class="form__grid" id="liv" hidden style="margin-top:12px">
         <label class="field field--full"><span>Adresse de livraison *</span><input name="adresse" autocomplete="street-address" placeholder="N° et rue, bâtiment, étage…"></label>
         <label class="field"><span>Code postal *</span><input name="cp" autocomplete="postal-code" inputmode="numeric"></label>
@@ -130,15 +150,17 @@
   /* Livraison : l'adresse est demandée seulement si le client se fait livrer */
   if (order) {
     const liv = document.getElementById("liv");
-    f.addEventListener("change", (e) => { if (e.target.name !== "reception") return; const on = e.target.value === "Livraison"; liv.hidden = !on; liv.querySelectorAll("input").forEach((i) => (i.required = on)); });
+    f.addEventListener("change", (e) => { if (e.target.name !== "reception") return; const on = e.target.value === "Livraison"; liv.hidden = !on; liv.querySelectorAll("input").forEach((i) => (i.required = on)); majTotal(); });
+    f.cp.addEventListener("input", majTotal);
     ["adresse", "cp", "ville"].forEach((k) => { if (known[k] && !f[k].value) f[k].value = known[k]; });
+    majTotal();
   }
 
   /* Paiement par carte en ligne ; le lien de paiement ne prend le relais que si SumUp ne répond pas */
   const cardOpt = f.querySelector('[data-pay="sumup"]'), linkOpt = f.querySelector('[data-pay="lien"]');
   let gasV = 0, verif = null; /* version du script Google : dès la 4, aucun mail ne part avant le paiement */
   if (cardOpt && linkOpt) {
-    const show = (card) => { cardOpt.closest("label").hidden = !card; linkOpt.closest("label").hidden = card; (card ? cardOpt : linkOpt).checked = true; btn.innerHTML = cartHT < 0.005 ? `Envoyer la commande test · 0,00 € <span class="arrow">→</span>` : `${card ? "Continuer vers le paiement" : "Envoyer ma commande"} · ${eur(cartHT * 1.2)} TTC <span class="arrow">→</span>`; };
+    const show = (card) => { cardOpt.closest("label").hidden = !card; linkOpt.closest("label").hidden = card; (card ? cardOpt : linkOpt).checked = true; payCard = card; btn.innerHTML = payLabel(card); };
     show(true);
     verif = fetch(SHOP.gasUrl, { method: "POST", body: JSON.stringify({ token: SHOP.gasToken, action: "sumup-statut", id: "verification" }) })
       .then((r) => r.json()).then((j) => { gasV = j.v || 0; show(!!j.success); }).catch(() => show(false));
@@ -215,16 +237,17 @@
   f.addEventListener("submit", async (e) => {
     e.preventDefault();
     const ok = document.getElementById("ok");
+    if (order) majTotal();
     if (!f.checkValidity()) { f.reportValidity(); return; }
     if (verif) { btn.disabled = true; await verif; btn.disabled = false; }
     const d = formData(f), label = btn.innerHTML, gratuit = order && cartHT < 0.005, payId = gratuit ? "gratuit" : (f.querySelector("[data-pay]:checked") || {}).dataset?.pay;
     const now = new Date(), num = "MP-" + now.toISOString().slice(2, 10).replace(/-/g, "") + "-" + String(Math.floor(Math.random() * 9000) + 1000);
     d.numero = num; if (gratuit) d.paiement = "Aucun (commande test à 0 €)";
-    if (order) d.total = `${eur(cartHT)} HT · ${eur(cartHT * 1.2)} TTC`;
+    if (order) { majTotal(); d.total = `${eur(cartHT)} HT · ${eur(cartHT * 1.2)} TTC` + (livHT ? ` (dont livraison ${eur(livHT)} HT)` : ""); }
     /* Commande complète : sert au PDF, à la confirmation du client et au mail de l'atelier */
     const liv = d.reception === "Livraison", adresse = liv ? [d.adresse, (d.cp || "") + " " + (d.ville || "")].filter((v) => v && v.trim()).join(", ") : "";
     const commande = order ? { numero: num, nom: d.nom, email: d.email, tel: d.tel || "", societe: d.societe || "", siret: d.siret || "", reception: d.reception, adresse,
-      lignes: orderLines(cart), totalHT: Math.round(cartHT * 100) / 100, totalTTC: Math.round(cartHT * 120) / 100, enLigne: payId === "sumup",
+      lignes: orderLines(cart).concat(livHT ? [{ name: "Livraison " + (String(d.cp).trim().startsWith("75") ? "Paris" : "Île-de-France"), price: livHT, detail: "Livraison à l'adresse indiquée", k: "livraison", col: "", days: null, conf: [] }] : []), totalHT: Math.round(cartHT * 100) / 100, totalTTC: Math.round(cartHT * 120) / 100, enLigne: payId === "sumup",
       fiche: orderFiche(cart, liv ? [d.nom, d.societe, adresse, d.tel].filter((v) => v && v.trim()).join("\n") : "") } : null;
     if (order) {
       d.commande = commande.fiche; commande.v = gasV;

@@ -13,13 +13,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=202612151311">
+<link rel="stylesheet" href="assets/style.css?v=202612161045">
 </head>
 <body>
 <div id="site-header"></div>
-<script src="assets/pxdata.js?v=202612151311"></script>
-<script src="assets/data.js?v=202612151311"></script>
-<script src="assets/app.js?v=202612151311"></script>
+<script src="assets/pxdata.js?v=202612161045"></script>
+<script src="assets/data.js?v=202612161045"></script>
+<script src="assets/app.js?v=202612161045"></script>
 
 <main>
 <!-- GRAND CARROUSEL -->
@@ -35,7 +35,7 @@
             <h2>Le roll-up imprimé en 24h, <em>livré dans la journée.</em></h2>
             <p class="rusec__lead">Le support star des salons, vitrines et événements. Structure aluminium rétractable, bâche haute définition anti-froissement, housse de transport incluse.</p>
           </div>
-          <div class="rusec__price"><small>À partir de</small><b>99,99 €</b><span>HT · 85 × 200 cm · 5 tailles</span></div>
+          <div class="rusec__price"><small>À partir de</small><b>95 €</b><span>HT · 85 × 200 cm · 5 tailles</span></div>
         </div>
         <div class="rusec__line" data-rollups-gallery></div>
         <ul class="rusec__facts">
@@ -280,7 +280,7 @@
           <li><span>Presses</span><span>HP Indigo & Heidelberg</span></li>
           <li><span>Précision</span><span>2400 DPI · profil colorimétrique FOGRA39</span></li>
           <li><span>Assistance PAO</span><span>Une équipe sur place — <a href="tel:0783460217" style="border-bottom:1.5px solid var(--cyan)">07 83 46 02 17</a></span></li>
-          <li><span>Livraison</span><span>Partout en France · le jour même à Paris et en Île-de-France (payante, tarif selon l'adresse)</span></li>
+          <li><span>Livraison</span><span>Paris et Île-de-France : 20 € HT à Paris, 40 € HT en Île-de-France · retrait gratuit à l'atelier</span></li>
         </ul>
       </div>
     </div>
@@ -398,7 +398,7 @@
 /* Catalogue de l'accueil : huit familles, une photo et un prix chacune */
 (() => {
   const SHOW = ["roll-up-kakemono", "cartes-de-visite", "flyers-tracts", "depliants-plaquettes", "affiche-poster", "tampons", "etiquettes-autocollants", "vinyle-adhesif", "signaletique-enseignes", "objets-packaging"];
-  const FROM = { "cartes-de-visite": fromPrice("classic"), "flyers-tracts": FORMATS.flyers.from, "roll-up-kakemono": 99.99, "objets-packaging": 99.99, "tampons": FORMATS.tampons.from || Math.min(...FORMATS.tampons.sizes.map((z) => z.price)) }; /* prix « dès » du site officiel */
+  const FROM = { "cartes-de-visite": fromPrice("classic"), "flyers-tracts": FORMATS.flyers.from, "roll-up-kakemono": 95, "objets-packaging": 99.99, "tampons": FORMATS.tampons.from || Math.min(...FORMATS.tampons.sizes.map((z) => z.price)) }; /* prix « dès » du site officiel */
   document.getElementById("cats").innerHTML = SHOW.map((id, i) => {
     const c = CATS.find((x) => x.id === id), k = FROM[id];
     return `<a class="shopcard${i === 0 ? " shopcard--big" : ""}${i >= 7 ? " shopcard--extra" : ""}" href="categorie.html?c=${id}">
@@ -517,6 +517,6 @@
   fill(); update();
 })();
 </script>
-<script src="assets/home.js?v=202612151311"></script>
+<script src="assets/home.js?v=202612161045"></script>
 </body>
 </html>

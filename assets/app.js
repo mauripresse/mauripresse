@@ -158,9 +158,9 @@ const header = `
   const Cart = {
     get() { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; } },
     set(v) {
-      /* Roll-up : −10 % dès 2 pièces dans le panier, même ajoutées en plusieurs fois */
-      const ru = v.filter((l) => l.px && l.px.k === "rollup" && l.px.pu), n = ru.reduce((s, l) => s + l.px.q, 0);
-      ru.forEach((l) => { l.price = Math.round(l.px.pu * l.px.q * (n >= 2 ? 1 - FORMATS.rollup.lot : 1) * 100) / 100; });
+      /* Roll-up : prix dégressif selon le nombre total de roll-up dans le panier, même ajoutés en plusieurs fois */
+      const ru = v.filter((l) => l.px && l.px.k === "rollup" && l.px.q && typeof RU_SIZES !== "undefined" && RU_SIZES[l.px.s]), n = ru.reduce((s, l) => s + l.px.q, 0);
+      ru.forEach((l) => { l.price = Math.round(RU_SIZES[l.px.s].tiers[ruTier(n)] * l.px.q * 100) / 100; delete l.px.pu; });
       try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} this.render(); },
     add(line) { const c = this.get(); c.push(line); this.set(c); toast("Ajouté au panier"); this.open(); document.querySelectorAll("[data-cart-count]").forEach((e) => { e.classList.remove("is-new"); void e.offsetWidth; e.classList.add("is-new"); }); },
     remove(i) { const c = this.get(); c.splice(i, 1); this.set(c); },

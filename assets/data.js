@@ -180,7 +180,7 @@ const CATS = [
   { id: "papeterie-bureautique", name: "Papeterie & bureautique", blurb: "En-têtes, administratif, plaques gravées.", items: ["Bureautique", "Administratif", "Plaque gravure"] },
   { id: "etiquettes-autocollants", name: "Étiquettes & autocollants", blurb: "Rouleaux, holographiques, imperméables.", items: ["Étiquettes en rouleau standards", "Étiquettes en plastique", "Étiquettes en papier", "Étiquettes avec finitions spéciales", "Étiquettes holographiques", "Étiquettes Premium", "Étiquettes imperméables", "Étiquettes repositionnables"] },
   { id: "vinyle-adhesif", name: "Vinyle adhésif", blurb: "Vitrines, murs, sols et véhicules.", items: ["Adhésifs pour vitrines", "Adhésifs muraux", "Adhésifs pour voitures et motos", "Covering voiture", "Adhésif pour sols", "Lettrage adhésif", "Adhésif vinyle transparent", "Adhésifs dépoli", "Adhésifs microperforé", "Vitrophanie"] },
-  { id: "roll-up-kakemono", name: "Roll-up & kakémono", blurb: "Imprimé en 24h, livré dans la journée.", items: [{ n: "Roll-up 85 × 200 cm · Classique", from: 99.99, f: "rollup", t: 0, x: 1 }, { n: "Roll-up 100 × 200 cm · Large", f: "rollup", t: 1, x: 1 }, { n: "Roll-up 120 × 200 cm · XL", f: "rollup", t: 2, x: 1 }, { n: "Roll-up 150 × 200 cm · XXL", f: "rollup", t: 3, x: 1 }, { n: "Roll-up 200 × 200 cm · Géant", f: "rollup", t: 4, x: 1 }] },
+  { id: "roll-up-kakemono", name: "Roll-up & kakémono", blurb: "Imprimé en 24h, livré dans la journée.", items: [{ n: "Roll-up 85 × 200 cm · Classique", from: 95, f: "rollup", t: 0, x: 1 }, { n: "Roll-up 100 × 200 cm · Large", f: "rollup", t: 1, x: 1 }, { n: "Roll-up 120 × 200 cm · XL", f: "rollup", t: 2, x: 1 }, { n: "Roll-up 150 × 200 cm · XXL", f: "rollup", t: 3, x: 1 }, { n: "Roll-up 200 × 200 cm · Géant", f: "rollup", t: 4, x: 1 }] },
   { id: "enseignes", name: "Enseignes", blurb: "Planes, drapeau, en relief, sur rail ou lumineuses.", items: [{ n: "Enseigne plane", h: "enseigne.html?t=plane" }, { n: "Enseigne drapeau", h: "enseigne.html?t=drapeau" }, { n: "Enseigne tôle tablette", h: "enseigne.html?t=tablette" }, { n: "Enseigne en relief", h: "enseigne.html?t=relief" }, { n: "Enseigne sur rail", h: "enseigne.html?t=rail" }, { n: "Enseigne sur socle", h: "enseigne.html?t=socle" }, { n: "Enseigne lumineuse", h: "enseigne.html?t=lumineuse" }] },
   { id: "signaletique-enseignes", name: "Bâches & signalétique", blurb: "Bâches, banderoles et plaques pro.", items: ["Bâches & banderoles PVC", "Plaques professionnelles laiton / alu"] },
   { id: "support-rigide", name: "Supports rigides", blurb: "Panneaux rigides sur mesure.", items: ["Panneaux & supports rigides"] },
@@ -377,27 +377,30 @@ const Account = {
    Le client choisit une taille (dessinée à l'échelle) et ses options.
    Un prix n'est affiché que s'il est connu ; sinon la demande part en devis. */
 const RU_SIZES = [
-  { w: 85, h: 200, name: "Classique", use: "Le plus commandé", price: 99.99, star: true },
-  { w: 100, h: 200, name: "Large", use: "Salon, accueil" },
-  { w: 120, h: 200, name: "XL", use: "Fond de stand" },
-  { w: 150, h: 200, name: "XXL", use: "Mur d'image" },
-  { w: 200, h: 200, name: "Géant", use: "Scène, grand stand" },
-];
+  /* Prix HT à la pièce selon le nombre de roll-up dans le panier : 1 · 2 à 4 · 5 à 9 · 10 et plus */
+  { w: 85, h: 200, name: "Classique", use: "Le plus commandé", tiers: [95, 90.25, 85.5, 80.75], star: true },
+  { w: 100, h: 200, name: "Large", use: "Salon, accueil", tiers: [129, 122, 116, 109] },
+  { w: 120, h: 200, name: "XL", use: "Fond de stand", tiers: [159, 151, 143, 135] },
+  { w: 150, h: 200, name: "XXL", use: "Mur d'image", tiers: [229, 217, 206, 194] },
+  { w: 200, h: 200, name: "Géant", use: "Scène, grand stand", tiers: [299, 284, 269, 254] },
+].map((s) => Object.assign(s, { price: s.tiers[0] }));
+/* Rang de remise roll-up selon la quantité totale */
+const ruTier = (n) => (n >= 10 ? 3 : n >= 5 ? 2 : n >= 2 ? 1 : 0);
+const RU_LOT = ["", "−5 %", "−10 %", "−15 %"];
 const FORMATS = {
   rollup: {
     name: "Roll-up", catId: "roll-up-kakemono", cat: "Roll-up & kakémono", kind: "rollup",
     desc: "Structure aluminium rétractable, bâche haute définition anti-froissement, housse de transport incluse. Imprimé en 24h dans notre atelier.",
-    sizes: RU_SIZES.map((s) => ({ label: `${s.w} × ${s.h} cm`, w: s.w, h: s.h, name: s.name, hint: s.use, price: s.price, star: s.star })),
+    sizes: RU_SIZES.map((s) => ({ label: `${s.w} × ${s.h} cm`, w: s.w, h: s.h, name: s.name, hint: s.use, price: s.price, tiers: s.tiers, star: s.star })),
     defSize: 0,
     groups: [
       { id: "structure", label: "Structure", options: [{ label: "Standard aluminium", hint: "Housse incluse" }, { label: "Premium pied large", hint: "Plus stable, bâche interchangeable", quote: true }] },
       { id: "bache", label: "Bâche", options: [{ label: "Polyester anti-froissement 210 g", hint: "Aspect mat, ne gondole pas" }, { label: "PVC opaque 440 g", hint: "Anti-reflets, très couvrant", quote: true }] },
     ],
-    qty: [1, 2, 3, 5, 10], unit: "roll-up", lot: 0.1, /* −10 % dès 2 roll-up */
+    qty: [1, 2, 3, 4, 5, 10], unit: "roll-up", tiers: true, /* prix dégressif : voir RU_SIZES */
     deliv: [
       { id: "pickup", label: "Retrait à l'atelier", sub: "Prêt en 24h · gratuit" },
-      { id: "day", label: "Livraison jour même", sub: "Paris & IDF · tarif selon l'adresse", paid: true },
-      { id: "france", label: "Livraison France", sub: "48 – 72 h" },
+      { id: "day", label: "Livraison jour même", sub: "Paris & IDF · Paris 20 € · IDF 40 € HT", paid: true },
     ],
   },
   flyers: {
@@ -419,8 +422,7 @@ const FORMATS = {
     qty: [100, 250, 500, 1000, 2500, 5000], unit: "ex.",
     deliv: [
       { id: "pickup", label: "Retrait à l'atelier", sub: "Jour même possible · gratuit" },
-      { id: "day", label: "Livraison jour même", sub: "Paris & IDF · tarif selon l'adresse", paid: true },
-      { id: "france", label: "Livraison France", sub: "3 – 5 jours" },
+      { id: "day", label: "Livraison jour même", sub: "Paris & IDF · Paris 20 € · IDF 40 € HT", paid: true },
     ],
   },
   depliants: {
@@ -440,8 +442,7 @@ const FORMATS = {
     qty: [100, 250, 500, 1000, 2500], unit: "ex.",
     deliv: [
       { id: "pickup", label: "Retrait à l'atelier", sub: "Sous 24 – 48 h · gratuit" },
-      { id: "day", label: "Livraison jour même", sub: "Paris & IDF · tarif selon l'adresse", paid: true },
-      { id: "france", label: "Livraison France", sub: "3 – 5 jours" },
+      { id: "day", label: "Livraison jour même", sub: "Paris & IDF · Paris 20 € · IDF 40 € HT", paid: true },
     ],
   },
 };
@@ -534,8 +535,7 @@ const flyerLineup = (sel = -1) => lineupHTML(FORMATS.flyers.sizes.map((s) => ({ 
 (() => {
   const D3 = (sub = "Sous 24 – 72 h") => [
     { id: "pickup", label: "Retrait à l'atelier", sub: sub + " · gratuit" },
-    { id: "day", label: "Livraison jour même", sub: "Paris & IDF · tarif selon l'adresse", paid: true },
-    { id: "france", label: "Livraison France", sub: "3 – 5 jours" },
+    { id: "day", label: "Livraison jour même", sub: "Paris & IDF · Paris 20 € · IDF 40 € HT", paid: true },
   ];
   const opt = (...l) => l.map((x) => (typeof x === "string" ? { label: x } : x));
   const mk = (key, o) => { FORMATS[key] = Object.assign({ kind: "sheet", defSize: 0, deliv: D3(), unit: "ex." }, o); };
@@ -682,8 +682,7 @@ const SAC = {
   prices: { 100: 99.99, 250: 169.99, 500: 219.99, 1000: 289.99, 2000: 499.99, 5000: 1049.99, 10000: 1899.99 },
   deliv: [
     { id: "pickup", label: "Retrait à l'atelier", hint: "Fabriqué sous 24 – 48 h · gratuit" },
-    { id: "day", label: "Livraison jour même", hint: "Paris & IDF · tarif selon l'adresse", paid: true },
-    { id: "france", label: "Livraison France", hint: "48 – 72 h après fabrication" },
+    { id: "day", label: "Livraison jour même", hint: "Paris & IDF · Paris 20 € · IDF 40 € HT", paid: true },
   ],
 };
 /* Sac dessiné (bannière) : même rendu que l'aperçu de la page produit */

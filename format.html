@@ -9,13 +9,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=202612151311">
+<link rel="stylesheet" href="assets/style.css?v=202612161045">
 </head>
 <body>
 <div id="site-header"></div>
-<script src="assets/pxdata.js?v=202612151311"></script>
-<script src="assets/data.js?v=202612151311"></script>
-<script src="assets/app.js?v=202612151311"></script>
+<script src="assets/pxdata.js?v=202612161045"></script>
+<script src="assets/data.js?v=202612161045"></script>
+<script src="assets/app.js?v=202612161045"></script>
 
 <main>
   <section class="pagehead"><div class="wrap">
@@ -154,7 +154,7 @@
     </fieldset>`).join("");
   document.getElementById("qty-n").textContent = F.groups.length + 2;
   document.getElementById("deliv-n").textContent = F.groups.length + 3;
-  document.getElementById("qty").innerHTML = F.qty.map((q, i) => `<button type="button" data-q="${i}">${q.toLocaleString("fr-FR")} ${F.unit}${F.lot && q > 1 ? ` <em class="lot">−${F.lot * 100} %</em>` : ""}</button>`).join("");
+  document.getElementById("qty").innerHTML = F.qty.map((q, i) => `<button type="button" data-q="${i}">${q.toLocaleString("fr-FR")} ${F.unit}${F.tiers && q > 1 ? ` <em class="lot">${RU_LOT[ruTier(q)]}</em>` : ""}</button>`).join("");
   document.getElementById("deliv").innerHTML = F.deliv.map((d, i) => `
     <label class="opt"><input type="radio" name="deliv" value="${d.id}" ${i === 0 ? "checked" : ""}><span><b>${esc(d.label)}</b><small>${esc(d.sub)}</small>${d.paid ? "<em>+ frais</em>" : ""}</span></label>`).join("");
 
@@ -183,7 +183,7 @@
         if (now == null) return `<td class="${c.sameDay ? "is-day" : ""}"><button type="button" class="is-off" disabled><b>Indisponible</b><small>${n > 5000 ? "max. 5 000 ex." : "autre date"}</small></button></td>`;
         return `<td class="${c.sameDay ? "is-day" : ""}"><button type="button" data-q="${qi}" data-col="${c.id}">${old && old > now ? `<s>${eur(old)}</s>` : ""}<b>${eur(now)}</b><small>${unit(now, n)}</small></button></td>`; }).join("")}</tr>`).join("")}</tbody></table></div>`;
   }
-  const priced = () => { if (G) return G.cols.find((c) => c.id === st.col).now[st.q]; const s = F.sizes[st.s]; return s.price && F.groups.every((g, i) => !g.options[st.c[i]].quote) ? s.price * F.qty[st.q] * (F.lot && F.qty[st.q] > 1 ? 1 - F.lot : 1) : null; };
+  const priced = () => { if (G) return G.cols.find((c) => c.id === st.col).now[st.q]; const s = F.sizes[st.s]; return s.price && F.groups.every((g, i) => !g.options[st.c[i]].quote) ? (F.tiers ? s.tiers[ruTier(F.qty[st.q])] : s.price) * F.qty[st.q] : null; };
   const rows = () => {
     const s = F.sizes[st.s], d = F.deliv.find((x) => x.id === st.d);
     return [["Produit", MODEL ? MODEL : F.name], ["Taille", F.kind === "rollup" ? `${s.w} × ${s.h} cm (${s.name})` : F.kind === "fold" ? `${s.label} · ${s.pli} (${s.w} × ${s.h} cm ouvert)` : `${s.label} · ${s.hint}`],
@@ -200,12 +200,12 @@
     document.querySelectorAll("#qty button").forEach((b) => b.classList.toggle("is-on", +b.dataset.q === st.q && (!G || b.dataset.col === st.col)));
     document.getElementById("recap-list").innerHTML = rows().map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("");
     const d = F.deliv.find((x) => x.id === st.d);
-    document.getElementById("recap-date").innerHTML = d.paid ? "🚚 <b>Livraison aujourd'hui</b> à Paris et en Île-de-France. Frais selon l'adresse, confirmés par l'atelier."
+    document.getElementById("recap-date").innerHTML = d.paid ? "🚚 <b>Livraison aujourd'hui</b> à Paris et en Île-de-France.<br><small>Livraison Paris 20 € · Île-de-France 40 € HT, ajoutée au paiement</small>"
       : d.id === "pickup" ? `📍 <b>Retrait à l'atelier</b> · ${esc(d.sub)}` : `📦 ${esc(d.label)} · ${esc(d.sub)}`;
-    if (G) document.getElementById("recap-date").innerHTML = st.col === "day" ? "⚡ <b>Livré aujourd'hui</b> à Paris et en Île-de-France.<br><small>Livraison Paris 20 € · Île-de-France 40 €</small>" : `🚚 <b>${esc(colLabel(G.cols.find((c) => c.id === st.col)))}</b>`;
+    if (G) document.getElementById("recap-date").innerHTML = st.col === "day" ? "⚡ <b>Livré aujourd'hui</b> à Paris et en Île-de-France.<br><small>Livraison Paris 20 € · Île-de-France 40 € HT, ajoutée au paiement</small>" : `🚚 <b>${esc(colLabel(G.cols.find((c) => c.id === st.col)))}</b>`;
     const ht = priced(), go = document.getElementById("go"), bb = document.getElementById("bb-go"), alt = document.getElementById("go-devis");
     if (ht) {
-      document.getElementById("recap-price").innerHTML = `<div class="recap__sum">${F.lot && F.qty[st.q] > 1 ? `<div><span>${F.qty[st.q]} × ${eur(F.sizes[st.s].price)}</span><span>${eur(F.sizes[st.s].price * F.qty[st.q])}</span></div><div class="recap__lot"><span>Remise dès 2 roll-up</span><span>−${F.lot * 100} %</span></div>` : ""}<div><span>Prix HT</span><span>${eur(ht)}</span></div><div><span>Livraison</span><span>${G ? "Incluse" : d.paid ? "Selon l'adresse" : d.id === "pickup" ? "Retrait gratuit" : "Offerte"}</span></div></div><div class="recap__ttc"><span>Total HT</span><b>${eur(ht)}</b></div><div class="recap__note">TVA (20 %) ajoutée au moment du paiement.</div>`;
+      document.getElementById("recap-price").innerHTML = `<div class="recap__sum">${F.tiers && F.qty[st.q] > 1 ? `<div><span>${F.qty[st.q]} × ${eur(F.sizes[st.s].tiers[ruTier(F.qty[st.q])])}</span><span>${eur(ht)}</span></div><div class="recap__lot"><span>Remise ${F.qty[st.q] >= 10 ? "dès 10" : F.qty[st.q] >= 5 ? "de 5 à 9" : "de 2 à 4"} roll-up</span><span>${RU_LOT[ruTier(F.qty[st.q])]}</span></div>` : ""}<div><span>Prix HT</span><span>${eur(ht)}</span></div><div><span>Livraison</span><span>${G ? "Incluse" : d.paid ? "Paris 20 € · IDF 40 €" : d.id === "pickup" ? "Retrait gratuit" : "Offerte"}</span></div></div><div class="recap__ttc"><span>Total HT</span><b>${eur(ht)}</b></div><div class="recap__note">TVA (20 %) ajoutée au moment du paiement.</div>`;
       go.innerHTML = 'Ajouter au panier <span class="arrow">→</span>'; bb.textContent = "Ajouter au panier";
       document.getElementById("bb-k").textContent = "Total HT"; document.getElementById("bb-ttc").textContent = eur(ht);
       alt.hidden = false; alt.href = devisHref();
@@ -228,7 +228,7 @@
   document.getElementById("go").addEventListener("click", () => {
     const ht = priced();
     if (!ht) { location.href = devisHref(); return; }
-    Cart.add({ name: F.name + " " + String(F.sizes[st.s].w).replace(".", ",") + " × " + String(F.sizes[st.s].h).replace(".", ",") + " cm", detail: rows().slice(2).map(([, v]) => v).join(" · "), price: Math.round(ht * 100) / 100, px: { ...(F.lot ? { q: F.qty[st.q], pu: F.sizes[st.s].price } : {}), k: key, s: st.s, c: st.c.slice(), col: G ? st.col : st.d === "day" ? "day" : "", days: G ? G.cols.find((c) => c.id === st.col).days || null : null, conf: rows().slice(1) } });
+    Cart.add({ name: F.name + " " + String(F.sizes[st.s].w).replace(".", ",") + " × " + String(F.sizes[st.s].h).replace(".", ",") + " cm", detail: rows().slice(2).map(([, v]) => v).join(" · "), price: Math.round(ht * 100) / 100, px: { ...(F.tiers ? { q: F.qty[st.q] } : {}), k: key, s: st.s, c: st.c.slice(), col: G ? st.col : st.d === "day" ? "day" : "", days: G ? G.cols.find((c) => c.id === st.col).days || null : null, conf: rows().slice(1) } });
   });
   document.body.classList.add("has-buybar");
   document.getElementById("bb-go").addEventListener("click", () => document.getElementById("go").click());
