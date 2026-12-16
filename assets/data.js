@@ -390,14 +390,14 @@ const RU_LOT = ["", "−5 %", "−10 %", "−15 %"];
 const FORMATS = {
   rollup: {
     name: "Roll-up", catId: "roll-up-kakemono", cat: "Roll-up & kakémono", kind: "rollup",
-    desc: "Structure aluminium rétractable, bâche haute définition anti-froissement, housse de transport incluse. Imprimé en 24h dans notre atelier.",
+    desc: "Roll-up classique : structure aluminium rétractable, bâche PVC 500 g imprimée et montée, housse de transport incluse. Jour même possible à l'atelier, ou moins cher en choisissant une date plus lointaine.",
     sizes: RU_SIZES.map((s) => ({ label: `${s.w} × ${s.h} cm`, w: s.w, h: s.h, name: s.name, hint: s.use, price: s.price, tiers: s.tiers, star: s.star })),
     defSize: 0,
     groups: [
-      { id: "structure", label: "Structure", options: [{ label: "Standard aluminium", hint: "Housse incluse" }, { label: "Premium pied large", hint: "Plus stable, bâche interchangeable", quote: true }] },
-      { id: "bache", label: "Bâche", options: [{ label: "Polyester anti-froissement 210 g", hint: "Aspect mat, ne gondole pas" }, { label: "PVC opaque 440 g", hint: "Anti-reflets, très couvrant", quote: true }] },
+      { id: "structure", label: "Structure", options: [{ label: "Impression et structure", hint: "Structure aluminium, housse incluse" }] },
+      { id: "bache", label: "Bâche", options: [{ label: "PVC Extreme Classic 500 g", hint: "Robuste, couleurs éclatantes" }] },
     ],
-    qty: [1, 2, 3, 4, 5, 10], unit: "roll-up", tiers: true, /* prix dégressif : voir RU_SIZES */
+    qty: [1, 2, 3, 4, 5, 10], unit: "roll-up",
     deliv: [
       { id: "pickup", label: "Retrait à l'atelier", sub: "Prêt en 24h · gratuit" },
       { id: "day", label: "Livraison jour même", sub: "Paris & IDF · Paris 20 € · IDF 40 € HT", paid: true },
@@ -964,7 +964,7 @@ const FIN_PX = [{ label: "Sans pelliculage" }, { label: "Pelliculage mat soft-to
             r: rapports de prix des options (option.px) }. Jour même = 1er délai + 40 % (+10 % recto/verso), jusqu'à 5 000. */
 function pxGrid(F) {
   const P = F.px, r2 = (n) => Math.round(n * 100) / 100;
-  const G = { qty: P.qty, cols: [...(F.noDay ? [] : [{ id: "day", sameDay: true, badge: "Express +40 %" }]), { id: "j2", days: P.days[0], badge: "" }, { id: "j3", days: P.days[1], badge: "" }, { id: "j5", days: P.days[2], badge: "Le moins cher" }] };
+  const G = { qty: P.qty, cols: [...(F.noDay ? [] : [{ id: "day", sameDay: true, badge: P.day ? "Fait à l'atelier" : "Express +40 %" }]), { id: "j2", days: P.days[0], badge: "" }, { id: "j3", days: P.days[1], badge: "" }, { id: "j5", days: P.days[2], badge: "Le moins cher" }] };
   const nc = { day: 0, j2: 0, j3: 1, j5: 2 }; /* colonne du relevé */
   const rows = (s, ch) => P.t[P.key(s, ch || [])];
   const mult = (ch, q, c) => F.groups.reduce((m, g, i) => { const o = g.options[(ch || [])[i] || 0]; const r = o && o.px && P.r && P.r[o.px]; return r ? m * (r[q] && r[q][c] != null ? r[q][c] : NaN) : m; }, 1);
@@ -973,6 +973,7 @@ function pxGrid(F) {
     G.cols.forEach((col) => { if (!col.sameDay) col.days = (kd || P.days)[nc[col.id]]; });
     G.cols.forEach((col) => {
       col.now = P.qty.map((n, q) => {
+        if (col.sameDay && P.day) { const dd = P.day[P.key(s, ch || [])]; return dd && dd[q] != null ? r2(dd[q]) : null; } /* jour même : grille propre (roll-up) */
         const c = nc[col.id], b = t[q] && t[q][c], m = mult(ch, q, c);
         if (b == null || !isFinite(m) || (col.sameDay && n > 5000)) return null;
         return r2(b * m * (col.sameDay ? 1.4 * (rv ? 1.1 : 1) : 1));
@@ -1038,6 +1039,20 @@ function pxGrid(F) {
     F.px = { qty, days: [2, 3, 5], t, r: {}, key: (s) => "s" + s }; pxGrid(F);
   };
   serie("affichespetite", "Affiches petite série", "De 1 à 99 affiches du même visuel. Le prix à la pièce baisse vite avec la quantité. Livraison en 2 à 5 jours ouvrés.", [1, 2, 3, 5, 10, 20, 30, 50, 75, 99]);
+  /* Roll-up : grille par date. Jour même = grille Mauri Presse (RU_SIZES.tiers) ; autres dates = relevé fournisseur
+     roll-up classique, PVC 500 g, impression + structure (prix HT par pièce, 1 à 5 ; total pour 10), relevé du 16/12/2026.
+     120 × 200 et 200 × 200 n'existent pas chez le fournisseur : jour même uniquement. */
+  (() => {
+    const R = FORMATS.rollup, Q = [1, 2, 3, 4, 5, 10];
+    const REL = [[[79.66, 62.59, 56.9], [768.6, 603.9, 549]], [[92.26, 72.49, 65.9], [894.6, 702.9, 639]], null, [[134.26, 105.49, 95.9], [1314.6, 1032.9, 939]], null];
+    const t = {}, day = {};
+    R.sizes.forEach((z, s) => {
+      day["s" + s] = Q.map((n) => z.tiers[ruTier(n)] * n);
+      t["s" + s] = Q.map((n) => (REL[s] ? (n === 10 ? REL[s][1] : REL[s][0].map((u) => u * n)).map((v) => r2(v * PX_MARGE)) : [null, null, null]));
+    });
+    R.px = { qty: Q, days: [2, 3, 5], t, day, r: {}, key: (s) => "s" + s }; pxGrid(R);
+    R.sizes.forEach((z) => { z.price = z.tiers[0]; }); R.from = R.sizes[0].price;
+  })();
   serie("affichesgrande", "Affiches grande série", "À partir de 100 affiches du même visuel, jusqu'à 5 000 exemplaires en A3 et A2. Livraison en 2 à 5 jours ouvrés.", [100, 150, 200, 250, 300, 500, 1000, 2500, 5000]);
 })();
 (() => {

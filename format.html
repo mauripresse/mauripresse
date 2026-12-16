@@ -9,13 +9,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=202612161045">
+<link rel="stylesheet" href="assets/style.css?v=202612161430">
 </head>
 <body>
 <div id="site-header"></div>
-<script src="assets/pxdata.js?v=202612161045"></script>
-<script src="assets/data.js?v=202612161045"></script>
-<script src="assets/app.js?v=202612161045"></script>
+<script src="assets/pxdata.js?v=202612161430"></script>
+<script src="assets/data.js?v=202612161430"></script>
+<script src="assets/app.js?v=202612161430"></script>
 
 <main>
   <section class="pagehead"><div class="wrap">
@@ -205,7 +205,7 @@
     if (G) document.getElementById("recap-date").innerHTML = st.col === "day" ? "⚡ <b>Livré aujourd'hui</b> à Paris et en Île-de-France.<br><small>Livraison Paris 20 € · Île-de-France 40 € HT, ajoutée au paiement</small>" : `🚚 <b>${esc(colLabel(G.cols.find((c) => c.id === st.col)))}</b>`;
     const ht = priced(), go = document.getElementById("go"), bb = document.getElementById("bb-go"), alt = document.getElementById("go-devis");
     if (ht) {
-      document.getElementById("recap-price").innerHTML = `<div class="recap__sum">${F.tiers && F.qty[st.q] > 1 ? `<div><span>${F.qty[st.q]} × ${eur(F.sizes[st.s].tiers[ruTier(F.qty[st.q])])}</span><span>${eur(ht)}</span></div><div class="recap__lot"><span>Remise ${F.qty[st.q] >= 10 ? "dès 10" : F.qty[st.q] >= 5 ? "de 5 à 9" : "de 2 à 4"} roll-up</span><span>${RU_LOT[ruTier(F.qty[st.q])]}</span></div>` : ""}<div><span>Prix HT</span><span>${eur(ht)}</span></div><div><span>Livraison</span><span>${G ? "Incluse" : d.paid ? "Paris 20 € · IDF 40 €" : d.id === "pickup" ? "Retrait gratuit" : "Offerte"}</span></div></div><div class="recap__ttc"><span>Total HT</span><b>${eur(ht)}</b></div><div class="recap__note">TVA (20 %) ajoutée au moment du paiement.</div>`;
+      document.getElementById("recap-price").innerHTML = `<div class="recap__sum"><div><span>Prix HT</span><span>${eur(ht)}</span></div><div><span>Livraison</span><span>${G ? "Incluse" : d.paid ? "Paris 20 € · IDF 40 €" : d.id === "pickup" ? "Retrait gratuit" : "Offerte"}</span></div></div><div class="recap__ttc"><span>Total HT</span><b>${eur(ht)}</b></div><div class="recap__note">TVA (20 %) ajoutée au moment du paiement.</div>`;
       go.innerHTML = 'Ajouter au panier <span class="arrow">→</span>'; bb.textContent = "Ajouter au panier";
       document.getElementById("bb-k").textContent = "Total HT"; document.getElementById("bb-ttc").textContent = eur(ht);
       alt.hidden = false; alt.href = devisHref();
