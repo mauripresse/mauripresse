@@ -60,7 +60,7 @@
       : `<div class="cempty"><h2>Votre panier est vide.</h2><p>Configurez un produit pour obtenir un prix immédiat, ou demandez un devis sur mesure.</p>
           <div class="hero__cta"><a class="btn" href="catalogue.html">Voir le catalogue <span class="arrow">→</span></a><a class="btn btn--ghost" href="contact.html">Demander un devis</a></div></div>`;
     document.getElementById("p-n").textContent = c.length + " article" + (c.length > 1 ? "s" : "") + " · HT";
-    document.getElementById("p-liv").textContent = c.some((l) => { const x = l.px || {}; return !/^test/.test(x.k || "") && !(x.days && x.col && x.col !== "day"); }) ? "Retrait gratuit · Paris 20 € · hors Paris " + (c.some((l) => (l.px || {}).k === "sac") ? 60 : 50) + " € TTC" : "Incluse";
+    document.getElementById("p-liv").textContent = c.some((l) => { const x = l.px || {}; return !/^test/.test(x.k || "") && !(x.days && x.col && x.col !== "day"); }) ? (c.some((l) => (l.px || {}).k === "sac") ? "Retrait gratuit · Paris 30 € · hors Paris 60 € TTC" : "Retrait gratuit · Paris 20 € · hors Paris 50 € TTC") : "Incluse";
     document.getElementById("p-ht").textContent = eur(ht);
     document.getElementById("p-ttc").textContent = eur(ht);
   }
