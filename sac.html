@@ -54,31 +54,27 @@
         <div class="swatches" id="colors"></div>
       </section>
       <section class="og">
-        <div class="og__head"><span class="og__n">2</span><h3>Impression</h3></div>
-        <div class="opts" id="sides"></div>
-      </section>
-      <section class="og">
-        <div class="og__head"><span class="og__n">3</span><h3>Couleur d'impression</h3></div>
+        <div class="og__head"><span class="og__n">2</span><h3>Couleur d'impression</h3></div>
         <div class="opts" id="inks"></div>
       </section>
       <section class="og">
-        <div class="og__head"><span class="og__n">4</span><h3>Format</h3></div>
+        <div class="og__head"><span class="og__n">3</span><h3>Format</h3></div>
         <div class="opts"><label class="opt"><input type="radio" checked><span><b>26 × 17 × 29 cm</b><small>Largeur × soufflet × hauteur · fond plat, poignées torsadées</small></span></label></div>
       </section>
       <section class="og">
-        <div class="og__head"><span class="og__n">5</span><h3>Votre personnalisation</h3></div>
+        <div class="og__head"><span class="og__n">4</span><h3>Votre personnalisation</h3></div>
         <div class="fgrid">
           <label class="field field--full"><span>Texte du recto (sous le logo)</span><input id="f-text" maxlength="40" value="Imprimerie · Paris 10e" placeholder="Ex. : Restaurant Le Chabrol · 01 23 45 67 89"></label>
-          <label class="field field--full"><span>Texte du verso <small id="back-note">(choisissez « Recto-verso » pour l'imprimer)</small></span><input id="f-back" maxlength="40" value="Merci & à bientôt !" placeholder="Ex. : Bon appétit ! · Commandez au 01 23 45 67 89"></label>
+          <label class="field field--full"><span>Texte du verso <small id="back-note">(choisissez une colonne « Recto-verso » dans le tableau pour l'imprimer)</small></span><input id="f-back" maxlength="40" value="Merci & à bientôt !" placeholder="Ex. : Bon appétit ! · Commandez au 01 23 45 67 89"></label>
         </div>
         <p class="sac__hint">Importez votre logo avec le bouton sous l'aperçu (PNG, JPG). Pas de logo ? Nos graphistes le mettent en page gratuitement.</p>
       </section>
       <section class="og">
-        <div class="og__head"><span class="og__n">6</span><h3>Quantité et impression</h3></div>
+        <div class="og__head"><span class="og__n">5</span><h3>Quantité et impression</h3></div>
         <div class="pgrid-wrap" id="qty"></div>
       </section>
       <section class="og">
-        <div class="og__head"><span class="og__n">7</span><h3>Retrait ou livraison</h3></div>
+        <div class="og__head"><span class="og__n">6</span><h3>Retrait ou livraison</h3></div>
         <div class="opts" id="deliv"></div>
       </section>
     </div>
@@ -102,7 +98,7 @@
   const S = SAC, st = { c: 0, s: 0, i: 0, q: 0, d: 0 }, wrap = document.getElementById("bag-wrap");
   wrap.innerHTML = bagPhotoHTML();
   const bag = wrap.querySelector(".bph"), faces = document.querySelectorAll("[data-face]");
-  const face = (f) => { bag.dataset.side = f; bag.querySelector(".bph__side").textContent = f === "back" ? (st.s === 1 ? "Verso" : "Verso · non imprimé (choisissez Recto-verso)") : "Recto"; faces.forEach((b) => b.classList.toggle("is-on", b.dataset.face === f)); };
+  const face = (f) => { bag.dataset.side = f; bag.querySelector(".bph__side").textContent = f === "back" ? (st.s === 1 ? "Verso" : "Verso · non imprimé (choisissez Recto-verso dans le tableau)") : "Recto"; faces.forEach((b) => b.classList.toggle("is-on", b.dataset.face === f)); };
   faces.forEach((b) => b.addEventListener("click", () => face(b.dataset.face)));
   /* petit effet à chaque changement, pour montrer que l'aperçu est en direct */
   const pulse = () => { bag.classList.remove("is-pulse"); void bag.offsetWidth; bag.classList.add("is-pulse"); };
@@ -114,7 +110,6 @@
   };
   document.getElementById("colors").innerHTML = S.colors.map((c, i) => `<button type="button" class="sw" data-i="${i}" style="--sw:${c.hex}"><i></i><b>${esc(c.label)}</b><small>${esc(c.hint)}</small></button>`).join("");
   document.getElementById("colors").addEventListener("click", (e) => { const b = e.target.closest("[data-i]"); if (b) { st.c = +b.dataset.i; render(); } });
-  radios("sides", S.sides, "s");
   radios("inks", S.inks, "i");
   radios("deliv", S.deliv, "d");
   /* Tableau des prix : une ligne par quantité, une colonne Recto / Recto-verso (ancien prix barré) */
