@@ -690,7 +690,7 @@ const SAC = {
   priceFor(n, ink, rv) { const p = ink === "noir" ? Math.round(this.prices[n] * 0.85 * 100) / 100 : this.prices[n]; return rv ? Math.round(p * 1.15 * 100) / 100 : p; },
   deliv: [
     { id: "pickup", label: "Retrait à l'atelier", hint: "Paris 10e · gratuit · prêt sous 2 à 5 jours" },
-    { id: "livr", label: "Livraison", hint: "Sous 2 à 5 jours · Paris 30 € · hors Paris 60 € TTC", paid: true },
+    { id: "livr", label: "Livraison", hint: "Sous 2 à 5 jours · Paris 30 € · IDF 60 € TTC", paid: true },
   ],
 };
 /* Sac dessiné (bannière) : même rendu que l'aperçu de la page produit */
