@@ -71,7 +71,7 @@ const header = `
 </div>
 <nav class="nav" aria-label="Catégories"><div class="wrap">
   <button class="nav__all${ALL_ON ? " is-current" : ""}" data-mega-toggle aria-expanded="false"><i class="bars"></i>Tous les produits</button>
-  <div class="nav__links">${ORDER.map((id) => `<a href="categorie.html?c=${id}" data-cat="${id}"${id === CUR ? ' class="is-current" aria-current="page"' : ""}>${esc(cat(id).name)}</a>`).join("")}</div>
+  <div class="nav__links">${ORDER.map((id) => `<a href="categorie.html?c=${id}" data-cat="${id}"${id === CUR ? ' class="is-current" aria-current="page"' : ""}>${esc(cat(id).name)}</a>`).join("").replace('<a href="categorie.html?c=tampons"', `<a href="sac.html"${PAGE === "sac.html" ? ' class="is-current" aria-current="page"' : ""}>Sacs</a><a href="categorie.html?c=tampons"`)}</div>
 </div></nav>
 <div class="sub" data-sub></div>
 <div class="mega" data-mega><div class="wrap mega__grid">

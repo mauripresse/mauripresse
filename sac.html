@@ -74,12 +74,8 @@
         <p class="sac__hint">Importez votre logo avec le bouton sous l'aperçu (PNG, JPG). Pas de logo ? Nos graphistes le mettent en page gratuitement.</p>
       </section>
       <section class="og">
-        <div class="og__head"><span class="og__n">6</span><h3>Quantité</h3></div>
-        <div class="chips-q" id="qty"></div>
-      </section>
-      <section class="og">
-        <div class="og__head"><span class="og__n">7</span><h3>Retrait ou livraison</h3></div>
-        <div class="opts" id="deliv"></div>
+        <div class="og__head"><span class="og__n">6</span><h3>Quantité et livraison</h3></div>
+        <div class="pgrid-wrap" id="qty"></div>
       </section>
     </div>
 
@@ -116,9 +112,12 @@
   document.getElementById("colors").addEventListener("click", (e) => { const b = e.target.closest("[data-i]"); if (b) { st.c = +b.dataset.i; render(); } });
   radios("sides", S.sides, "s");
   radios("inks", S.inks, "i");
-  radios("deliv", S.deliv, "d");
-  document.getElementById("qty").innerHTML = S.qty.map((q, i) => `<button type="button" data-q="${i}">${q.toLocaleString("fr-FR")} sacs</button>`).join("");
-  document.getElementById("qty").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { st.q = +b.dataset.q; render(); } });
+  /* Tableau des prix : une ligne par quantité, une colonne par mode de retrait / livraison (−10 %, ancien prix barré) */
+  const perSac = (p, n) => (p / n).toLocaleString("fr-FR", { minimumFractionDigits: 3, maximumFractionDigits: 3 }) + " €/sac";
+  document.getElementById("qty").innerHTML = `<div class="pgrid__intro"><span>🛍️ Cliquez sur un prix pour choisir la <b>quantité</b> et le <b>mode de réception</b>.</span><span class="pgrid__legend"><i></i>Prix HT · −10 %</span></div>
+    <div class="pgrid__scroll"><table class="pgrid"><thead><tr><th class="pgrid__q">Quantité</th>${S.deliv.map((d) => `<th class="${d.paid ? "is-day" : ""}"><span class="pgrid__ico">${d.paid ? "⚡" : "📍"}</span><b>${esc(d.paid ? "Livraison jour même" : "Retrait à l'atelier")}</b><small>${esc(d.paid ? "Paris & IDF" : "Paris 10e · gratuit")}</small>${d.paid ? `<span class="pgrid__note">${esc(d.hint)}</span>` : ""}<span class="pgrid__tag">−10 %</span></th>`).join("")}</tr></thead>
+    <tbody>${S.qty.map((n, qi) => `<tr><th class="pgrid__q" scope="row">${n.toLocaleString("fr-FR")}<small>sacs</small></th>${S.deliv.map((d, di) => `<td class="${d.paid ? "is-day" : ""}"><button type="button" data-q="${qi}" data-d="${di}"><s>${eur(S.old[n])}</s><b>${eur(S.prices[n])}</b><small>${perSac(S.prices[n], n)}</small></button></td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  document.getElementById("qty").addEventListener("click", (e) => { const b = e.target.closest("button[data-q]"); if (b) { st.q = +b.dataset.q; st.d = +b.dataset.d; render(); } });
 
   /* Logo : celui de Mauri Presse par défaut, ou celui du client (reste dans le navigateur) */
   const logos = () => bag.querySelectorAll("[data-bag-logo]"), DEF = logos()[0].src;
@@ -153,7 +152,7 @@
     pulse();
     document.getElementById("v-color").textContent = c.label;
     document.querySelectorAll(".sw").forEach((b) => b.classList.toggle("is-on", +b.dataset.i === st.c));
-    document.querySelectorAll("#qty button").forEach((b) => b.classList.toggle("is-on", +b.dataset.q === st.q));
+    document.querySelectorAll("#qty button[data-q]").forEach((b) => b.classList.toggle("is-on", +b.dataset.q === st.q && +b.dataset.d === st.d));
     document.getElementById("recap-list").innerHTML = rows().map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("");
     const ht = price(), d = S.deliv[st.d], go = document.getElementById("go"), bb = document.getElementById("bb-go");
     if (ht) {

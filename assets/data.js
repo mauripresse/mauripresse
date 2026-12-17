@@ -400,7 +400,7 @@ const FORMATS = {
     qty: [1, 2, 3, 4, 5, 10], unit: "roll-up",
     deliv: [
       { id: "pickup", label: "Retrait à l'atelier", sub: "Prêt en 24h · gratuit" },
-      { id: "day", label: "Livraison jour même", sub: "Paris & IDF · Paris 20 € · IDF 40 € HT", paid: true },
+      { id: "day", label: "Livraison jour même", sub: "Paris 20 € · 92, 93, 94 : 40 € · 77, 78, 91, 95 : 60 € TTC", paid: true },
     ],
   },
   flyers: {
@@ -422,7 +422,7 @@ const FORMATS = {
     qty: [100, 250, 500, 1000, 2500, 5000], unit: "ex.",
     deliv: [
       { id: "pickup", label: "Retrait à l'atelier", sub: "Jour même possible · gratuit" },
-      { id: "day", label: "Livraison jour même", sub: "Paris & IDF · Paris 20 € · IDF 40 € HT", paid: true },
+      { id: "day", label: "Livraison jour même", sub: "Paris 20 € · 92, 93, 94 : 40 € · 77, 78, 91, 95 : 60 € TTC", paid: true },
     ],
   },
   depliants: {
@@ -442,7 +442,7 @@ const FORMATS = {
     qty: [100, 250, 500, 1000, 2500], unit: "ex.",
     deliv: [
       { id: "pickup", label: "Retrait à l'atelier", sub: "Sous 24 – 48 h · gratuit" },
-      { id: "day", label: "Livraison jour même", sub: "Paris & IDF · Paris 20 € · IDF 40 € HT", paid: true },
+      { id: "day", label: "Livraison jour même", sub: "Paris 20 € · 92, 93, 94 : 40 € · 77, 78, 91, 95 : 60 € TTC", paid: true },
     ],
   },
 };
@@ -535,7 +535,7 @@ const flyerLineup = (sel = -1) => lineupHTML(FORMATS.flyers.sizes.map((s) => ({ 
 (() => {
   const D3 = (sub = "Sous 24 – 72 h") => [
     { id: "pickup", label: "Retrait à l'atelier", sub: sub + " · gratuit" },
-    { id: "day", label: "Livraison jour même", sub: "Paris & IDF · Paris 20 € · IDF 40 € HT", paid: true },
+    { id: "day", label: "Livraison jour même", sub: "Paris 20 € · 92, 93, 94 : 40 € · 77, 78, 91, 95 : 60 € TTC", paid: true },
   ];
   const opt = (...l) => l.map((x) => (typeof x === "string" ? { label: x } : x));
   const mk = (key, o) => { FORMATS[key] = Object.assign({ kind: "sheet", defSize: 0, deliv: D3(), unit: "ex." }, o); };
@@ -679,10 +679,12 @@ const SAC = {
   qty: [100, 250, 500, 1000, 2000, 5000, 10000],
   /* Prix HT dégressifs. 100 sacs : prix fixé par Mauri Presse ; au-delà, grille estimée d'après le marché
      (≈ 0,25 € HT / sac à 1 000 en impression couleur), à aligner sur le concurrent si besoin. */
-  prices: { 100: 99.99, 250: 169.99, 500: 219.99, 1000: 289.99, 2000: 499.99, 5000: 1049.99, 10000: 1899.99 },
+  old: { 100: 99.99, 250: 169.99, 500: 219.99, 1000: 289.99, 2000: 499.99, 5000: 1049.99, 10000: 1899.99 },
+  /* Prix affichés : −10 % sur la grille ci-dessus (l'ancien prix reste barré dans le tableau). */
+  get prices() { return Object.fromEntries(Object.entries(this.old).map(([q, p]) => [q, Math.round(p * 0.9 * 100) / 100])); },
   deliv: [
     { id: "pickup", label: "Retrait à l'atelier", hint: "Fabriqué sous 24 – 48 h · gratuit" },
-    { id: "day", label: "Livraison jour même", hint: "Paris & IDF · Paris 20 € · IDF 40 € HT", paid: true },
+    { id: "day", label: "Livraison jour même", hint: "Paris 20 € · 92, 93, 94 : 40 € · 77, 78, 91, 95 : 60 € TTC", paid: true },
   ],
 };
 /* Sac dessiné (bannière) : même rendu que l'aperçu de la page produit */
@@ -931,7 +933,7 @@ const FIN_PX = [{ label: "Sans pelliculage" }, { label: "Pelliculage mat soft-to
   { label: "Vernis sélectif 3D", hint: "Relief brillant au toucher", px: "vernis" }, { label: "Dorure or 3D", hint: "Effet métallisé en relief", px: "or" }];
 (() => {
   const D = () => [
-    { id: "day", label: "Jour même", sub: "Paris 20 € · IDF 40 € · Express +40 %", short: "Jour même", days: 0, paid: true },
+    { id: "day", label: "Jour même", sub: "Livraison Paris 20 € · 92/93/94 40 € · 77/78/91/95 60 € TTC", short: "Jour même", days: 0, paid: true },
     ...[[2, 0], [3, 1], [5, 2]].map(([n, col]) => { const [wd, dd] = fmtDay(workDate(n)); return { id: "j" + n, col, days: n, label: wd.charAt(0).toUpperCase() + wd.slice(1) + " " + dd, sub: n === 5 ? "Le moins cher · livraison incluse" : "Livraison incluse", short: wd + " " + dd }; }),
   ];
   const fmtIdx = (o) => ["8,5 × 5,5", "9,0 × 5,0", "8,5 × 5,0", "5,5 × 5,5"].findIndex((f) => o.label.replace("8,50", "8,5").replace("5,50", "5,5").replace("9,00", "9,0").replace("5,00", "5,0").startsWith(f));
@@ -1056,6 +1058,9 @@ function pxGrid(F) {
     R.sizes.forEach((z) => { z.price = z.tiers[0]; }); R.from = R.sizes[0].price;
   })();
   serie("affichesgrande", "Affiches grande série", "À partir de 100 affiches du même visuel, jusqu'à 5 000 exemplaires en A3 et A2. Livraison en 2 à 5 jours ouvrés.", [100, 150, 200, 250, 300, 500, 1000, 2500, 5000]);
+  /* Affiches à l'unité (1 à 10) et petite série (1 à 99) : plus de format Abribus (dernier format de la liste). */
+  ["affiches", "affichespetite"].forEach((fk) => { const F = FORMATS[fk]; if (!F) return; F.sizes = F.sizes.filter((z) => z.label !== "Abribus"); F.from = Math.min(...F.sizes.map((z) => z.price || Infinity)); });
+  A.desc = A.desc.replace("du A3 au format Abribus", "du A3 au A0");
 })();
 (() => {
   if (typeof PXDATA === "undefined") return;
