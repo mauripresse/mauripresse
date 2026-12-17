@@ -907,7 +907,8 @@ FLY_GRID.apply = (sizeIdx, rectoVerso, paperIdx) => {
   const rows = grid[sizeIdx] || grid[3];
   const r2 = (n) => Math.round(n * 100) / 100;
   FLY_GRID.cols.forEach((c) => {
-    if (c.sameDay) c.now = rows.map((r, i) => (FLY_GRID.qty[i] <= 5000 && r[0] != null ? r2(r[0] * 1.4 * (rectoVerso ? 1.1 : 1)) : null));
+    /* Jour même : +100 % dès 250 ex. ; recto/verso : +10 % de plus (1,1 × 1,1). */
+    if (c.sameDay) c.now = rows.map((r, i) => (FLY_GRID.qty[i] <= 5000 && r[0] != null ? r2(r[0] * 1.4 * (rectoVerso ? 1.1 * 1.1 : 1) * (FLY_GRID.qty[i] >= 250 ? 2 : 1)) : null));
     else c.now = rows.map((r) => r[{ j2: 0, j3: 1, j5: 2 }[c.id]]);
   });
 };
