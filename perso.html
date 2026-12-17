@@ -81,10 +81,12 @@
   document.getElementById("p-lead").textContent = P.lead;
   document.getElementById("p-badges").innerHTML = P.badges.map(([b, s]) => `<li><b>${b}</b><span>${s}</span></li>`).join("");
   const ph = document.getElementById("p-photo"); ph.src = `https://images.unsplash.com/photo-${P.photo}?auto=format&fit=crop&w=700&h=700&q=75`; ph.alt = P.photoAlt;
-  /* Photos réelles (en situation) : affichées l'une sous l'autre */
-  if (P.photos && P.photos.length) {
-    ph.src = P.photos[0]; ph.alt = P.photosAlt[0];
-    P.photos.slice(1).forEach((src, i) => { const im = document.createElement("img"); im.src = src; im.alt = P.photosAlt[i + 1] || ""; im.style.marginTop = "10px"; ph.after(im); });
+  /* Photos réelles : elles remplacent la feuille dessinée (papier alimentaire) */
+  const realPhotos = !!(P.photos && P.photos.length);
+  if (realPhotos) {
+    document.querySelector(".pzview__photo").hidden = true;
+    document.querySelector(".pzview").style.gridTemplateColumns = "1fr";
+    document.querySelector(".bagview__live").innerHTML = '<span class="livebadge"><i></i>Exemples réalisés</span><p>Papier alimentaire imprimé <b>à votre logo</b>, en situation.</p>';
   }
   document.getElementById("reviews").innerHTML = reviewsHTML("objets-packaging");
   const txt = document.getElementById("f-text"); txt.value = P.text;
@@ -111,8 +113,8 @@
   const rows = () => [["Produit", P.name], ...P.groups.map((g) => [g.label, g.options[st[g.id]].label]), ["Logo", logoName || "Logo à fournir (ou création par nos graphistes)"], ["Texte", txt.value || "—"], ["Quantité", P.qty[st.q].toLocaleString("fr-FR") + " " + P.unit], ["Délai", DELIV[st.d].label + " · " + DELIV[st.d].hint]];
   function render() {
     const m = document.getElementById("mock");
-    m.innerHTML = persoHTML(key, st, logo, txt.value);
-    m.firstElementChild.classList.add("is-pulse");
+    if (realPhotos) { if (!m.dataset.done) { m.dataset.done = 1; m.style.minHeight = "0"; m.innerHTML = `<div style="display:grid;grid-template-columns:repeat(${P.photos.length},minmax(0,1fr));gap:16px;width:100%">${P.photos.map((src, i) => `<img src="${src}" alt="${esc(P.photosAlt[i] || "")}" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;box-shadow:0 16px 30px -14px rgba(0,0,0,.7)">`).join("")}</div>`; } }
+    else { m.innerHTML = persoHTML(key, st, logo, txt.value); m.firstElementChild.classList.add("is-pulse"); }
     document.querySelectorAll("#qty button").forEach((b) => b.classList.toggle("is-on", +b.dataset.q === st.q));
     document.getElementById("recap-list").innerHTML = rows().map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("");
     const href = "contact.html?" + new URLSearchParams({ produit: P.name, config: rows().slice(1).map(([k, v]) => k + " : " + v).join(" | ") });
