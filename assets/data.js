@@ -186,7 +186,7 @@ const CATS = [
   { id: "support-rigide", name: "Supports rigides", blurb: "Panneaux rigides sur mesure.", items: ["Panneaux & supports rigides"] },
   { id: "tampons", name: "Tampons", blurb: "Tampons encreurs personnalisés, fabriqués à l'atelier.", items: [{ n: "Tampon Trodat Printy", from: 22.9, f: "tampons", t: 3 }, { n: "Tampon Trodat Professional", from: 75.9, f: "tampons", t: 14 }, { n: "Tampon rond", from: 36.9, f: "tampons", t: 13 }, { n: "Tampon carré", from: 22.9, f: "tampons", t: 9 }] },
   { id: "plv-expo", name: "PLV & expo", blurb: "Stands, présentoirs et PLV.", items: ["PLV, stands & expo"] },
-  { id: "objets-packaging", name: "Sacs, objets pub & packaging", blurb: "Textile, goodies et boîtes personnalisées.", items: [{ n: "Sac kraft personnalisé restaurant · 26 × 17 × 29 cm", from: 99.99, h: "sac.html" }, { n: "Papier alimentaire personnalisé", h: "perso.html?p=papier" }, { n: "Serviettes personnalisées", h: "perso.html?p=serviette" }, "Sacs personnalisés", "Objets publicitaires", "Packaging & boîtes", "Textile personnalisé"] },
+  { id: "objets-packaging", name: "Sacs, objets pub & packaging", blurb: "Textile, goodies et boîtes personnalisées.", items: [{ n: "Sac kraft personnalisé restaurant · 26 × 17 × 29 cm", from: 89.99, h: "sac.html" }, { n: "Papier alimentaire personnalisé", h: "perso.html?p=papier" }, { n: "Serviettes personnalisées", h: "perso.html?p=serviette" }, "Sacs personnalisés", "Objets publicitaires", "Packaging & boîtes", "Textile personnalisé"] },
 ];
 
 /* ---------- Utilitaires partagés ---------- */
@@ -400,7 +400,7 @@ const FORMATS = {
     qty: [1, 2, 3, 4, 5, 10], unit: "roll-up",
     deliv: [
       { id: "pickup", label: "Retrait à l'atelier", sub: "Prêt en 24h · gratuit" },
-      { id: "day", label: "Livraison jour même", sub: "Paris 20 € · 92, 93, 94 : 40 € · 77, 78, 91, 95 : 60 € TTC", paid: true },
+      { id: "day", label: "Livraison jour même", sub: "Paris 20 € · hors Paris (Île-de-France) 50 € TTC", paid: true },
     ],
   },
   flyers: {
@@ -422,7 +422,7 @@ const FORMATS = {
     qty: [100, 250, 500, 1000, 2500, 5000], unit: "ex.",
     deliv: [
       { id: "pickup", label: "Retrait à l'atelier", sub: "Jour même possible · gratuit" },
-      { id: "day", label: "Livraison jour même", sub: "Paris 20 € · 92, 93, 94 : 40 € · 77, 78, 91, 95 : 60 € TTC", paid: true },
+      { id: "day", label: "Livraison jour même", sub: "Paris 20 € · hors Paris (Île-de-France) 50 € TTC", paid: true },
     ],
   },
   depliants: {
@@ -442,7 +442,7 @@ const FORMATS = {
     qty: [100, 250, 500, 1000, 2500], unit: "ex.",
     deliv: [
       { id: "pickup", label: "Retrait à l'atelier", sub: "Sous 24 – 48 h · gratuit" },
-      { id: "day", label: "Livraison jour même", sub: "Paris 20 € · 92, 93, 94 : 40 € · 77, 78, 91, 95 : 60 € TTC", paid: true },
+      { id: "day", label: "Livraison jour même", sub: "Paris 20 € · hors Paris (Île-de-France) 50 € TTC", paid: true },
     ],
   },
 };
@@ -535,7 +535,7 @@ const flyerLineup = (sel = -1) => lineupHTML(FORMATS.flyers.sizes.map((s) => ({ 
 (() => {
   const D3 = (sub = "Sous 24 – 72 h") => [
     { id: "pickup", label: "Retrait à l'atelier", sub: sub + " · gratuit" },
-    { id: "day", label: "Livraison jour même", sub: "Paris 20 € · 92, 93, 94 : 40 € · 77, 78, 91, 95 : 60 € TTC", paid: true },
+    { id: "day", label: "Livraison jour même", sub: "Paris 20 € · hors Paris (Île-de-France) 50 € TTC", paid: true },
   ];
   const opt = (...l) => l.map((x) => (typeof x === "string" ? { label: x } : x));
   const mk = (key, o) => { FORMATS[key] = Object.assign({ kind: "sheet", defSize: 0, deliv: D3(), unit: "ex." }, o); };
@@ -683,8 +683,8 @@ const SAC = {
   /* Prix affichés : −10 % sur la grille ci-dessus (l'ancien prix reste barré dans le tableau). */
   get prices() { return Object.fromEntries(Object.entries(this.old).map(([q, p]) => [q, Math.round(p * 0.9 * 100) / 100])); },
   deliv: [
-    { id: "pickup", label: "Retrait à l'atelier", hint: "Fabriqué sous 24 – 48 h · gratuit" },
-    { id: "day", label: "Livraison jour même", hint: "Paris 20 € · 92, 93, 94 : 40 € · 77, 78, 91, 95 : 60 € TTC", paid: true },
+    { id: "pickup", label: "Retrait à l'atelier", hint: "Prêt sous 2 à 5 jours · gratuit" },
+    { id: "livr", label: "Livraison", hint: "Sous 2 à 5 jours · Paris 20 € · hors Paris (Île-de-France) 60 € TTC", paid: true },
   ],
 };
 /* Sac dessiné (bannière) : même rendu que l'aperçu de la page produit */
@@ -933,7 +933,7 @@ const FIN_PX = [{ label: "Sans pelliculage" }, { label: "Pelliculage mat soft-to
   { label: "Vernis sélectif 3D", hint: "Relief brillant au toucher", px: "vernis" }, { label: "Dorure or 3D", hint: "Effet métallisé en relief", px: "or" }];
 (() => {
   const D = () => [
-    { id: "day", label: "Jour même", sub: "Livraison Paris 20 € · 92/93/94 40 € · 77/78/91/95 60 € TTC", short: "Jour même", days: 0, paid: true },
+    { id: "day", label: "Jour même", sub: "Livraison Paris 20 € · hors Paris 50 € TTC", short: "Jour même", days: 0, paid: true },
     ...[[2, 0], [3, 1], [5, 2]].map(([n, col]) => { const [wd, dd] = fmtDay(workDate(n)); return { id: "j" + n, col, days: n, label: wd.charAt(0).toUpperCase() + wd.slice(1) + " " + dd, sub: n === 5 ? "Le moins cher · livraison incluse" : "Livraison incluse", short: wd + " " + dd }; }),
   ];
   const fmtIdx = (o) => ["8,5 × 5,5", "9,0 × 5,0", "8,5 × 5,0", "5,5 × 5,5"].findIndex((f) => o.label.replace("8,50", "8,5").replace("5,50", "5,5").replace("9,00", "9,0").replace("5,00", "5,0").startsWith(f));

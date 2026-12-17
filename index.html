@@ -56,8 +56,8 @@
         <span class="eyebrow eyebrow--yellow">Nouveau · Restaurants & vente à emporter</span>
         <h2>Le sac kraft <em>à votre logo.</em></h2>
         <p class="rusec__lead">Sac kraft 26 × 17 × 29 cm, fond plat et poignées torsadées : brun ou blanc, imprimé à vos couleurs. Importez votre logo, l'aperçu change en direct.</p>
-        <ul class="sacslide__ok"><li>Maquette avant tirage</li><li>Fabriqué sous 24 – 48 h</li><li>Imprimé en France</li><li>Paiement sécurisé</li></ul>
-        <div class="sacslide__price"><small>Les 100 sacs</small><b>99,99 €</b><span>HT</span></div>
+        <ul class="sacslide__ok"><li>Maquette avant tirage</li><li>Prêt sous 2 à 5 jours</li><li>Imprimé en France</li><li>Paiement sécurisé</li></ul>
+        <div class="sacslide__price"><small>Les 100 sacs</small><b>89,99 €</b><span>HT</span></div>
         <div class="hero__cta"><a class="btn btn--yellow" href="sac.html">Personnaliser mon sac <span class="arrow">→</span></a><a class="btn btn--light" href="categorie.html?c=objets-packaging">Tout le packaging</a></div>
       </div>
       <div class="sacslide__pics" data-sac-pics></div>
@@ -280,7 +280,7 @@
           <li><span>Presses</span><span>HP Indigo & Heidelberg</span></li>
           <li><span>Précision</span><span>2400 DPI · profil colorimétrique FOGRA39</span></li>
           <li><span>Assistance PAO</span><span>Une équipe sur place — <a href="tel:0783460217" style="border-bottom:1.5px solid var(--cyan)">07 83 46 02 17</a></span></li>
-          <li><span>Livraison</span><span>Paris 20 € TTC · petite couronne (92, 93, 94) 40 € TTC · grande couronne (77, 78, 91, 95) 60 € TTC · retrait gratuit à l'atelier</span></li>
+          <li><span>Livraison</span><span>Paris 20 € TTC · hors Paris (Île-de-France) 50 € TTC (sacs : 60 €) · retrait gratuit à l'atelier</span></li>
         </ul>
       </div>
     </div>
@@ -398,7 +398,7 @@
 /* Catalogue de l'accueil : huit familles, une photo et un prix chacune */
 (() => {
   const SHOW = ["roll-up-kakemono", "cartes-de-visite", "flyers-tracts", "depliants-plaquettes", "affiche-poster", "tampons", "etiquettes-autocollants", "vinyle-adhesif", "signaletique-enseignes", "objets-packaging"];
-  const FROM = { "cartes-de-visite": fromPrice("classic"), "flyers-tracts": FORMATS.flyers.from, "roll-up-kakemono": 95, "objets-packaging": 99.99, "tampons": FORMATS.tampons.from || Math.min(...FORMATS.tampons.sizes.map((z) => z.price)) }; /* prix « dès » du site officiel */
+  const FROM = { "cartes-de-visite": fromPrice("classic"), "flyers-tracts": FORMATS.flyers.from, "roll-up-kakemono": 95, "objets-packaging": 89.99, "tampons": FORMATS.tampons.from || Math.min(...FORMATS.tampons.sizes.map((z) => z.price)) }; /* prix « dès » du site officiel */
   document.getElementById("cats").innerHTML = SHOW.map((id, i) => {
     const c = CATS.find((x) => x.id === id), k = FROM[id];
     return `<a class="shopcard${i === 0 ? " shopcard--big" : ""}${i >= 7 ? " shopcard--extra" : ""}" href="categorie.html?c=${id}">

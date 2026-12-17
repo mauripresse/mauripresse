@@ -106,7 +106,7 @@
   const order = cart.length > 0, btn = f.querySelector("button");
   const itemsHT = cart.reduce((s, l) => s + l.price, 0);
   let cartHT = itemsHT, livHT = 0;
-  /* Livraison (prix TTC) : Paris (75) 20 €, petite couronne (92, 93, 94) 40 €, grande couronne (77, 78, 91, 95) 60 €.
+  /* Livraison (prix TTC) : Paris (75) 20 €, hors Paris (Île-de-France) 50 €, ou 60 € hors Paris si le panier contient des sacs.
      Pas de livraison hors IDF. Les frais sont gardés en HT ici (TTC / 1,2), la TVA est ajoutée au total.
      Gratuite si tous les articles ont la livraison incluse (date choisie dans la grille, hors jour même). */
   const coursier = cart.some((l) => { const x = l.px || {}; return !/^test/.test(x.k || "") && !(x.days && x.col && x.col !== "day"); });
@@ -114,7 +114,7 @@
     const r = f.querySelector('[name="reception"]:checked'); if (!r || r.value !== "Livraison") return 0;
     const cp = String(f.cp.value || "").replace(/\s/g, "");
     if (!/^(75|77|78|91|92|93|94|95)\d{3}$/.test(cp)) return null;
-    return !coursier ? 0 : (/^75/.test(cp) ? 20 : /^9[234]/.test(cp) ? 40 : 60) / 1.2;
+    return !coursier ? 0 : (/^75/.test(cp) ? 20 : cart.some((l) => (l.px || {}).k === "sac") ? 60 : 50) / 1.2;
   };
   const payLabel = (card) => cartHT < 0.005 ? `Envoyer la commande test · 0,00 € <span class="arrow">→</span>` : `${card ? "Continuer vers le paiement" : "Envoyer ma commande"} · ${eur(cartHT * 1.2)} TTC <span class="arrow">→</span>`;
   let payCard = true;
@@ -137,7 +137,7 @@
     btn.insertAdjacentHTML("beforebegin", `<div class="paysum" id="paysum"></div>
       <div class="field field--full" style="margin-top:20px"><span>Réception de la commande</span><div class="opts">
         <label class="opt"><input type="radio" name="reception" value="Retrait à l'atelier" checked><span><b>Retrait à l'atelier</b><small>24 rue de Chabrol, Paris 10e · gratuit</small></span></label>
-        <label class="opt"><input type="radio" name="reception" value="Livraison"><span><b>Livraison à mon adresse</b><small>Paris 20 € · 92, 93, 94 : 40 € · 77, 78, 91, 95 : 60 € TTC</small></span></label></div></div>
+        <label class="opt"><input type="radio" name="reception" value="Livraison"><span><b>Livraison à mon adresse</b><small>Paris 20 € · hors Paris (Île-de-France) 50 € TTC · sacs : 60 € hors Paris</small></span></label></div></div>
       <div class="form__grid" id="liv" hidden style="margin-top:12px">
         <label class="field field--full"><span>Adresse de livraison *</span><input name="adresse" autocomplete="street-address" placeholder="N° et rue, bâtiment, étage…"></label>
         <label class="field"><span>Code postal *</span><input name="cp" autocomplete="postal-code" inputmode="numeric"></label>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sac kraft personnalisé pour restaurant · Mauri Presse</title>
-<meta name="description" content="Sac kraft personnalisé avec votre logo pour la vente à emporter : 26 × 17 × 29 cm, kraft brun ou blanc, maquette avant tirage, fabriqué sous 24-48 h, imprimé en France. Dès 99,99 € HT les 100.">
+<meta name="description" content="Sac kraft personnalisé avec votre logo pour la vente à emporter : 26 × 17 × 29 cm, kraft brun ou blanc, maquette avant tirage, prêt sous 2 à 5 jours, imprimé en France. Dès 89,99 € HT les 100.">
 <link rel="icon" href="assets/img/favicon.ico">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -24,7 +24,7 @@
     <p>Le sac de vente à emporter à votre image : votre logo imprimé sur un sac kraft solide, fond plat et poignées torsadées. Idéal pour restaurants, boulangeries, traiteurs et boutiques.</p>
     <ul class="sacbadges">
       <li><b>✓ Maquette avant tirage</b><span>BAT envoyé avant impression</span></li>
-      <li><b>⚡ Fabriqué sous 24 – 48 h</b><span>retrait ou livraison</span></li>
+      <li><b>📦 Prêt sous 2 à 5 jours</b><span>retrait ou livraison</span></li>
       <li><b>🇫🇷 Imprimé en France</b><span>dans notre atelier, Paris 10<sup>e</sup></span></li>
       <li><b>🔒 Paiement sécurisé</b><span>CB, espèces ou lien de paiement</span></li>
     </ul>
@@ -85,7 +85,7 @@
       <div id="recap-price"></div>
       <button class="btn btn--cyan btn--block" id="go" type="button"></button>
       <a class="btn btn--ghost btn--block" id="go-devis" style="margin-top:10px">Demander un devis</a>
-      <ul class="assure"><li>Maquette (BAT) envoyée avant tirage</li><li>Fabriqué sous 24 – 48 h</li><li>Imprimé en France, à Paris 10<sup>e</sup></li><li>Paiement sécurisé</li></ul>
+      <ul class="assure"><li>Maquette (BAT) envoyée avant tirage</li><li>Prêt sous 2 à 5 jours</li><li>Imprimé en France, à Paris 10<sup>e</sup></li><li>Paiement sécurisé</li></ul>
     </aside>
   </div>
 
@@ -115,7 +115,7 @@
   /* Tableau des prix : une ligne par quantité, une colonne par mode de retrait / livraison (−10 %, ancien prix barré) */
   const perSac = (p, n) => (p / n).toLocaleString("fr-FR", { minimumFractionDigits: 3, maximumFractionDigits: 3 }) + " €/sac";
   document.getElementById("qty").innerHTML = `<div class="pgrid__intro"><span>🛍️ Cliquez sur un prix pour choisir la <b>quantité</b> et le <b>mode de réception</b>.</span><span class="pgrid__legend"><i></i>Prix HT · −10 %</span></div>
-    <div class="pgrid__scroll"><table class="pgrid"><thead><tr><th class="pgrid__q">Quantité</th>${S.deliv.map((d) => `<th class="${d.paid ? "is-day" : ""}"><span class="pgrid__ico">${d.paid ? "⚡" : "📍"}</span><b>${esc(d.paid ? "Livraison jour même" : "Retrait à l'atelier")}</b><small>${esc(d.paid ? "Paris & IDF" : "Paris 10e · gratuit")}</small>${d.paid ? `<span class="pgrid__note">${esc(d.hint)}</span>` : ""}<span class="pgrid__tag">−10 %</span></th>`).join("")}</tr></thead>
+    <div class="pgrid__scroll"><table class="pgrid"><thead><tr><th class="pgrid__q">Quantité</th>${S.deliv.map((d) => `<th class="${d.paid ? "is-day" : ""}"><span class="pgrid__ico">${d.paid ? "🚚" : "📍"}</span><b>${esc(d.label)}</b><small>${esc(d.paid ? "Sous 2 à 5 jours" : "Paris 10e · gratuit")}</small><span class="pgrid__note">${esc(d.paid ? "Paris 20 € · hors Paris 60 € TTC" : "Prêt sous 2 à 5 jours")}</span><span class="pgrid__tag">−10 %</span></th>`).join("")}</tr></thead>
     <tbody>${S.qty.map((n, qi) => `<tr><th class="pgrid__q" scope="row">${n.toLocaleString("fr-FR")}<small>sacs</small></th>${S.deliv.map((d, di) => `<td class="${d.paid ? "is-day" : ""}"><button type="button" data-q="${qi}" data-d="${di}"><s>${eur(S.old[n])}</s><b>${eur(S.prices[n])}</b><small>${perSac(S.prices[n], n)}</small></button></td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
   document.getElementById("qty").addEventListener("click", (e) => { const b = e.target.closest("button[data-q]"); if (b) { st.q = +b.dataset.q; st.d = +b.dataset.d; render(); } });
 
@@ -156,7 +156,7 @@
     document.getElementById("recap-list").innerHTML = rows().map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("");
     const ht = price(), d = S.deliv[st.d], go = document.getElementById("go"), bb = document.getElementById("bb-go");
     if (ht) {
-      document.getElementById("recap-price").innerHTML = `<div class="recap__sum"><div><span>Prix HT</span><span>${eur(ht)}</span></div><div><span>Livraison</span><span>${d.paid ? "Selon l'adresse" : d.id === "pickup" ? "Retrait gratuit" : "Offerte"}</span></div></div><div class="recap__ttc"><span>Total HT</span><b>${eur(ht)}</b></div><div class="recap__note">TVA (20 %) ajoutée au moment du paiement.</div><div class="recap__unit">soit ${(ht / S.qty[st.q]).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 3 })} € HT / sac</div>`;
+      document.getElementById("recap-price").innerHTML = `<div class="recap__sum"><div><span>Prix HT</span><span>${eur(ht)}</span></div><div><span>Livraison</span><span>${d.paid ? "Paris 20 € · hors Paris 60 € TTC" : d.id === "pickup" ? "Retrait gratuit" : "Offerte"}</span></div></div><div class="recap__ttc"><span>Total HT</span><b>${eur(ht)}</b></div><div class="recap__note">TVA (20 %) ajoutée au moment du paiement.</div><div class="recap__unit">soit ${(ht / S.qty[st.q]).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 3 })} € HT / sac</div>`;
       go.innerHTML = 'Ajouter au panier <span class="arrow">→</span>'; bb.textContent = "Ajouter au panier";
       document.getElementById("bb-k").textContent = "Total HT"; document.getElementById("bb-ttc").textContent = eur(ht);
     } else {
