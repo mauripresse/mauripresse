@@ -81,6 +81,11 @@
   document.getElementById("p-lead").textContent = P.lead;
   document.getElementById("p-badges").innerHTML = P.badges.map(([b, s]) => `<li><b>${b}</b><span>${s}</span></li>`).join("");
   const ph = document.getElementById("p-photo"); ph.src = `https://images.unsplash.com/photo-${P.photo}?auto=format&fit=crop&w=700&h=700&q=75`; ph.alt = P.photoAlt;
+  /* Photos réelles (en situation) : affichées l'une sous l'autre */
+  if (P.photos && P.photos.length) {
+    ph.src = P.photos[0]; ph.alt = P.photosAlt[0];
+    P.photos.slice(1).forEach((src, i) => { const im = document.createElement("img"); im.src = src; im.alt = P.photosAlt[i + 1] || ""; im.style.marginTop = "10px"; ph.after(im); });
+  }
   document.getElementById("reviews").innerHTML = reviewsHTML("objets-packaging");
   const txt = document.getElementById("f-text"); txt.value = P.text;
 

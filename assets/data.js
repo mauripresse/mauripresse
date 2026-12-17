@@ -783,6 +783,8 @@ const PERSO = {
     name: "Papier alimentaire personnalisé", short: "papier alimentaire",
     lead: "Papier ingraissable pour burgers, sandwichs, frites et viennoiseries, imprimé à votre logo. Encres alimentaires, contact direct avec les aliments.",
     photo: "1585238341267-1cfec2046a55", photoAlt: "Burger posé sur du papier alimentaire",
+    /* Photos réelles (en situation) : elles défilent dans l'aperçu */
+    photos: [IMG + "papier-alimentaire-1.jpg", IMG + "papier-alimentaire-2.jpg"], photosAlt: ["Croissant garni sur papier alimentaire imprimé à motif", "Croquettes et sauce sur papier alimentaire imprimé à motif"],
     badges: [["✓ Maquette avant tirage", "BAT envoyé avant impression"], ["🍔 Contact alimentaire", "Encres et papier certifiés"], ["🇫🇷 Imprimé en France", "dans notre atelier, Paris 10e"], ["🔒 Paiement sécurisé", "CB, espèces ou lien de paiement"]],
     groups: [
       { id: "papier", label: "Papier", swatch: true, options: [{ label: "Blanc ingraissable", hint: "40 g · le plus choisi", hex: "#f7f5ef", v: "blanc" }, { label: "Kraft ingraissable", hint: "40 g · aspect naturel", hex: "#c9a173", v: "kraft" }] },
