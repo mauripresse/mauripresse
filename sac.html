@@ -74,8 +74,12 @@
         <p class="sac__hint">Importez votre logo avec le bouton sous l'aperçu (PNG, JPG). Pas de logo ? Nos graphistes le mettent en page gratuitement.</p>
       </section>
       <section class="og">
-        <div class="og__head"><span class="og__n">6</span><h3>Quantité et livraison</h3></div>
+        <div class="og__head"><span class="og__n">6</span><h3>Quantité et impression</h3></div>
         <div class="pgrid-wrap" id="qty"></div>
+      </section>
+      <section class="og">
+        <div class="og__head"><span class="og__n">7</span><h3>Retrait ou livraison</h3></div>
+        <div class="opts" id="deliv"></div>
       </section>
     </div>
 
@@ -112,13 +116,14 @@
   document.getElementById("colors").addEventListener("click", (e) => { const b = e.target.closest("[data-i]"); if (b) { st.c = +b.dataset.i; render(); } });
   radios("sides", S.sides, "s");
   radios("inks", S.inks, "i");
-  /* Tableau des prix : une ligne par quantité, une colonne par mode de retrait / livraison (−10 %, ancien prix barré) */
+  radios("deliv", S.deliv, "d");
+  /* Tableau des prix : une ligne par quantité, une colonne Recto / Recto-verso (ancien prix barré) */
   const perSac = (p, n) => (p / n).toLocaleString("fr-FR", { minimumFractionDigits: 3, maximumFractionDigits: 3 }) + " €/sac";
-  const drawTable = () => { const col = S.inks[st.i].id, rv = st.s === 1, pct = "−" + Math.round(S.off(col) * 100) + " %";
-  document.getElementById("qty").innerHTML = `<div class="pgrid__intro"><span>🛍️ Cliquez sur un prix pour choisir la <b>quantité</b> et le <b>mode de réception</b>.</span><span class="pgrid__legend"><i></i>Prix HT · ${pct}</span></div>
-    <div class="pgrid__scroll"><table class="pgrid"><thead><tr><th class="pgrid__q">Quantité</th>${S.deliv.map((d) => `<th class="${d.paid ? "is-day" : ""}"><span class="pgrid__ico">${d.paid ? "🚚" : "📍"}</span><b>${esc(d.label)}</b><small>${esc(d.paid ? "Sous 2 à 5 jours" : "Paris 10e · gratuit")}</small><span class="pgrid__note">${esc(d.paid ? "Paris 30 € · hors Paris 60 € TTC" : "Prêt sous 2 à 5 jours")}</span><span class="pgrid__tag">${pct}</span></th>`).join("")}</tr></thead>
-    <tbody>${S.qty.map((n, qi) => `<tr><th class="pgrid__q" scope="row">${n.toLocaleString("fr-FR")}<small>sacs</small></th>${S.deliv.map((d, di) => `<td class="${d.paid ? "is-day" : ""}"><button type="button" data-q="${qi}" data-d="${di}"><s>${eur(S.refFor(n, col, rv))}</s><b>${eur(S.priceFor(n, col, rv))}</b><small>${perSac(S.priceFor(n, col, rv), n)}</small></button></td>`).join("")}</tr>`).join("")}</tbody></table></div>`; };
-  document.getElementById("qty").addEventListener("click", (e) => { const b = e.target.closest("button[data-q]"); if (b) { st.q = +b.dataset.q; st.d = +b.dataset.d; render(); } });
+  const drawTable = () => { const col = S.inks[st.i].id, pct = "−" + Math.round(S.off(col) * 100) + " %";
+  document.getElementById("qty").innerHTML = `<div class="pgrid__intro"><span>🛍️ Cliquez sur un prix pour choisir la <b>quantité</b> et l'impression <b>recto</b> ou <b>recto-verso</b>.</span><span class="pgrid__legend"><i></i>Prix HT · ${pct}</span></div>
+    <div class="pgrid__scroll"><table class="pgrid"><thead><tr><th class="pgrid__q">Quantité</th>${S.sides.map((sd, si) => `<th class="${si ? "is-day" : ""}"><span class="pgrid__ico">${si ? "🔁" : "🖨️"}</span><b style="text-transform:none">${esc(sd.label)}</b><small>${esc(sd.hint)}</small><span class="pgrid__note">${si ? "+15 % sur le prix recto" : "Prix de base"}</span><span class="pgrid__tag">${pct}</span></th>`).join("")}</tr></thead>
+    <tbody>${S.qty.map((n, qi) => `<tr><th class="pgrid__q" scope="row">${n.toLocaleString("fr-FR")}<small>sacs</small></th>${S.sides.map((sd, si) => `<td class="${si ? "is-day" : ""}"><button type="button" data-q="${qi}" data-s="${si}"><s>${eur(S.refFor(n, col, si === 1))}</s><b>${eur(S.priceFor(n, col, si === 1))}</b><small>${perSac(S.priceFor(n, col, si === 1), n)}</small></button></td>`).join("")}</tr>`).join("")}</tbody></table></div>`; };
+  document.getElementById("qty").addEventListener("click", (e) => { const b = e.target.closest("button[data-q]"); if (b) { st.q = +b.dataset.q; st.s = +b.dataset.s; render(); } });
 
   /* Logo : celui de Mauri Presse par défaut, ou celui du client (reste dans le navigateur) */
   const logos = () => bag.querySelectorAll("[data-bag-logo]"), DEF = logos()[0].src;
@@ -154,7 +159,8 @@
     document.getElementById("v-color").textContent = c.label;
     document.querySelectorAll(".sw").forEach((b) => b.classList.toggle("is-on", +b.dataset.i === st.c));
     drawTable();
-    document.querySelectorAll("#qty button[data-q]").forEach((b) => b.classList.toggle("is-on", +b.dataset.q === st.q && +b.dataset.d === st.d));
+    document.querySelectorAll("#qty button[data-q]").forEach((b) => b.classList.toggle("is-on", +b.dataset.q === st.q && +b.dataset.s === st.s));
+    document.querySelectorAll('input[name="s"]').forEach((r) => (r.checked = +r.value === st.s));
     document.getElementById("recap-list").innerHTML = rows().map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("");
     const ht = price(), d = S.deliv[st.d], go = document.getElementById("go"), bb = document.getElementById("bb-go");
     if (ht) {
