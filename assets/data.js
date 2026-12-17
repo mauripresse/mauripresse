@@ -685,8 +685,9 @@ const SAC = {
   /* Impression noire : −15 % en plus, sur le prix déjà remisé de 10 % (ex. 100 sacs : 89,99 € → 76,49 €).
      refFor = prix barré affiché : l'ancien prix pour les couleurs, le prix à −10 % pour le noir. */
   off: (ink) => (ink === "noir" ? 0.15 : 0.1),
-  refFor(n, ink) { return ink === "noir" ? this.prices[n] : this.old[n]; },
-  priceFor(n, ink) { return ink === "noir" ? Math.round(this.prices[n] * 0.85 * 100) / 100 : this.prices[n]; },
+  /* Recto-verso (rv) : +15 % sur le prix, en noir comme en couleurs (le prix barré suit aussi). */
+  refFor(n, ink, rv) { const p = ink === "noir" ? this.prices[n] : this.old[n]; return rv ? Math.round(p * 1.15 * 100) / 100 : p; },
+  priceFor(n, ink, rv) { const p = ink === "noir" ? Math.round(this.prices[n] * 0.85 * 100) / 100 : this.prices[n]; return rv ? Math.round(p * 1.15 * 100) / 100 : p; },
   deliv: [
     { id: "pickup", label: "Retrait à l'atelier", hint: "Prêt sous 2 à 5 jours · gratuit" },
     { id: "livr", label: "Livraison", hint: "Sous 2 à 5 jours · Paris 20 € · hors Paris (Île-de-France) 60 € TTC", paid: true },
