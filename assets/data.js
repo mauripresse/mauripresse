@@ -186,7 +186,7 @@ const CATS = [
   { id: "support-rigide", name: "Supports rigides", blurb: "Panneaux rigides sur mesure.", items: ["Panneaux & supports rigides"] },
   { id: "tampons", name: "Tampons", blurb: "Tampons encreurs personnalisés, fabriqués à l'atelier.", items: [{ n: "Tampon Trodat Printy", from: 22.9, f: "tampons", t: 3 }, { n: "Tampon Trodat Professional", from: 75.9, f: "tampons", t: 14 }, { n: "Tampon rond", from: 36.9, f: "tampons", t: 13 }, { n: "Tampon carré", from: 22.9, f: "tampons", t: 9 }] },
   { id: "plv-expo", name: "PLV & expo", blurb: "Stands, présentoirs et PLV.", items: ["PLV, stands & expo"] },
-  { id: "objets-packaging", name: "Sacs, objets pub & packaging", blurb: "Textile, goodies et boîtes personnalisées.", items: [{ n: "Sac kraft personnalisé restaurant · 26 × 17 × 29 cm", from: 89.99, h: "sac.html" }, { n: "Papier alimentaire personnalisé", h: "perso.html?p=papier" }, { n: "Serviettes personnalisées", h: "perso.html?p=serviette" }, "Sacs personnalisés", "Objets publicitaires", "Packaging & boîtes", "Textile personnalisé"] },
+  { id: "objets-packaging", name: "Sacs, objets pub & packaging", blurb: "Textile, goodies et boîtes personnalisées.", items: [{ n: "Sac kraft personnalisé restaurant · 26 × 17 × 29 cm", from: 84.99, h: "sac.html" }, { n: "Papier alimentaire personnalisé", h: "perso.html?p=papier" }, { n: "Serviettes personnalisées", h: "perso.html?p=serviette" }, "Sacs personnalisés", "Objets publicitaires", "Packaging & boîtes", "Textile personnalisé"] },
 ];
 
 /* ---------- Utilitaires partagés ---------- */
@@ -682,6 +682,9 @@ const SAC = {
   old: { 100: 99.99, 250: 169.99, 500: 219.99, 1000: 289.99, 2000: 499.99, 5000: 1049.99, 10000: 1899.99 },
   /* Prix affichés : −10 % sur la grille ci-dessus (l'ancien prix reste barré dans le tableau). */
   get prices() { return Object.fromEntries(Object.entries(this.old).map(([q, p]) => [q, Math.round(p * 0.9 * 100) / 100])); },
+  /* Remise selon l'encre : impression noire −15 %, couleurs (quadri) −10 % (toujours sur l'ancien prix barré). */
+  off: (ink) => (ink === "noir" ? 0.15 : 0.1),
+  priceFor(n, ink) { return Math.round(this.old[n] * (1 - this.off(ink)) * 100) / 100; },
   deliv: [
     { id: "pickup", label: "Retrait à l'atelier", hint: "Prêt sous 2 à 5 jours · gratuit" },
     { id: "livr", label: "Livraison", hint: "Sous 2 à 5 jours · Paris 20 € · hors Paris (Île-de-France) 60 € TTC", paid: true },
