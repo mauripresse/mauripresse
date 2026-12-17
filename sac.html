@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sac kraft personnalisé pour restaurant · Mauri Presse</title>
-<meta name="description" content="Sac kraft personnalisé avec votre logo pour la vente à emporter : 26 × 17 × 29 cm, kraft brun ou blanc, maquette avant tirage, prêt sous 2 à 5 jours, imprimé en France. Dès 84,99 € HT les 100.">
+<meta name="description" content="Sac kraft personnalisé avec votre logo pour la vente à emporter : 26 × 17 × 29 cm, kraft brun ou blanc, maquette avant tirage, prêt sous 2 à 5 jours, imprimé en France. Dès 76,49 € HT les 100.">
 <link rel="icon" href="assets/img/favicon.ico">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -117,7 +117,7 @@
   const drawTable = () => { const col = S.inks[st.i].id, pct = "−" + Math.round(S.off(col) * 100) + " %";
   document.getElementById("qty").innerHTML = `<div class="pgrid__intro"><span>🛍️ Cliquez sur un prix pour choisir la <b>quantité</b> et le <b>mode de réception</b>.</span><span class="pgrid__legend"><i></i>Prix HT · ${pct}</span></div>
     <div class="pgrid__scroll"><table class="pgrid"><thead><tr><th class="pgrid__q">Quantité</th>${S.deliv.map((d) => `<th class="${d.paid ? "is-day" : ""}"><span class="pgrid__ico">${d.paid ? "🚚" : "📍"}</span><b>${esc(d.label)}</b><small>${esc(d.paid ? "Sous 2 à 5 jours" : "Paris 10e · gratuit")}</small><span class="pgrid__note">${esc(d.paid ? "Paris 20 € · hors Paris 60 € TTC" : "Prêt sous 2 à 5 jours")}</span><span class="pgrid__tag">${pct}</span></th>`).join("")}</tr></thead>
-    <tbody>${S.qty.map((n, qi) => `<tr><th class="pgrid__q" scope="row">${n.toLocaleString("fr-FR")}<small>sacs</small></th>${S.deliv.map((d, di) => `<td class="${d.paid ? "is-day" : ""}"><button type="button" data-q="${qi}" data-d="${di}"><s>${eur(S.old[n])}</s><b>${eur(S.priceFor(n, col))}</b><small>${perSac(S.priceFor(n, col), n)}</small></button></td>`).join("")}</tr>`).join("")}</tbody></table></div>`; };
+    <tbody>${S.qty.map((n, qi) => `<tr><th class="pgrid__q" scope="row">${n.toLocaleString("fr-FR")}<small>sacs</small></th>${S.deliv.map((d, di) => `<td class="${d.paid ? "is-day" : ""}"><button type="button" data-q="${qi}" data-d="${di}"><s>${eur(S.refFor(n, col))}</s><b>${eur(S.priceFor(n, col))}</b><small>${perSac(S.priceFor(n, col), n)}</small></button></td>`).join("")}</tr>`).join("")}</tbody></table></div>`; };
   document.getElementById("qty").addEventListener("click", (e) => { const b = e.target.closest("button[data-q]"); if (b) { st.q = +b.dataset.q; st.d = +b.dataset.d; render(); } });
 
   /* Logo : celui de Mauri Presse par défaut, ou celui du client (reste dans le navigateur) */
