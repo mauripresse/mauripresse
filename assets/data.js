@@ -1007,11 +1007,14 @@ function pxGrid(F) {
   };
   const c = (F, id, ch) => { const i = F.groups.findIndex((g) => g.id === id); return i < 0 ? 0 : ch[i] || 0; };
   wire("depliants", (s, ch) => "s" + s + "_" + c(FORMATS.depliants, "papier", ch));
-  /* Dépliant A5 fermé (135, 170 et 250 g) : prix jour même fixés par Mauri Presse (HT ; 100 ex. à 90 €, le reste +5 % arrondi). Au-delà de 2 500 ex. : pas de jour même. */
+  /* Dépliants A5 et A4 fermés (135, 170 et 250 g) : prix jour même fixés par Mauri Presse (HT ; 100 ex. à 90 €, le reste +5 % arrondi). Au-delà de 2 500 ex. : pas de jour même. */
   const DEP_DAY = {
     s0_0: { 100: 90, 250: 131, 500: 184, 1000: 305, 2500: 609 },              /* couché brillant 135 g */
     s0_1: { 100: 104.5, 250: 148.5, 500: 214.5, 1000: 385, 2500: 731.5 },     /* couché mat 170 g */
     s0_2: { 100: 108.9, 250: 159.5, 500: 231, 1000: 438.9, 2500: 907.5 },     /* couché mat 250 g */
+    s1_0: { 100: 117, 250: 193.5, 500: 261, 1000: 463.5, 2500: 1026 },        /* A4 fermé · couché brillant 135 g */
+    s1_1: { 100: 136.8, 250: 220.5, 500: 337.5, 1000: 576, 2500: 1300.5 },    /* A4 fermé · couché mat 170 g */
+    s1_2: { 100: 144, 250: 243, 500: 373.5, 1000: 711, 2500: 1674 },          /* A4 fermé · couché mat 250 g */
   };
   const DG = FORMATS.depliants.grid, depApply = DG && DG.apply;
   if (depApply) DG.apply = (s, rv, pi, ch) => {
