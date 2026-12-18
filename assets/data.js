@@ -1007,6 +1007,14 @@ function pxGrid(F) {
   };
   const c = (F, id, ch) => { const i = F.groups.findIndex((g) => g.id === id); return i < 0 ? 0 : ch[i] || 0; };
   wire("depliants", (s, ch) => "s" + s + "_" + c(FORMATS.depliants, "papier", ch));
+  /* Dépliant A5 fermé, couché brillant 135 g : prix jour même fixés par Mauri Presse (HT). Au-delà de 2 500 ex. : pas de jour même. */
+  const DEP_DAY = { s0_0: { 100: 75, 250: 125, 500: 175, 1000: 290, 2500: 580 } };
+  const DG = FORMATS.depliants.grid, depApply = DG && DG.apply;
+  if (depApply) DG.apply = (s, rv, pi, ch) => {
+    depApply(s, rv, pi, ch);
+    const fixe = DEP_DAY[FORMATS.depliants.px.key(s, ch || [])], day = DG.cols.find((col) => col.sameDay);
+    if (fixe && day) day.now = DG.qty.map((n) => (fixe[n] != null ? fixe[n] : null));
+  };
 })();
 (() => {
   if (typeof PXDATA === "undefined") return;
