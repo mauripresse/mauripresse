@@ -2562,3 +2562,9 @@ img.stamp3d { transform: none; }
 .lot { font-style: normal; font-weight: 700; color: #1c7a45; margin-left: 4px; }
 .chips-q button.is-on .lot { color: inherit; }
 .recap__lot { color: #1c7a45; font-weight: 600; }
+
+/* Dépliants : symbole de pliage (dessin au trait) sous la vignette */
+.sz__fold { display: flex; align-items: center; gap: 8px; margin: 8px 0 -2px; }
+.sz__fold svg { width: 30px; height: 30px; flex: none; display: block; }
+.sz__fold svg polygon { stroke: #2b2a3a; stroke-width: 1.8; stroke-linejoin: round; }
+.sz__fold b { font-size: 13px; font-weight: 700; color: #1d6fd1; white-space: nowrap; }

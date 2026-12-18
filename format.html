@@ -9,13 +9,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=202612182022">
+<link rel="stylesheet" href="assets/style.css?v=202612182026">
 </head>
 <body>
 <div id="site-header"></div>
-<script src="assets/pxdata.js?v=202612182022"></script>
-<script src="assets/data.js?v=202612182022"></script>
-<script src="assets/app.js?v=202612182022"></script>
+<script src="assets/pxdata.js?v=202612182026"></script>
+<script src="assets/data.js?v=202612182026"></script>
+<script src="assets/app.js?v=202612182026"></script>
 
 <main>
   <section class="pagehead"><div class="wrap">
@@ -132,8 +132,19 @@
   const thumb = (z, i) => F.kind === "stamp" ? `<span class="sz__pic sz__pic--stamp"><img class="stamp3d" src="${stampImg(z)}" alt="" loading="lazy"></span>` : F.kind === "rollup"
     ? `<span class="sz__pic sz__pic--ru"><span class="lineup__shape ru-shape" style="--w:${z.w};--h:${z.h}">${rollupHTML(ruIndex[i])}</span></span>`
     : F.kind === "fold"
-      ? `<span class="sz__pic" style="--mw:${maxW};--mh:${maxH}">${fold(z, true, i)}</span>`
+      ? `<span class="sz__pic" style="--mw:${maxW};--mh:${maxH}">${fold(z, true, i)}</span>${foldIcon(z)}`
       : `<span class="sz__pic" style="--mw:${maxW};--mh:${maxH}"><span class="lineup__shape" style="--w:${z.w};--h:${z.h}">${artHTML(F, z)}</span></span>`;
+  /* Symbole de pliage (dessin au trait) : 1 pli, 2 plis roulés ou 2 plis accordéon */
+  function foldIcon(z) {
+    const P = (pts, f) => `<polygon points="${pts}" fill="${f || "#fff"}"/>`;
+    const svg = z.folds === 1
+      ? P("8,14 30,20 30,52 8,46") + P("30,20 52,12 52,44 30,52")
+      : z.zig
+        ? P("8,14 22,20 22,52 8,46") + P("22,20 38,14 38,46 22,52", "#e6e6e6") + P("38,14 52,20 52,52 38,46")
+        : P("20,8 46,12 46,46 20,42", "#e6e6e6") + P("12,14 34,18 34,54 12,50") + P("34,18 46,12 46,46 34,54");
+    const faces = z.folds === 1 ? "4 faces" : "6 faces";
+    return `<span class="sz__fold" title="${esc(z.pli + " · " + faces)}"><svg viewBox="0 0 60 60" aria-hidden="true">${svg}</svg><b>${esc(z.pli.replace(/ (roulés|accordéon)$/, ""))} · ${faces}</b></span>`;
+  }
   function sizes() {
     document.getElementById("sizes").innerHTML = F.sizes.map((z, i) => `
       <button type="button" class="sz${i === st.s ? " is-on" : ""}" data-i="${i}" role="radio" aria-checked="${i === st.s}">
