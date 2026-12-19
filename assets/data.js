@@ -1111,8 +1111,8 @@ function pxGrid(F) {
       });
       delete F.papierTaille;
       F.groups = [{ id: "papier", label: "Papier", options: [...QUAL, ...extra.map(({ label, hint }) => ({ label, hint }))] },
-        { id: "finition", label: "Papier couché : brillant ou mat", options: [{ label: "Couché brillant", hint: "Couleurs vives" }, { label: "Couché mat", hint: "Sans reflets" }] },
-        { id: "grammage", label: "Grammage (papier couché)", options: grams.map((g) => ({ label: g + " g" })) }];
+        { id: "finition", label: "Papier couché : brillant ou mat", when: [0, 0], options: [{ label: "Couché brillant", hint: "Couleurs vives" }, { label: "Couché mat", hint: "Sans reflets" }] },
+        { id: "grammage", label: "Grammage (papier couché)", when: [0, 0], options: grams.map((g) => ({ label: g + " g" })) }];
       F.px = { qty, days: [3, 4, 5], t, r: {}, key };
       pxGrid(F);
     };

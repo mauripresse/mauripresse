@@ -9,13 +9,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=202612191859">
+<link rel="stylesheet" href="assets/style.css?v=202612191903">
 </head>
 <body>
 <div id="site-header"></div>
-<script src="assets/pxdata.js?v=202612191859"></script>
-<script src="assets/data.js?v=202612191859"></script>
-<script src="assets/app.js?v=202612191859"></script>
+<script src="assets/pxdata.js?v=202612191903"></script>
+<script src="assets/data.js?v=202612191903"></script>
+<script src="assets/app.js?v=202612191903"></script>
 
 <main>
   <section class="pagehead"><div class="wrap">
@@ -156,7 +156,7 @@
 
   /* ---------- Options, quantité, délai ---------- */
   document.getElementById("options").innerHTML = F.groups.map((g, gi) => `
-    <fieldset class="og" style="border-left:0;border-right:0;border-bottom:0;margin:0;padding-inline:0">
+    <fieldset class="og" data-g="${gi}" style="border-left:0;border-right:0;border-bottom:0;margin:0;padding-inline:0">
       <legend class="sr">${esc(g.label)}</legend>
       <div class="og__head"><span class="og__n">${gi + 2}</span><h3>${esc(g.label)}</h3></div>
       <div class="opts">${g.options.map((o, oi) => `
@@ -198,11 +198,19 @@
   const rows = () => {
     const s = F.sizes[st.s], d = F.deliv.find((x) => x.id === st.d);
     return [["Produit", MODEL ? MODEL : F.name], ["Taille", F.kind === "rollup" ? `${s.w} × ${s.h} cm (${s.name})` : F.kind === "fold" ? `${s.label} · ${s.pli} (${s.w} × ${s.h} cm ouvert)` : `${s.label} · ${s.hint}`],
-      ...F.groups.map((g, i) => [g.label, g.options[st.c[i]].label]), ...(G ? [["Quantité", G.qty[st.q].toLocaleString("fr-FR") + " " + (F.unit || "ex.")], ["Délai", colLabel(G.cols.find((c) => c.id === st.col)) + (st.col === "day" ? " · Paris & IDF" : "")]] : [["Quantité", F.qty[st.q].toLocaleString("fr-FR") + " " + F.unit], ["Délai", d.label + " · " + d.sub]])];
+      ...F.groups.map((g, i) => [g.label, g.options[st.c[i]].label]).filter((r, i) => gShown(i)), ...(G ? [["Quantité", G.qty[st.q].toLocaleString("fr-FR") + " " + (F.unit || "ex.")], ["Délai", colLabel(G.cols.find((c) => c.id === st.col)) + (st.col === "day" ? " · Paris & IDF" : "")]] : [["Quantité", F.qty[st.q].toLocaleString("fr-FR") + " " + F.unit], ["Délai", d.label + " · " + d.sub]])];
   };
   const devisHref = () => "contact.html?" + new URLSearchParams({ produit: (MODEL || F.name) + " " + rows()[1][1], config: rows().slice(1).map(([k, v]) => k + " : " + v).join(" | ") });
 
+  /* Option visible seulement si une autre est choisie (g.when = [n° du groupe, n° de l'option]), ex. brillant / mat pour le papier couché */
+  function gShown(i) { const w = F.groups[i].when; return !w || st.c[w[0]] === w[1]; }
+  function showGroups() {
+    let n = 2;
+    document.querySelectorAll("#options fieldset[data-g]").forEach((fs) => { const ok = gShown(+fs.dataset.g); fs.hidden = !ok; if (ok) fs.querySelector(".og__n").textContent = n++; });
+    document.getElementById("qty-n").textContent = n;
+  }
   function render() {
+    showGroups();
     /* Séries d'affiches : le papier dépend du format */
     if (F.papierTaille) { F.groups[0].options[0].label = F.papierTaille[st.s]; document.querySelector("#options .opt b").textContent = F.papierTaille[st.s]; }
     if (G) buildGrid();
