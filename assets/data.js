@@ -1114,10 +1114,9 @@ function pxGrid(F) {
       F.px = { qty, days: [3, 4, 5], t, r: {}, key };
       pxGrid(F);
     };
-    build("affichespetite", [1, 2, 3, 5, 10, 20, 25, 30, 50, 75, 99], [130, 170, 200, 250, 300],
-      [{ code: "photo230", label: "Papier photo satiné 230 g", hint: "Rendu photo" }, { code: "outdoor130", label: "Papier outdoor 130 g", hint: "Pour l'extérieur" }]);
+    build("affichespetite", [1, 2, 3, 5, 10, 20, 25, 30, 50, 75, 99], [130, 170, 200, 250, 300], []);
     build("affichesgrande", [100, 150, 200, 250, 300, 500, 1000, 2500, 5000], [130, 170, 250, 300], []);
-    if (FORMATS.affichespetite) FORMATS.affichespetite.desc = "De 1 à 99 affiches du même visuel, du A3 au A0 (format vertical). Couché brillant ou mat de 130 à 300 g, papier affiche, photo ou outdoor. Livraison en 3 à 5 jours ouvrés.";
+    if (FORMATS.affichespetite) FORMATS.affichespetite.desc = "De 1 à 99 affiches du même visuel, du A3 au A0 (format vertical). Couché brillant ou mat de 130 à 300 g ou papier affiche 115 g. Livraison en 3 à 5 jours ouvrés.";
     if (FORMATS.affichesgrande) FORMATS.affichesgrande.desc = "À partir de 100 affiches du même visuel, du A3 au A0. Couché brillant ou mat de 130 à 300 g ou papier affiche 115 g. Livraison en 4 à 5 jours ouvrés.";
   })();
 })();
