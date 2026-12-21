@@ -955,7 +955,8 @@ const CARD_PX = {
 };
 CARD_PX.fmt = CARD_PX.fmt.map(pxMarge);
 const NO_SAME_DAY = ["l_soft1", "l_soft2", "vernis", "or"];
-const FIN_PX = [{ label: "Sans pelliculage" }, { label: "Pelliculage mat soft-touch (recto)", hint: "Toucher velours", px: "l_soft1" }, { label: "Pelliculage brillant (recto/verso)", hint: "Couleurs éclatantes", px: "l_bri2" },
+/* Pelliculage brillant recto : même tarif que le mat recto (chez le fournisseur, brillant et mat recto/verso ont le même prix). */
+const FIN_PX = [{ label: "Sans pelliculage" }, { label: "Pelliculage mat soft-touch (recto)", hint: "Toucher velours", px: "l_soft1" }, { label: "Pelliculage brillant (recto)", hint: "Couleurs éclatantes", px: "l_mat1" }, { label: "Pelliculage brillant (recto/verso)", hint: "Couleurs éclatantes", px: "l_bri2" },
   { label: "Pelliculage mat (recto)", px: "l_mat1" }, { label: "Pelliculage mat (recto/verso)", px: "l_mat2" }, { label: "Pelliculage soft-touch (recto/verso)", px: "l_soft2" },
   { label: "Vernis sélectif 3D", hint: "Relief brillant au toucher", px: "vernis" }, { label: "Dorure or 3D", hint: "Effet métallisé en relief", px: "or" }];
 (() => {
