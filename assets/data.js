@@ -924,6 +924,9 @@ FLY_GRID.apply = (sizeIdx, rectoVerso, paperIdx) => {
 };
 FLY_GRID.apply(3, false, 0);
 FORMATS.flyers.from = Math.min(...FLY_GRID.byPaper.flatMap((g) => g.map((f) => f[0][2])));
+/* Flyers : dates de livraison affichées (jours ouvrés après la commande) : jeudi, lundi suivant, mercredi suivant pour une commande le lundi.
+   Les prix des colonnes ne changent pas. */
+FLY_GRID.cols.forEach((c) => { const d = { j2: 3, j3: 5, j5: 7 }[c.id]; if (d) c.days = d; });
 
 /* ---------- Cartes de visite : prix fournisseur (relevé du 25/11/2026, prix barrés, HT) ----------
    Prix de base par format (couché mat 350 g, recto/verso, sans pelliculage) pour 100 → 2 500 ex. et 3 dates
