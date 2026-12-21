@@ -844,8 +844,17 @@ const FLY_GRID = {
 /* Jour même = prix de base (non remisé) du délai le plus rapide + 40 %, seulement jusqu'à 5 000 ex. */
 FLY_GRID.cols.unshift({ id: "day", sameDay: true, badge: "+40 % · Paris & IDF", max: 5000,
   now: FLY_GRID.cols[0].old.map((p, i) => (FLY_GRID.qty[i] <= 5000 ? Math.round(p * 1.4 * 100) / 100 : null)) });
-/* Date de livraison : jours ouvrés (lundi → vendredi) */
-const workDate = (n) => { const d = new Date(); let k = n; while (k > 0) { d.setDate(d.getDate() + 1); if (d.getDay() !== 0 && d.getDay() !== 6) k--; } return d; };
+/* Jours fériés français : pas de livraison ces jours-là (fixes + lundi de Pâques, Ascension, lundi de Pentecôte) */
+const isFerie = (d) => {
+  const y = d.getFullYear(), md = (d.getMonth() + 1) + "-" + d.getDate();
+  if (["1-1", "5-1", "5-8", "7-14", "8-15", "11-1", "11-11", "12-25"].includes(md)) return true;
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, e = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30;
+  const l = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - e - (c % 4)) % 7, m = Math.floor((a + 11 * e + 22 * l) / 451);
+  const paques = new Date(y, Math.floor((e + l - 7 * m + 114) / 31) - 1, ((e + l - 7 * m + 114) % 31) + 1);
+  return [1, 39, 50].some((k) => { const x = new Date(paques); x.setDate(x.getDate() + k); return x.getMonth() === d.getMonth() && x.getDate() === d.getDate(); });
+};
+/* Date de livraison : jours ouvrés (lundi → vendredi, hors jours fériés) */
+const workDate = (n) => { const d = new Date(); let k = n; while (k > 0) { d.setDate(d.getDate() + 1); if (d.getDay() !== 0 && d.getDay() !== 6 && !isFerie(d)) k--; } return d; };
 const fmtDay = (d) => [d.toLocaleDateString("fr-FR", { weekday: "long" }), d.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" })];
 FORMATS.flyers.grid = FLY_GRID;
 /* Prix retenus : les anciens prix (non remisés) deviennent les prix du site, sans prix barré ni remise. */
