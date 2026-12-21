@@ -926,7 +926,14 @@ FLY_GRID.apply(3, false, 0);
 FORMATS.flyers.from = Math.min(...FLY_GRID.byPaper.flatMap((g) => g.map((f) => f[0][2])));
 /* Flyers : dates de livraison affichées (jours ouvrés après la commande) : jeudi, lundi suivant, mercredi suivant pour une commande le lundi.
    Les prix des colonnes ne changent pas. */
-FLY_GRID.cols.forEach((c) => { const d = { j2: 3, j3: 5, j5: 7 }[c.id]; if (d) c.days = d; });
+/* Commande payée avant midi (heure de Paris, du lundi au vendredi) : chaque date arrive un jour ouvré plus tôt (2, 4 et 6 jours).
+   Après midi, le week-end ou un jour férié : 3, 5 et 7 jours ouvrés. */
+const FLY_AVANT_MIDI = (() => { try {
+  const f = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Paris", weekday: "short", hour: "2-digit", hour12: false }).formatToParts(new Date());
+  const g = (t) => f.find((x) => x.type === t).value;
+  return !["Sat", "Sun"].includes(g("weekday")) && +g("hour") < 12;
+} catch (e) { return false; } })();
+FLY_GRID.cols.forEach((c) => { const d = { j2: 3, j3: 5, j5: 7 }[c.id]; if (d) c.days = d - (FLY_AVANT_MIDI ? 1 : 0); });
 
 /* ---------- Cartes de visite : prix fournisseur (relevé du 25/11/2026, prix barrés, HT) ----------
    Prix de base par format (couché mat 350 g, recto/verso, sans pelliculage) pour 100 → 2 500 ex. et 3 dates
