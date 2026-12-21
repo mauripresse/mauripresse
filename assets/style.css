@@ -2568,3 +2568,17 @@ img.stamp3d { transform: none; }
 .sz__fold svg { width: 30px; height: 30px; flex: none; display: block; }
 .sz__fold svg polygon { stroke: #2b2a3a; stroke-width: 1.8; stroke-linejoin: round; }
 .sz__fold b { font-size: 13px; font-weight: 700; color: #1d6fd1; white-space: nowrap; }
+
+/* Options en grille de 3 colonnes (pelliculage des cartes de visite) */
+.opts.opts--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.opts--3 .opt--full { grid-column: 1 / -1; }
+@media (max-width: 560px) { .opts.opts--3 { grid-template-columns: 1fr; } }
+
+/* Finition spéciale des cartes de visite : pastilles visuelles */
+.fin { display: block; width: 64px; height: 64px; margin: 2px auto 10px; border-radius: 50%; }
+.fin--none { border: 2px solid #8a8a95; position: relative; }
+.fin--none::after { content: ""; position: absolute; left: -8px; right: -8px; top: 50%; border-top: 2px solid #8a8a95; transform: rotate(-45deg); }
+.fin--vernis { background: radial-gradient(circle at 35% 30%, #fffef8 0 18%, #f3eedd 45%, #d9d2bb 100%); box-shadow: 0 6px 12px -6px rgba(0,0,0,.4); }
+.fin--or { background: radial-gradient(circle at 35% 30%, #fff3c4 0 10%, #e6b43c 35%, #a8741a 75%, #6b4710 100%); box-shadow: 0 6px 12px -6px rgba(0,0,0,.45); }
+.fin--argent { background: radial-gradient(circle at 35% 30%, #ffffff 0 12%, #d6d8dc 38%, #9a9ea6 75%, #5f636b 100%); box-shadow: 0 6px 12px -6px rgba(0,0,0,.45); }
+.opt:has(.fin) span { text-align: center; }

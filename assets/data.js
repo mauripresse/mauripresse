@@ -956,9 +956,12 @@ const CARD_PX = {
 CARD_PX.fmt = CARD_PX.fmt.map(pxMarge);
 const NO_SAME_DAY = ["l_soft1", "l_soft2", "vernis", "or"];
 /* Pelliculage brillant recto : même tarif que le mat recto (chez le fournisseur, brillant et mat recto/verso ont le même prix). */
-const FIN_PX = [{ label: "Sans pelliculage" }, { label: "Pelliculage mat soft-touch (recto)", hint: "Toucher velours", px: "l_soft1" }, { label: "Pelliculage brillant (recto)", hint: "Couleurs éclatantes", px: "l_mat1" }, { label: "Pelliculage brillant (recto/verso)", hint: "Couleurs éclatantes", px: "l_bri2" },
-  { label: "Pelliculage mat (recto)", px: "l_mat1" }, { label: "Pelliculage mat (recto/verso)", px: "l_mat2" }, { label: "Pelliculage soft-touch (recto/verso)", px: "l_soft2" },
-  { label: "Vernis sélectif 3D", hint: "Relief brillant au toucher", px: "vernis" }, { label: "Dorure or 3D", hint: "Effet métallisé en relief", px: "or" }];
+const FIN_PX = [{ label: "Sans pelliculage", full: true },
+  { label: "Brillant recto seul", px: "l_mat1" }, { label: "Mat recto seul", px: "l_mat1" }, { label: "Soft Touch recto seul", px: "l_soft1" },
+  { label: "Brillant recto et verso", px: "l_bri2" }, { label: "Mat recto et verso", px: "l_mat2" }, { label: "Soft Touch recto et verso", px: "l_soft2" }];
+/* Finition spéciale (étape à part) : vernis 3D, laminage or ou argent 3D (l'argent au même tarif que l'or) */
+const SPEC_PX = [{ label: "Aucun", fin: "none" }, { label: "Vernis 3D", fin: "vernis", px: "vernis" },
+  { label: "Laminage or 3D brillant", fin: "or", px: "or" }, { label: "Laminage argent 3D brillant", fin: "argent", px: "or" }];
 (() => {
   const D = () => [
     { id: "day", label: "Jour même", sub: "Livraison Paris 20 € · hors Paris 50 € TTC", short: "Jour même", days: 0, paid: true },
@@ -979,7 +982,12 @@ const FIN_PX = [{ label: "Sans pelliculage" }, { label: "Pelliculage mat soft-to
     p.qty = CARD_PX.qty.slice(); p.defQty = 100; p.deliv = D(); p.defDeliv = "j5"; delete p.base;
     p.groups.forEach((g) => g.options.forEach((o) => { delete o.mult; }));
     const g = (id) => p.groups.find((x) => x.id === id);
-    if (g("finition")) g("finition").options = FIN_PX.map((o) => ({ ...o }));
+    if (g("finition")) {
+      g("finition").options = FIN_PX.map((o) => ({ ...o })); g("finition").label = "Pelliculage"; g("finition").cols3 = true;
+      p.groups.splice(p.groups.indexOf(g("finition")) + 1, 0, { id: "speciale", label: "Finition spéciale", visual: true, options: SPEC_PX.map((o) => ({ ...o })) },
+        /* Côté de la finition : visible seulement si une finition spéciale est choisie (même prix) */
+        { id: "cote-fin", label: "Indications pour la finition", showIf: { id: "speciale", not: 0 }, options: [{ label: "Recto seul" }, { label: "Verso seul" }, { label: "Recto et verso" }] });
+    }
     if (g("coins")) g("coins").options[1].px = "round";
     p.px = price(p);
   });
