@@ -983,7 +983,7 @@ const FIN_PX = [{ label: "Sans pelliculage" }, { label: "Pelliculage mat soft-to
     p.px = price(p);
   });
   /* Cartes classiques : papiers et grammages proposés chez le fournisseur */
-  PRODUCTS.cartes.groups.find((x) => x.id === "papier").options = [{ label: "Classic demimatt – Couché mat" }, { label: "Classic gloss – Couché brillant" }, { label: "Papier recyclé", px: "recycle" }, { label: "Papier Havane (kraft)", px: "havane" }];
+  PRODUCTS.cartes.groups.find((x) => x.id === "papier").options = [{ label: "Classic demimatt – Couché mat" }, { label: "Classic gloss – Couché brillant" }];
   PRODUCTS.cartes.groups.find((x) => x.id === "grammage").options = [{ label: "350 g", hint: "Le standard, rigide" }, { label: "300 g", px: "g300" }, { label: "250 g", px: "g250" }, { label: "130 g", hint: "Fin et léger", px: "g130" }];
   PRODUCTS.cartes.groups.find((x) => x.id === "grammage").label = "Grammage";
   const kraft = PRODUCTS.classic.groups.find((x) => x.id === "papier").options.find((o) => /kraft/i.test(o.label)); if (kraft) kraft.px = "havane";
