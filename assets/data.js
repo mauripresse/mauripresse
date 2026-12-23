@@ -986,8 +986,13 @@ const SPEC_PX = [{ label: "Aucun", fin: "none" }, { label: "Vernis 3D", fin: "ve
     p.groups.forEach((g, i) => { const o = g.options[choices?.[i] ?? 0]; if (o && o.px) v *= CARD_PX.r[o.px][qi][col]; });
     /* Soft-touch, vernis sélectif 3D et dorure : pas de fabrication le jour même */
     if (d.id === "day" && p.groups.some((g, i) => { const o = g.options[choices?.[i] ?? 0]; return o && NO_SAME_DAY.includes(o.px); })) return NaN;
-    if (d.id === "day" && CARD_PX.qty[qi] > 2500) return NaN; /* jour même : prix à venir au-delà de 2 500 ex. */
-    if (d.id === "day") v *= 1.4 * (/verso/i.test((opt("impression") || {}).label || "") ? 1.1 : 1);
+    /* Jour même : prix fixés par Mauri Presse (HT, 8,5 × 5,5 cm sans option) jusqu'à 2 500 ex. ;
+       les autres formats et options gardent le même écart qu'au délai le plus rapide (+10 % en recto/verso). */
+    if (d.id === "day") {
+      const JM = { 100: 40, 250: 70, 500: 90, 1000: 120, 2500: 190 }, n = CARD_PX.qty[qi];
+      if (JM[n] == null) return NaN;
+      v = JM[n] * (v / CARD_PX.fmt[0][qi][0]) * (/verso/i.test((opt("impression") || {}).label || "") ? 1.1 : 1);
+    }
     return v;
   };
   Object.entries(PRODUCTS).forEach(([k, p]) => {
