@@ -9,13 +9,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=202612232045">
+<link rel="stylesheet" href="assets/style.css?v=202612232046">
 </head>
 <body>
 <div id="site-header"></div>
-<script src="assets/pxdata.js?v=202612232045"></script>
-<script src="assets/data.js?v=202612232045"></script>
-<script src="assets/app.js?v=202612232045"></script>
+<script src="assets/pxdata.js?v=202612232046"></script>
+<script src="assets/data.js?v=202612232046"></script>
+<script src="assets/app.js?v=202612232046"></script>
 
 <main>
   <section class="pagehead"><div class="wrap">
@@ -225,7 +225,7 @@ stages.forEach((st) => {
     const d = delivOf(key, state.d), ht = computePrice(key, state.q, state.c, state.d), qty = p.qty[state.q];
     const rows = [["Produit", p.name], ...p.groups.map((g, i) => [g.label, g.options[state.c[i]].label]).filter((r, i) => gShown(i)), ["Quantité", qty.toLocaleString("fr-FR") + " ex."], ["Délai", d.label + " · " + d.sub]];
     document.getElementById("recap-list").innerHTML = rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("");
-    document.getElementById("r-liv").textContent = d.paid ? "Selon l'adresse" : d.id === "pickup" ? "Retrait gratuit" : "Offerte";
+    document.getElementById("r-liv").textContent = key === "pvcunite" ? "Paris 20 € · IDF 50 € TTC" : d.paid ? "Selon l'adresse" : d.id === "pickup" ? "Retrait gratuit" : "Offerte";
     document.getElementById("recap-date").innerHTML = d.paid ? "🚚 <b>Livraison aujourd'hui</b> à Paris et en Île-de-France. Frais de livraison selon l'adresse, confirmés par l'atelier." : d.days === 0 ? "📍 <b>Retrait à l'atelier</b>, sous réserve de validation des fichiers." : /^Délai /.test(d.label) ? `🚚 <b>${esc(d.label)}</b> · ${esc(d.sub)}` : `🚚 Livraison estimée <b>${deliveryDate((d.daysQ && d.daysQ[qty]) || d.days)}</b>`;
     p.groups.forEach((g, i) => { const e = document.querySelector(`[data-val="${i}"]`); if (e) e.textContent = g.options[state.c[i]].label; });
     document.getElementById("r-ht").textContent = eur(ht);

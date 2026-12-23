@@ -9,13 +9,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=202612232045">
+<link rel="stylesheet" href="assets/style.css?v=202612232046">
 </head>
 <body>
 <div id="site-header"></div>
-<script src="assets/pxdata.js?v=202612232045"></script>
-<script src="assets/data.js?v=202612232045"></script>
-<script src="assets/app.js?v=202612232045"></script>
+<script src="assets/pxdata.js?v=202612232046"></script>
+<script src="assets/data.js?v=202612232046"></script>
+<script src="assets/app.js?v=202612232046"></script>
 
 <main>
   <section class="pagehead"><div class="wrap">
@@ -109,7 +109,7 @@
   /* Livraison (prix TTC) : Paris (75) 20 €, hors Paris (Île-de-France) 50 €, ou 30 € Paris / 60 € hors Paris si le panier contient des sacs.
      Pas de livraison hors IDF. Les frais sont gardés en HT ici (TTC / 1,2), la TVA est ajoutée au total.
      Gratuite si tous les articles ont la livraison incluse (date choisie dans la grille, hors jour même). */
-  const coursier = cart.some((l) => { const x = l.px || {}; return !/^test/.test(x.k || "") && !(x.days && x.col && x.col !== "day"); });
+  const coursier = cart.some((l) => { const x = l.px || {}; return !/^test/.test(x.k || "") && (x.k === "pvcunite" || !(x.days && x.col && x.col !== "day")); /* PVC à l'unité : livraison payante */ });
   const fraisLiv = () => {
     const r = f.querySelector('[name="reception"]:checked'); if (!r || r.value !== "Livraison") return 0;
     const cp = String(f.cp.value || "").replace(/\s/g, "");
