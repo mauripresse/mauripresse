@@ -1057,7 +1057,7 @@ const SPEC_PX = [{ label: "Aucun", fin: "none" }, { label: "Vernis 3D", fin: "ve
     P.px = price(P); PRODUCTS.deluxe = P;
   }
   /* Cartes de visite en PVC (PVC blanc 0,5 mm, 8,5 × 5,4 cm, coins arrondis, quadri, lamination brillante recto seul).
-     Prix HT relevés le 23/12/2026 : Express et Standard, recto ou recto verso. Délais en jours ouvrés selon la quantité. */
+     Prix HT relevés le 23/12/2026 : Express et Standard, recto ou recto verso. Délais : 10 jours ouvrés (Express) et 15 jours ouvrés (Standard), quelle que soit la quantité. */
   {
     const Q = [100, 250, 500, 1000, 2000, 2500, 5000, 8000, 10000];
     const T = { R: { exp: [93, 133, 183, 225, 414, 497, 716, 1157, 1459], std: [79, 112, 154, 189, 346, 415, 598, 965, 1219] },
@@ -1068,7 +1068,7 @@ const SPEC_PX = [{ label: "Aucun", fin: "none" }, { label: "Vernis 3D", fin: "ve
       name: "Cartes de visite en PVC", cat: "Cartes de visite", catId: "cartes-de-visite", img: PRODUCTS.cartes.img,
       desc: "Cartes en PVC blanc 0,5 mm, format carte bancaire 8,5 × 5,4 cm, coins arrondis, impression quadri et lamination brillante. Solides et résistantes à l'eau.",
       qty: Q, defQty: 100, defDeliv: "std",
-      deliv: [dl("exp", "Express", 8, dayQ(8, 9, 11), "Plus rapide · livraison incluse"), dl("std", "Standard", 11, dayQ(11, 13, 13), "Le moins cher · livraison incluse")],
+      deliv: [dl("exp", "Express", 10, null, "10 jours ouvrés · livraison incluse"), dl("std", "Standard", 15, null, "15 jours ouvrés · le moins cher · livraison incluse")], /* délais fixes : 10 et 15 jours ouvrés */
       groups: [
         { id: "support", label: "Support", options: [{ label: "PVC blanc", hint: "Épaisseur 0,5 mm" }] },
         { id: "format", label: "Format", options: [{ label: "8,5 × 5,4 cm", hint: "Format carte bancaire" }] },
