@@ -1056,7 +1056,7 @@ const SPEC_PX = [{ label: "Aucun", fin: "none" }, { label: "Vernis 3D", fin: "ve
     const finD = P.groups.find((x) => x.id === "finition"); finD.options = finD.options.filter((o) => !o.px); /* Deluxe : sans pelliculage uniquement */
     P.px = price(P); PRODUCTS.deluxe = P;
   }
-  /* Cartes de visite en PVC (PVC blanc 0,5 mm, 8,5 × 5,4 cm, coins arrondis, quadri, lamination brillante recto seul).
+  /* Cartes de visite en PVC (PVC blanc 0,5 mm, 8,5 × 5,4 cm, coins arrondis, quadri, lamination brillante ou mate).
      Prix HT relevés le 23/12/2026 : Express et Standard, recto ou recto verso. Délais : 10 jours ouvrés (Express) et 15 jours ouvrés (Standard), quelle que soit la quantité. */
   {
     const Q = [100, 250, 500, 1000, 2000, 2500, 5000, 8000, 10000];
@@ -1073,7 +1073,7 @@ const SPEC_PX = [{ label: "Aucun", fin: "none" }, { label: "Vernis 3D", fin: "ve
         { id: "support", label: "Support", options: [{ label: "PVC blanc", hint: "Épaisseur 0,5 mm" }] },
         { id: "format", label: "Format", options: [{ label: "8,5 × 5,4 cm", hint: "Format carte bancaire" }] },
         { id: "impression", label: "Face imprimée", options: [{ label: "Recto", face: "recto" }, { label: "Recto verso", face: "rv" }] },
-        { id: "lamination", label: "Lamination", options: [{ label: "Brillante", hint: "Recto seul" }, { label: "Mate", hint: "Recto seul" }] },
+        { id: "lamination", label: "Lamination", options: [{ label: "Brillante" }, { label: "Mate" }] },
         { id: "coins", label: "Coins", options: [{ label: "Arrondis" }] },
         { id: "couleur", label: "Couleur d'impression", options: [{ label: "Quadri", hint: "Couleurs" }] },
       ],
