@@ -9,13 +9,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=202612232043">
+<link rel="stylesheet" href="assets/style.css?v=202612232045">
 </head>
 <body>
 <div id="site-header"></div>
-<script src="assets/pxdata.js?v=202612232043"></script>
-<script src="assets/data.js?v=202612232043"></script>
-<script src="assets/app.js?v=202612232043"></script>
+<script src="assets/pxdata.js?v=202612232045"></script>
+<script src="assets/data.js?v=202612232045"></script>
+<script src="assets/app.js?v=202612232045"></script>
 
 <main>
   <section class="pagehead"><div class="wrap">
@@ -211,7 +211,7 @@ stages.forEach((st) => {
     document.getElementById("grid").innerHTML =
       /* Même présentation que le tableau des flyers (prix et dates inchangés) */
       `<thead><tr><th class="pgrid__q">Quantité</th>${p.deliv.map((d) => {
-        const day = d.id === "day", [wd, ...dd] = d.label.split(" ");
+        const day = d.id === "day", [wd, ...dd] = /^Délai /.test(d.label) ? [d.short, [d.sub]] : d.label.split(" ");
         return `<th class="${day ? "is-day" : ""}"><span class="pgrid__ico">${day ? "⚡" : "🚚"}</span><b>${day ? "Jour même" : esc(wd)}</b><small>${day ? "Paris & IDF" : esc(dd.join(" "))}</small>${day ? `<span class="pgrid__note">${esc(d.sub)}</span>` : ""}${p.deliv.length > 1 && d.id === p.deliv[p.deliv.length - 1].id ? '<span class="pgrid__tag">Le moins cher</span>' : ""}</th>`;
       }).join("")}</tr></thead><tbody>` +
       p.qty.map((q, qi) => `<tr><th class="pgrid__q" scope="row">${q.toLocaleString("fr-FR")}<small>ex.</small></th>${p.deliv.map((d) => {
@@ -226,7 +226,7 @@ stages.forEach((st) => {
     const rows = [["Produit", p.name], ...p.groups.map((g, i) => [g.label, g.options[state.c[i]].label]).filter((r, i) => gShown(i)), ["Quantité", qty.toLocaleString("fr-FR") + " ex."], ["Délai", d.label + " · " + d.sub]];
     document.getElementById("recap-list").innerHTML = rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("");
     document.getElementById("r-liv").textContent = d.paid ? "Selon l'adresse" : d.id === "pickup" ? "Retrait gratuit" : "Offerte";
-    document.getElementById("recap-date").innerHTML = d.paid ? "🚚 <b>Livraison aujourd'hui</b> à Paris et en Île-de-France. Frais de livraison selon l'adresse, confirmés par l'atelier." : d.days === 0 ? "📍 <b>Retrait à l'atelier</b>, sous réserve de validation des fichiers." : `🚚 Livraison estimée <b>${deliveryDate((d.daysQ && d.daysQ[qty]) || d.days)}</b>`;
+    document.getElementById("recap-date").innerHTML = d.paid ? "🚚 <b>Livraison aujourd'hui</b> à Paris et en Île-de-France. Frais de livraison selon l'adresse, confirmés par l'atelier." : d.days === 0 ? "📍 <b>Retrait à l'atelier</b>, sous réserve de validation des fichiers." : /^Délai /.test(d.label) ? `🚚 <b>${esc(d.label)}</b> · ${esc(d.sub)}` : `🚚 Livraison estimée <b>${deliveryDate((d.daysQ && d.daysQ[qty]) || d.days)}</b>`;
     p.groups.forEach((g, i) => { const e = document.querySelector(`[data-val="${i}"]`); if (e) e.textContent = g.options[state.c[i]].label; });
     document.getElementById("r-ht").textContent = eur(ht);
     document.getElementById("guarantee-link").href = "garantie.html?" + new URLSearchParams({ produit: p.name, prix: ht.toFixed(2), config: rows.slice(1).map(([k, v]) => k + " : " + v).join(" | ") });

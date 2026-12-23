@@ -1094,12 +1094,12 @@ const SPEC_PX = [{ label: "Aucun", fin: "none" }, { label: "Vernis 3D", fin: "ve
     const Q = [1, 2, 3, 4, 5, 10, 15, 20, 25, 30, 40, 50];
     const PU = { R: [[5, 15], [10, 12], [15, 10], [25, 8], [50, 7]], RV: [[5, 18], [10, 15], [15, 12], [25, 10], [50, 8]] };
     const unit = (n, rv) => PU[rv ? "RV" : "R"].find(([max]) => n <= max)[1];
-    const [, dd] = fmtDay(workDate(2));
+
     const P = {
       name: "Cartes PVC à l'unité", cat: "Cartes de visite", catId: "cartes-de-visite", img: PRODUCTS.cartes.img,
       desc: "De 1 à 50 cartes en PVC blanc, format carte bancaire 8,5 × 5,4 cm, impression couleur recto ou recto verso. Idéal pour badges, cartes de membre ou cartes de fidélité.",
       qty: Q, defQty: 1, defDeliv: "j2",
-      deliv: [{ id: "j2", label: "Atelier " + dd, short: "Atelier", sub: "2 jours ouvrés · retrait ou livraison", days: 2 }],
+      deliv: [{ id: "j2", label: "Délai 24h à 48h", short: "24h à 48h", sub: "Retrait ou livraison", days: 2 }], /* délai : 24 à 48 h */
       groups: [
         { id: "support", label: "Support", options: [{ label: "PVC blanc" }] },
         { id: "format", label: "Format", options: [{ label: "8,5 × 5,4 cm", hint: "Format carte bancaire" }] },
