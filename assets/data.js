@@ -1057,7 +1057,7 @@ const SPEC_PX = [{ label: "Aucun", fin: "none" }, { label: "Vernis 3D", fin: "ve
     P.px = price(P); PRODUCTS.deluxe = P;
   }
   /* Cartes de visite en PVC (PVC blanc 0,5 mm, 8,5 × 5,4 cm, coins arrondis, quadri, lamination brillante ou mate).
-     Prix HT relevés le 23/12/2026 : Express et Standard, recto ou recto verso. Délais : 10 jours ouvrés (Express) et 15 jours ouvrés (Standard), quelle que soit la quantité. */
+     Prix HT relevés le 23/12/2026 : Express et Standard, recto ou recto verso. Délais : 12 jours ouvrés (Express) et 18 jours ouvrés (Standard), quelle que soit la quantité. */
   {
     const Q = [100, 250, 500, 1000, 2000, 2500, 5000, 8000, 10000];
     const T = { R: { exp: [93, 133, 183, 225, 414, 497, 716, 1157, 1459], std: [79, 112, 154, 189, 346, 415, 598, 965, 1219] },
@@ -1068,7 +1068,7 @@ const SPEC_PX = [{ label: "Aucun", fin: "none" }, { label: "Vernis 3D", fin: "ve
       name: "Cartes de visite en PVC", cat: "Cartes de visite", catId: "cartes-de-visite", img: PRODUCTS.cartes.img,
       desc: "Cartes en PVC blanc 0,5 mm, format carte bancaire 8,5 × 5,4 cm, coins arrondis, impression quadri et lamination brillante. Solides et résistantes à l'eau.",
       qty: Q, defQty: 100, defDeliv: "std",
-      deliv: [dl("exp", "Express", 10, null, "10 jours ouvrés · livraison incluse"), dl("std", "Standard", 15, null, "15 jours ouvrés · le moins cher · livraison incluse")], /* délais fixes : 10 et 15 jours ouvrés */
+      deliv: [dl("exp", "Express", 12, null, "12 jours ouvrés · livraison incluse"), dl("std", "Standard", 18, null, "18 jours ouvrés · le moins cher · livraison incluse")], /* délais fixes : 12 et 18 jours ouvrés */
       groups: [
         { id: "support", label: "Support", options: [{ label: "PVC blanc", hint: "Épaisseur 0,5 mm" }] },
         { id: "format", label: "Format", options: [{ label: "8,5 × 5,4 cm", hint: "Format carte bancaire" }] },
@@ -1078,7 +1078,7 @@ const SPEC_PX = [{ label: "Aucun", fin: "none" }, { label: "Vernis 3D", fin: "ve
         { id: "couleur", label: "Couleur d'impression", options: [{ label: "Quadri", hint: "Couleurs" }] },
       ],
     };
-    P.px = (qi, choices, d) => { const i = P.groups.findIndex((g) => g.id === "impression"); const t = T[(choices?.[i] ?? 0) ? "RV" : "R"][d.id]; return t ? Math.round(t[qi] * 1.25 * 100) / 100 : NaN; }; /* +25 % ; lamination brillante ou mate : même prix */
+    P.px = (qi, choices, d) => { const i = P.groups.findIndex((g) => g.id === "impression"); const t = T[(choices?.[i] ?? 0) ? "RV" : "R"][d.id]; return t ? Math.round(t[qi] * 1.25 * 1.1 * 100) / 100 : NaN; }; /* +25 % puis encore +10 % ; lamination brillante ou mate : même prix */
     PRODUCTS.pvc = P;
   }
 })();
