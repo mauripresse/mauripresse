@@ -212,7 +212,7 @@ stages.forEach((st) => {
       /* Même présentation que le tableau des flyers (prix et dates inchangés) */
       `<thead><tr><th class="pgrid__q">Quantité</th>${p.deliv.map((d) => {
         const day = d.id === "day", [wd, ...dd] = /^Délai /.test(d.label) ? [d.short, [d.sub]] : d.label.split(" ");
-        return `<th class="${day ? "is-day" : ""}"><span class="pgrid__ico">${day ? "⚡" : "🚚"}</span><b>${day ? "Jour même" : esc(wd)}</b><small>${day ? "Paris & IDF" : esc(dd.join(" "))}</small>${day ? `<span class="pgrid__note">${esc(d.sub)}</span>` : ""}${p.deliv.length > 1 && d.id === p.deliv[p.deliv.length - 1].id ? '<span class="pgrid__tag">Le moins cher</span>' : ""}</th>`;
+        return `<th class="${day ? "is-day" : ""}"><span class="pgrid__ico">${day ? "⚡" : "🚚"}</span><b${/^Délai /.test(d.label) ? ' style="text-transform:none"' : ""}>${day ? "Jour même" : esc(wd)}</b><small>${day ? "Paris & IDF" : esc(dd.join(" "))}</small>${day ? `<span class="pgrid__note">${esc(d.sub)}</span>` : ""}${p.deliv.length > 1 && d.id === p.deliv[p.deliv.length - 1].id ? '<span class="pgrid__tag">Le moins cher</span>' : ""}</th>`;
       }).join("")}</tr></thead><tbody>` +
       p.qty.map((q, qi) => `<tr><th class="pgrid__q" scope="row">${q.toLocaleString("fr-FR")}<small>ex.</small></th>${p.deliv.map((d) => {
         const v = computePrice(key, qi, state.c, d.id), cls = d.id === "day" ? "is-day" : "";
