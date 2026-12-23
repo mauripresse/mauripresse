@@ -965,7 +965,7 @@ const CARD_PX = {
   Object.keys(CARD_PX.r).forEach((k) => { const r = CARD_PX.r[k]; while (r.length < C.length) r.push(r[4].slice()); });
   CARD_PX.qty = [100, 250, 500, 1000, 2500, 5000, 7500, 10000];
 })();
-const NO_SAME_DAY = ["l_soft1", "l_soft2", "vernis", "or"];
+const NO_SAME_DAY = ["vernis", "or"];
 /* Pelliculage brillant recto : même tarif que le mat recto (chez le fournisseur, brillant et mat recto/verso ont le même prix). */
 const FIN_PX = [{ label: "Sans pelliculage", full: true },
   { label: "Brillant recto seul", px: "l_mat1" }, { label: "Mat recto seul", px: "l_mat1" }, { label: "Soft Touch recto seul", px: "l_soft1" },
@@ -983,8 +983,11 @@ const SPEC_PX = [{ label: "Aucun", fin: "none" }, { label: "Vernis 3D", fin: "ve
     const opt = (id) => { const i = p.groups.findIndex((g) => g.id === id); return i < 0 ? null : p.groups[i].options[choices?.[i] ?? 0]; };
     const col = d.id === "day" ? 0 : d.col;
     let v = CARD_PX.fmt[Math.max(0, fmtIdx(opt("format")))][qi][col];
-    p.groups.forEach((g, i) => { const o = g.options[choices?.[i] ?? 0]; if (o && o.px) v *= CARD_PX.r[o.px][qi][col]; });
-    /* Soft-touch, vernis sélectif 3D et dorure : pas de fabrication le jour même */
+    /* Jour même en Soft Touch : calculé comme le brillant (recto ou recto et verso), puis +20 % */
+    const SOFT_JM = { l_soft1: "l_mat1", l_soft2: "l_bri2" };
+    const pxOf = (o) => (d.id === "day" && SOFT_JM[o.px] ? SOFT_JM[o.px] : o.px);
+    p.groups.forEach((g, i) => { const o = g.options[choices?.[i] ?? 0]; if (o && o.px) v *= CARD_PX.r[pxOf(o)][qi][col]; });
+    /* Vernis sélectif 3D, vernis sélectif 3D et dorure : pas de fabrication le jour même */
     if (d.id === "day" && p.groups.some((g, i) => { const o = g.options[choices?.[i] ?? 0]; return o && NO_SAME_DAY.includes(o.px); })) return NaN;
     /* Jour même : prix fixés par Mauri Presse (HT, 8,5 × 5,5 cm sans option) jusqu'à 2 500 ex. ;
        les autres formats et options gardent le même écart qu'au délai le plus rapide (+15 % en recto verso). */
@@ -994,7 +997,9 @@ const SPEC_PX = [{ label: "Aucun", fin: "none" }, { label: "Vernis 3D", fin: "ve
       if (JM[n] == null) return NaN;
       v = JM[n] * (v / CARD_PX.fmt[0][qi][0]) * (/verso/i.test((opt("impression") || {}).label || "") ? 1.15 : 1); /* jour même recto verso : +15 % */
       /* Pelliculage brillant ou mat recto et verso : +10 % en jour même seulement */
-      if (["l_bri2", "l_mat2"].includes((opt("finition") || {}).px)) v *= 1.1;
+      const fpx = (opt("finition") || {}).px;
+      if (["l_bri2", "l_mat2", "l_soft2"].includes(fpx)) v *= 1.1;
+      if (SOFT_JM[fpx]) v *= 1.2; /* Soft Touch : +20 % sur le prix jour même du brillant */
     }
     return v;
   };
