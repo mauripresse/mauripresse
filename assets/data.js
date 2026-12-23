@@ -1002,9 +1002,12 @@ const SPEC_PX = [{ label: "Aucun", fin: "none" }, { label: "Vernis 3D", fin: "ve
       const VERNIS2_RV = [[69.2, 54.37, 49.43], [82, 64.43, 58.57], [114.7, 90.12, 81.93], [186.09, 146.22, 132.92], [437.87, 344.04, 312.77], [980.11, 770.09, 700.08], [null, null, 1110.51], [null, null, 1445.68]];
       const vrv = /verso/i.test((opt("cote-fin") || {}).label || "");
       let t = (rv ? VERNIS_RV : VERNIS_R)[qi][col]; if (t == null) return NaN;
-      if (vrv) t = rv ? VERNIS2_RV[qi][col] : t * VERNIS2_RV[qi][col] / VERNIS_RV[qi][col];
+      /* Soft Touch recto seul + vernis recto : grille relevée */
+      const VERNIS_SOFT_R = [[74.88, 58.83, 53.49], [81.62, 64.13, 58.3], [98.49, 77.39, 70.35], [136.12, 106.95, 97.23], [279.18, 219.35, 199.41], [549.56, 431.8, 392.54], [null, null, 629.08], [null, null, 800.91]];
+      if (fpx === "l_soft1") t = VERNIS_SOFT_R[qi][col];
+      if (vrv) t = rv && fpx !== "l_soft2" ? VERNIS2_RV[qi][col] : t * VERNIS2_RV[qi][col] / VERNIS_RV[qi][col];
       let other = v / CARD_PX.r.vernis[qi][col] / (fpx ? CARD_PX.r[fpx][qi][col] : 1); /* format et autres options, sans pelliculage ni vernis */
-      let soft = 1; if (fpx === "l_soft1") soft = CARD_PX.r.l_soft1[qi][col] / CARD_PX.r.l_mat1[qi][col]; if (fpx === "l_soft2") soft = CARD_PX.r.l_soft2[qi][col] / CARD_PX.r.l_mat2[qi][col];
+      let soft = 1; if (fpx === "l_soft2") soft = CARD_PX.r.l_soft2[qi][col] / CARD_PX.r.l_mat2[qi][col];
       return t * 1.25 * soft * other / CARD_PX.fmt[0][qi][col];
     }
     if (d.id !== "day" && CARD_PX.qty[qi] >= 250) v *= 1.2; /* 3 dates de livraison : 100 ex. inchangé, +20 % dès 250 ex. */
