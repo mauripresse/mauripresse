@@ -9,13 +9,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=202612231931">
+<link rel="stylesheet" href="assets/style.css?v=202612231940">
 </head>
 <body>
 <div id="site-header"></div>
-<script src="assets/pxdata.js?v=202612231931"></script>
-<script src="assets/data.js?v=202612231931"></script>
-<script src="assets/app.js?v=202612231931"></script>
+<script src="assets/pxdata.js?v=202612231940"></script>
+<script src="assets/data.js?v=202612231940"></script>
+<script src="assets/app.js?v=202612231940"></script>
 
 <main>
   <section class="pagehead"><div class="wrap">
@@ -187,6 +187,8 @@ stages.forEach((st) => {
     </fieldset>`).join("");
 
   function deliveryDate(days) {
+    /* Même calcul que le tableau : jours ouvrés, sans week-end ni jours fériés */
+    if (typeof workDate === "function") return workDate(days).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
     const d = new Date(); let left = days;
     const off = (x) => x.getDay() === 0 || (typeof isFerie === "function" && isFerie(x)); /* dimanche ou jour férié */
     while (left > 0) { d.setDate(d.getDate() + 1); if (!off(d)) left--; }
@@ -210,7 +212,7 @@ stages.forEach((st) => {
       /* Même présentation que le tableau des flyers (prix et dates inchangés) */
       `<thead><tr><th class="pgrid__q">Quantité</th>${p.deliv.map((d) => {
         const day = d.id === "day", [wd, ...dd] = d.label.split(" ");
-        return `<th class="${day ? "is-day" : ""}"><span class="pgrid__ico">${day ? "⚡" : "🚚"}</span><b>${day ? "Jour même" : esc(wd)}</b><small>${day ? "Paris & IDF" : esc(dd.join(" "))}</small>${day ? `<span class="pgrid__note">${esc(d.sub)}</span>` : ""}${d.id === "j5" ? '<span class="pgrid__tag">Le moins cher</span>' : ""}</th>`;
+        return `<th class="${day ? "is-day" : ""}"><span class="pgrid__ico">${day ? "⚡" : "🚚"}</span><b>${day ? "Jour même" : esc(wd)}</b><small>${day ? "Paris & IDF" : esc(dd.join(" "))}</small>${day ? `<span class="pgrid__note">${esc(d.sub)}</span>` : ""}${d.id === p.deliv[p.deliv.length - 1].id ? '<span class="pgrid__tag">Le moins cher</span>' : ""}</th>`;
       }).join("")}</tr></thead><tbody>` +
       p.qty.map((q, qi) => `<tr><th class="pgrid__q" scope="row">${q.toLocaleString("fr-FR")}<small>ex.</small></th>${p.deliv.map((d) => {
         const v = computePrice(key, qi, state.c, d.id), cls = d.id === "day" ? "is-day" : "";

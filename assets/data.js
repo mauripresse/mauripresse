@@ -976,7 +976,8 @@ const SPEC_PX = [{ label: "Aucun", fin: "none" }, { label: "Vernis 3D", fin: "ve
 (() => {
   const D = () => [
     { id: "day", label: "Jour même", sub: "Livraison Paris 20 € · hors Paris 50 € TTC", short: "Jour même", days: 0, paid: true },
-    ...[[2, 0], [3, 1], [5, 2]].map(([n, col]) => { const [wd, dd] = fmtDay(workDate(n)); return { id: "j" + n, col, days: n, label: wd.charAt(0).toUpperCase() + wd.slice(1) + " " + dd, sub: n === 5 ? "Le moins cher · livraison incluse" : "Livraison incluse", short: wd + " " + dd }; }),
+    /* Cartes de visite : 4, 5 et 8 jours ouvrés (Pixartprinting + 1 jour, jours fériés exclus) */
+    ...[[4, 0], [5, 1], [8, 2]].map(([n, col]) => { const [wd, dd] = fmtDay(workDate(n)); return { id: "j" + n, col, days: n, label: wd.charAt(0).toUpperCase() + wd.slice(1) + " " + dd, sub: n === 8 ? "Le moins cher · livraison incluse" : "Livraison incluse", short: wd + " " + dd }; }),
   ];
   const fmtIdx = (o) => ["8,5 × 5,5", "9,0 × 5,0", "8,5 × 5,0", "5,5 × 5,5"].findIndex((f) => o.label.replace("8,50", "8,5").replace("5,50", "5,5").replace("9,00", "9,0").replace("5,00", "5,0").startsWith(f));
   const price = (p) => (qi, choices, d) => {
@@ -1029,7 +1030,7 @@ const SPEC_PX = [{ label: "Aucun", fin: "none" }, { label: "Vernis 3D", fin: "ve
     return v;
   };
   Object.entries(PRODUCTS).forEach(([k, p]) => {
-    p.qty = CARD_PX.qty.slice(); p.defQty = 100; p.deliv = D(); p.defDeliv = "j5"; delete p.base;
+    p.qty = CARD_PX.qty.slice(); p.defQty = 100; p.deliv = D(); p.defDeliv = "j8"; delete p.base;
     p.groups.forEach((g) => g.options.forEach((o) => { delete o.mult; }));
     const g = (id) => p.groups.find((x) => x.id === id);
     if (g("finition")) {
