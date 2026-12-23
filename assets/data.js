@@ -1073,12 +1073,12 @@ const SPEC_PX = [{ label: "Aucun", fin: "none" }, { label: "Vernis 3D", fin: "ve
         { id: "support", label: "Support", options: [{ label: "PVC blanc", hint: "Épaisseur 0,5 mm" }] },
         { id: "format", label: "Format", options: [{ label: "8,5 × 5,4 cm", hint: "Format carte bancaire" }] },
         { id: "impression", label: "Face imprimée", options: [{ label: "Recto", face: "recto" }, { label: "Recto verso", face: "rv" }] },
-        { id: "lamination", label: "Lamination", options: [{ label: "Brillante", hint: "Recto seul" }] },
+        { id: "lamination", label: "Lamination", options: [{ label: "Brillante", hint: "Recto seul" }, { label: "Mate", hint: "Recto seul" }] },
         { id: "coins", label: "Coins", options: [{ label: "Arrondis" }] },
         { id: "couleur", label: "Couleur d'impression", options: [{ label: "Quadri", hint: "Couleurs" }] },
       ],
     };
-    P.px = (qi, choices, d) => { const i = P.groups.findIndex((g) => g.id === "impression"); const t = T[(choices?.[i] ?? 0) ? "RV" : "R"][d.id]; return t ? t[qi] : NaN; };
+    P.px = (qi, choices, d) => { const i = P.groups.findIndex((g) => g.id === "impression"); const t = T[(choices?.[i] ?? 0) ? "RV" : "R"][d.id]; return t ? Math.round(t[qi] * 1.25 * 100) / 100 : NaN; }; /* +25 % ; lamination brillante ou mate : même prix */
     PRODUCTS.pvc = P;
   }
 })();
