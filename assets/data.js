@@ -992,30 +992,23 @@ const SPEC_PX = [{ label: "Aucun", fin: "none" }, { label: "Vernis 3D", fin: "ve
     if (d.id === "day" && p.groups.some((g, i) => { const o = g.options[choices?.[i] ?? 0]; return o && NO_SAME_DAY.includes(o.px); })) return NaN;
     /* Jour même : prix fixés par Mauri Presse (HT, 8,5 × 5,5 cm sans option) jusqu'à 2 500 ex. ;
        les autres formats et options gardent le même écart qu'au délai le plus rapide (+15 % en recto verso). */
-    /* Vernis 3D : prix relevés le 23/12/2026 (8,5 × 5,5 cm, 350 g, vernis recto), pelliculage COMPRIS, +25 %.
-       VERNIS_R = avec pelliculage recto seul, VERNIS_RV = avec pelliculage recto et verso.
-       Sans pelliculage : grille recto seul. Soft Touch : même écart qu'avec le mat. Formats et autres options : même écart qu'ailleurs. */
-    const VERNIS_R = [[65.06, 51.12, 46.47], [71.99, 56.56, 51.42], [88.16, 69.27, 62.97], [124.22, 97.6, 88.73], [233.59, 183.54, 166.85], [462.67, 363.53, 330.48], [null, null, 507.75], [null, null, 649.36]];
-    const VERNIS_RV = [[65.39, 51.38, 46.71], [72.48, 56.95, 51.77], [93.65, 73.58, 66.89], [137.98, 108.41, 98.56], [287.52, 225.91, 205.37], [594.21, 466.88, 424.44], [null, null, 661.61], [null, null, 847.14]];
-    if (d.id !== "day" && (opt("speciale") || {}).fin === "vernis") {
-      const fpx = (opt("finition") || {}).px, rv = ["l_bri2", "l_mat2", "l_soft2"].includes(fpx);
-      /* Vernis en recto et verso : grille relevée avec pelliculage mat recto et verso ; avec pelliculage recto seul, même écart appliqué */
-      const VERNIS2_RV = [[69.2, 54.37, 49.43], [82, 64.43, 58.57], [114.7, 90.12, 81.93], [186.09, 146.22, 132.92], [437.87, 344.04, 312.77], [980.11, 770.09, 700.08], [null, null, 1110.51], [null, null, 1445.68]];
-      const vrv = /verso/i.test((opt("cote-fin") || {}).label || "");
-      let t = (rv ? VERNIS_RV : VERNIS_R)[qi][col]; if (t == null) return NaN;
-      /* Soft Touch recto seul + vernis recto : grille relevée */
-      const VERNIS_SOFT_R = [[74.88, 58.83, 53.49], [81.62, 64.13, 58.3], [98.49, 77.39, 70.35], [136.12, 106.95, 97.23], [279.18, 219.35, 199.41], [549.56, 431.8, 392.54], [null, null, 629.08], [null, null, 800.91]];
-      /* Soft Touch recto et verso + vernis recto : grille relevée */
-      const VERNIS_SOFT_RV = [[75.55, 59.36, 53.96], [87.22, 68.53, 62.3], [116.5, 91.53, 83.21], [174.34, 136.98, 124.53], [369.27, 290.14, 263.76], [748.41, 588.04, 534.58], [null, null, 856.19], [null, null, 1092.9]];
-      if (fpx === "l_soft1") t = VERNIS_SOFT_R[qi][col];
-      if (fpx === "l_soft2") t = VERNIS_SOFT_RV[qi][col];
-      /* Soft Touch recto et verso + vernis recto et verso : grille relevée */
-      const VERNIS2_SOFT_RV = [[79.16, 62.2, 56.54], [96.74, 76.01, 69.1], [138.55, 108.86, 98.96], [226.46, 177.93, 161.76], [539.66, 424.02, 385.47], [1189.44, 934.56, 849.6], [null, null, 1387.78], [null, null, 1801.69]];
-      /* Pelliculage recto seul + vernis recto et verso : pas de relevé, même prix que la version avec pelliculage recto et verso */
-      if (vrv) t = ["l_soft1", "l_soft2"].includes(fpx) ? VERNIS2_SOFT_RV[qi][col] : VERNIS2_RV[qi][col];
-      let other = v / CARD_PX.r.vernis[qi][col] / (fpx ? CARD_PX.r[fpx][qi][col] : 1); /* format et autres options, sans pelliculage ni vernis */
-      const soft = 1; /* Soft Touch : grilles relevées ci-dessus */
-      return t * 1.25 * soft * other / CARD_PX.fmt[0][qi][col];
+    /* Finitions spéciales : prix relevés (8,5 × 5,5 cm, 350 g), pelliculage COMPRIS, +25 %.
+       Clé « pelliculage/côté de la finition » : R = recto seul (ou sans pelliculage), RV = recto et verso, SR / SRV = Soft Touch recto seul / recto et verso.
+       Brillant = même prix que le mat. Pas de relevé pour « pelliculage recto seul + finition recto et verso » : prix de la version recto et verso.
+       Laminage argent : même prix que le laminage or. Formats et autres options : même écart qu'ailleurs. */
+    const SPEC_TAB = {
+      vernis: { "R/R": [[65.06, 51.12, 46.47], [71.99, 56.56, 51.42], [88.16, 69.27, 62.97], [124.22, 97.6, 88.73], [233.59, 183.54, 166.85], [462.67, 363.53, 330.48], [null, null, 507.75], [null, null, 649.36]], "RV/R": [[65.39, 51.38, 46.71], [72.48, 56.95, 51.77], [93.65, 73.58, 66.89], [137.98, 108.41, 98.56], [287.52, 225.91, 205.37], [594.21, 466.88, 424.44], [null, null, 661.61], [null, null, 847.14]], "RV/RV": [[69.2, 54.37, 49.43], [82, 64.43, 58.57], [114.7, 90.12, 81.93], [186.09, 146.22, 132.92], [437.87, 344.04, 312.77], [980.11, 770.09, 700.08], [null, null, 1110.51], [null, null, 1445.68]], "SR/R": [[74.88, 58.83, 53.49], [81.62, 64.13, 58.3], [98.49, 77.39, 70.35], [136.12, 106.95, 97.23], [279.18, 219.35, 199.41], [549.56, 431.8, 392.54], [null, null, 629.08], [null, null, 800.91]], "SRV/R": [[75.55, 59.36, 53.96], [87.22, 68.53, 62.3], [116.5, 91.53, 83.21], [174.34, 136.98, 124.53], [369.27, 290.14, 263.76], [748.41, 588.04, 534.58], [null, null, 856.19], [null, null, 1092.9]], "SRV/RV": [[79.16, 62.2, 56.54], [96.74, 76.01, 69.1], [138.55, 108.86, 98.96], [226.46, 177.93, 161.76], [539.66, 424.02, 385.47], [1189.44, 934.56, 849.6], [null, null, 1387.78], [null, null, 1801.69]] },
+      or: { "R/R": [[71.73, 56.36, 51.23], [74.37, 58.43, 53.12], [83.15, 65.33, 59.39], [102.16, 80.27, 72.97], [136.49, 107.24, 97.49], [207.98, 163.41, 148.56], [null, null, 209.47], [null, null, 247.71]], "RV/R": [[72.05, 56.61, 51.47], [74.86, 58.82, 53.47], [88.39, 69.45, 63.13], [113.93, 89.51, 81.38], [171.0, 134.36, 122.14], [275.85, 216.74, 197.03], [null, null, 283.79], [null, null, 338.39]], "RV/RV": [[73.01, 57.36, 52.15], [77.24, 60.69, 55.17], [93.65, 73.58, 66.89], [125.95, 98.96, 89.97], [189.8, 149.13, 135.57], [324.08, 254.64, 231.49], [null, null, 339.9], [null, null, 413.2]], "SR/R": [[81.19, 63.8, 58.0], [83.88, 65.9, 59.91], [93.73, 73.65, 66.95], [115.07, 90.42, 82.2], [174.31, 136.96, 124.5], [267.58, 210.24, 191.13], [null, null, 281.09], [null, null, 332.32]], "SRV/R": [[81.86, 64.32, 58.47], [89.6, 70.4, 64.0], [110.99, 87.2, 79.28], [148.28, 116.5, 105.91], [237.21, 186.38, 169.44], [384.57, 302.16, 274.69], [null, null, 408.76], [null, null, 490.43]], "SRV/RV": [[82.77, 65.03, 59.12], [91.98, 72.27, 65.7], [116.5, 91.53, 83.21], [161.31, 126.74, 115.22], [258.51, 203.12, 184.65], [439.69, 345.47, 314.07], [null, null, 475.21], [null, null, 579.03]] },
+    };
+    const sfin = (opt("speciale") || {}).fin;
+    if (d.id !== "day" && SPEC_TAB[sfin === "argent" ? "or" : sfin]) {
+      const tab = SPEC_TAB[sfin === "argent" ? "or" : sfin], fpx = (opt("finition") || {}).px;
+      const soft = /soft/.test(fpx || ""), pRV = ["l_bri2", "l_mat2", "l_soft2"].includes(fpx), fRV = /verso/i.test((opt("cote-fin") || {}).label || "");
+      const key = (soft ? "S" : "") + (pRV || fRV ? "RV" : "R") + "/" + (fRV ? "RV" : "R");
+      const t = tab[key][qi][col]; if (t == null) return NaN;
+      const sp = (opt("speciale") || {}).px;
+      const other = v / (sp ? CARD_PX.r[sp][qi][col] : 1) / (fpx ? CARD_PX.r[fpx][qi][col] : 1); /* format et autres options, sans pelliculage ni finition */
+      return t * 1.25 * other / CARD_PX.fmt[0][qi][col];
     }
     if (d.id !== "day" && CARD_PX.qty[qi] >= 250) v *= 1.2; /* 3 dates de livraison : 100 ex. inchangé, +20 % dès 250 ex. */
     if (d.id === "day") {
