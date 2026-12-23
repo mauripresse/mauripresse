@@ -988,6 +988,7 @@ const SPEC_PX = [{ label: "Aucun", fin: "none" }, { label: "Vernis 3D", fin: "ve
     if (d.id === "day" && p.groups.some((g, i) => { const o = g.options[choices?.[i] ?? 0]; return o && NO_SAME_DAY.includes(o.px); })) return NaN;
     /* Jour même : prix fixés par Mauri Presse (HT, 8,5 × 5,5 cm sans option) jusqu'à 2 500 ex. ;
        les autres formats et options gardent le même écart qu'au délai le plus rapide (+10 % en recto/verso). */
+    if (d.id !== "day" && CARD_PX.qty[qi] >= 250) v *= 1.2; /* 3 dates de livraison : 100 ex. inchangé, +20 % dès 250 ex. */
     if (d.id === "day") {
       const JM = { 100: 40, 250: 70, 500: 90, 1000: 120, 2500: 190 }, n = CARD_PX.qty[qi];
       if (JM[n] == null) return NaN;
