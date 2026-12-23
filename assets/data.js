@@ -172,7 +172,7 @@ const PRODUCTS = {
    Un produit avec `p` ouvre le configurateur ; les autres partent en devis. */
 const CATS = [
   { id: "reprographie", name: "Reprographie", blurb: "Copies, impressions et reliures minute.", items: ["Photocopie", "Impression", "Reliures", "Scan et numérisation", "Plastification"] },
-  { id: "cartes-de-visite", name: "Cartes de visite", blurb: "Classiques, pelliculées, Deluxe ou PVC.", items: [{ n: "Cartes de visite classiques", p: "cartes" }, { n: "Cartes de Visite Classic", p: "classic" }, { n: "Cartes de visite pelliculées", p: "pelliculees" }, "Cartes de fidélité", "Cartes de visite finitions Deluxe", "Cartes de visite en PVC", "Cartes de correspondance", "Cartes postales"] },
+  { id: "cartes-de-visite", name: "Cartes de visite", blurb: "Classiques, pelliculées, Deluxe ou PVC.", items: [{ n: "Cartes de visite classiques", p: "cartes" }, { n: "Cartes de Visite Classic", p: "classic" }, { n: "Cartes de visite pelliculées", p: "pelliculees" }, "Cartes de fidélité", { n: "Cartes de visite finitions Deluxe", p: "deluxe" }, "Cartes de visite en PVC", "Cartes de correspondance", "Cartes postales"] },
   { id: "flyers-tracts", name: "Flyers & tracts", blurb: "Du A6 au A3, pour vos événements et opérations commerciales.", items: [{ n: "Flyers & tracts", from: 28.44, f: "flyers" }, { n: "Flyer A6", f: "flyers", t: 0 }, { n: "Flyer 10×15 cm", f: "flyers", t: 1 }, { n: "Flyer DL 10×21 cm", f: "flyers", t: 2 }, { n: "Flyer A5", f: "flyers", t: 3 }, { n: "Flyer A4", f: "flyers", t: 4 }, { n: "Flyer A3", f: "flyers", t: 5 }] },
   { id: "depliants-plaquettes", name: "Dépliants & plaquettes", blurb: "1, 2 ou 3 plis pour vos présentations.", items: [{ n: "Dépliant 1 pli", f: "depliants", t: 0 }, { n: "Dépliant 2 plis roulés", f: "depliants", t: 2 }, { n: "Dépliant 2 plis accordéon", f: "depliants", t: 3 }] },
   { id: "catalogue-brochures", name: "Catalogues & brochures", blurb: "Agrafé, spirale, dos carré collé.", items: ["Brochure agrafée", "Spirale métallique", "Dos carré collé", "Couverture rigide"] },
@@ -1049,6 +1049,11 @@ const SPEC_PX = [{ label: "Aucun", fin: "none" }, { label: "Vernis 3D", fin: "ve
     const C = PRODUCTS.cartes, P = Object.assign({}, C, { name: "Cartes de visite pelliculées", groups: C.groups.map((g) => Object.assign({}, g, { options: g.options.map((o) => ({ ...o })) })) });
     const fin = P.groups.find((x) => x.id === "finition"); fin.options = fin.options.filter((o) => o.px);
     P.px = price(P); PRODUCTS.pelliculees = P;
+  }
+  /* Cartes de visite finitions Deluxe : mêmes options et prix que les cartes classiques, sans jour même */
+  {
+    const C = PRODUCTS.cartes, P = Object.assign({}, C, { name: "Cartes de visite finitions Deluxe", groups: C.groups.map((g) => Object.assign({}, g, { options: g.options.map((o) => ({ ...o })) })) });
+    P.deliv = C.deliv.filter((x) => x.id !== "day"); P.px = price(P); PRODUCTS.deluxe = P;
   }
 })();
 
