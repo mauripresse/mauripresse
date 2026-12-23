@@ -1011,7 +1011,7 @@ const SPEC_PX = [{ label: "Aucun", fin: "none" }, { label: "Vernis 3D", fin: "ve
       g("finition").options = FIN_PX.map((o) => ({ ...o })); g("finition").label = "Pelliculage"; g("finition").cols3 = true;
       p.groups.splice(p.groups.indexOf(g("finition")) + 1, 0, { id: "speciale", label: "Finition spéciale", visual: true, options: SPEC_PX.map((o) => ({ ...o })) },
         /* Côté de la finition : visible seulement si une finition spéciale est choisie (même prix) */
-        { id: "cote-fin", label: "Indications pour la finition", showIf: { id: "speciale", not: 0 }, options: [{ label: "Recto seul" }, { label: "Verso seul" }, { label: "Recto et verso" }] });
+        { id: "cote-fin", label: "Indications pour la finition", showIf: { id: "speciale", not: 0 }, options: [{ label: "Recto seul" }, { label: "Recto et verso" }] });
     }
     if (g("coins")) g("coins").options[1].px = "round";
     /* Face imprimée : Recto ou Recto verso (même prix sur les 3 dates, +15 % en jour même) */
