@@ -9,13 +9,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=202612231618">
+<link rel="stylesheet" href="assets/style.css?v=202612231735">
 </head>
 <body>
 <div id="site-header"></div>
-<script src="assets/pxdata.js?v=202612231618"></script>
-<script src="assets/data.js?v=202612231618"></script>
-<script src="assets/app.js?v=202612231618"></script>
+<script src="assets/pxdata.js?v=202612231735"></script>
+<script src="assets/data.js?v=202612231735"></script>
+<script src="assets/app.js?v=202612231735"></script>
 
 <main>
   <section class="pagehead"><div class="wrap">
@@ -43,7 +43,7 @@
       <section class="og">
         <div class="og__head"><span class="og__n" id="grid-n"></span><h3>Quantité & délai</h3></div>
         <p style="color:var(--ink-soft);margin-bottom:14px;font-size:14.5px">Cliquez sur un prix pour choisir votre quantité et votre délai. La grille tient compte de vos options.</p>
-        <div class="grid-wrap"><table class="grid" id="grid"></table></div>
+        <div class="pgrid-wrap"><div class="pgrid__intro"><span>📅 Choisissez votre <b>date de livraison</b> : plus elle est lointaine, plus le prix baisse.</span><span class="pgrid__legend"><i></i>Prix HT · livraison incluse</span></div><div class="pgrid__scroll"><table class="pgrid" id="grid"></table></div></div>
       </section>
 
       <section class="og">
@@ -207,11 +207,16 @@ stages.forEach((st) => {
     if (!isFinite(computePrice(key, state.q, state.c, state.d))) state.d = (p.deliv.find((x) => isFinite(computePrice(key, state.q, state.c, x.id))) || p.deliv[1]).id;
     /* Grille */
     document.getElementById("grid").innerHTML =
-      `<thead><tr><th>Quantité</th>${p.deliv.map((d) => `<th><b>${d.label}</b>${d.sub}</th>`).join("")}</tr></thead><tbody>` +
-      p.qty.map((q, qi) => `<tr><td>${q.toLocaleString("fr-FR")} ex.</td>${p.deliv.map((d) => {
-        const v = computePrice(key, qi, state.c, d.id);
-        if (!isFinite(v)) return `<td><button type="button" class="is-off" disabled><s>Jour même</s><small>${q > 2500 ? "Jusqu'à 2 500 ex." : "Indisponible avec cette finition"}</small></button></td>`;
-        return `<td><button type="button" data-q="${qi}" data-d="${d.id}" class="${qi === state.q && d.id === state.d ? "is-on" : ""}" aria-pressed="${qi === state.q && d.id === state.d}">${eur(v)}<small>${(v / q).toLocaleString("fr-FR", { maximumFractionDigits: 3 })} €/ex.</small></button></td>`;
+      /* Même présentation que le tableau des flyers (prix et dates inchangés) */
+      `<thead><tr><th class="pgrid__q">Quantité</th>${p.deliv.map((d) => {
+        const day = d.id === "day", [wd, ...dd] = d.label.split(" ");
+        return `<th class="${day ? "is-day" : ""}"><span class="pgrid__ico">${day ? "⚡" : "🚚"}</span><b>${day ? "Jour même" : esc(wd)}</b><small>${day ? "Paris & IDF" : esc(dd.join(" "))}</small>${day ? `<span class="pgrid__note">${esc(d.sub)}</span>` : ""}${d.id === "j5" ? '<span class="pgrid__tag">Le moins cher</span>' : ""}</th>`;
+      }).join("")}</tr></thead><tbody>` +
+      p.qty.map((q, qi) => `<tr><th class="pgrid__q" scope="row">${q.toLocaleString("fr-FR")}<small>ex.</small></th>${p.deliv.map((d) => {
+        const v = computePrice(key, qi, state.c, d.id), cls = d.id === "day" ? "is-day" : "";
+        if (!isFinite(v)) return `<td class="${cls}"><button type="button" class="is-off" disabled><b>Indisponible</b><small>${q > 2500 ? "max. 2 500 ex." : "avec cette finition"}</small></button></td>`;
+        const on = qi === state.q && d.id === state.d;
+        return `<td class="${cls}"><button type="button" data-q="${qi}" data-d="${d.id}" class="${on ? "is-on" : ""}" aria-pressed="${on}"><b>${eur(v)}</b><small>${(v / q).toLocaleString("fr-FR", { minimumFractionDigits: 3, maximumFractionDigits: 3 })} €/ex.</small></button></td>`;
       }).join("")}</tr>`).join("") + "</tbody>";
 
     /* Récapitulatif */
