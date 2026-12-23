@@ -993,6 +993,8 @@ const SPEC_PX = [{ label: "Aucun", fin: "none" }, { label: "Vernis 3D", fin: "ve
       const JM = { 100: 40, 250: 70, 500: 90, 1000: 120, 2500: 190 }, n = CARD_PX.qty[qi];
       if (JM[n] == null) return NaN;
       v = JM[n] * (v / CARD_PX.fmt[0][qi][0]) * (/verso/i.test((opt("impression") || {}).label || "") ? 1.15 : 1); /* jour même recto verso : +15 % */
+      /* Pelliculage brillant ou mat recto et verso : +10 % en jour même seulement */
+      if (["l_bri2", "l_mat2"].includes((opt("finition") || {}).px)) v *= 1.1;
     }
     return v;
   };
