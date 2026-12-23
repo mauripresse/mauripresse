@@ -1011,8 +1011,8 @@ const SPEC_PX = [{ label: "Aucun", fin: "none" }, { label: "Vernis 3D", fin: "ve
       if (fpx === "l_soft2") t = VERNIS_SOFT_RV[qi][col];
       /* Soft Touch recto et verso + vernis recto et verso : grille relevée */
       const VERNIS2_SOFT_RV = [[79.16, 62.2, 56.54], [96.74, 76.01, 69.1], [138.55, 108.86, 98.96], [226.46, 177.93, 161.76], [539.66, 424.02, 385.47], [1189.44, 934.56, 849.6], [null, null, 1387.78], [null, null, 1801.69]];
-      /* Pelliculage recto seul (mat, brillant, Soft Touch) + vernis recto et verso : pas de relevé, estimé (même écart) puis +10 % */
-      if (vrv) t = fpx === "l_soft2" ? VERNIS2_SOFT_RV[qi][col] : rv ? VERNIS2_RV[qi][col] : t * VERNIS2_RV[qi][col] / VERNIS_RV[qi][col] * 1.1;
+      /* Pelliculage recto seul + vernis recto et verso : pas de relevé, même prix que la version avec pelliculage recto et verso */
+      if (vrv) t = ["l_soft1", "l_soft2"].includes(fpx) ? VERNIS2_SOFT_RV[qi][col] : VERNIS2_RV[qi][col];
       let other = v / CARD_PX.r.vernis[qi][col] / (fpx ? CARD_PX.r[fpx][qi][col] : 1); /* format et autres options, sans pelliculage ni vernis */
       const soft = 1; /* Soft Touch : grilles relevées ci-dessus */
       return t * 1.25 * soft * other / CARD_PX.fmt[0][qi][col];
