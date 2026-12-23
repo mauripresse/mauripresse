@@ -987,12 +987,12 @@ const SPEC_PX = [{ label: "Aucun", fin: "none" }, { label: "Vernis 3D", fin: "ve
     /* Soft-touch, vernis sélectif 3D et dorure : pas de fabrication le jour même */
     if (d.id === "day" && p.groups.some((g, i) => { const o = g.options[choices?.[i] ?? 0]; return o && NO_SAME_DAY.includes(o.px); })) return NaN;
     /* Jour même : prix fixés par Mauri Presse (HT, 8,5 × 5,5 cm sans option) jusqu'à 2 500 ex. ;
-       les autres formats et options gardent le même écart qu'au délai le plus rapide (+10 % en recto/verso). */
+       les autres formats et options gardent le même écart qu'au délai le plus rapide (+15 % en recto verso). */
     if (d.id !== "day" && CARD_PX.qty[qi] >= 250) v *= 1.2; /* 3 dates de livraison : 100 ex. inchangé, +20 % dès 250 ex. */
     if (d.id === "day") {
       const JM = { 100: 40, 250: 70, 500: 90, 1000: 120, 2500: 190 }, n = CARD_PX.qty[qi];
       if (JM[n] == null) return NaN;
-      v = JM[n] * (v / CARD_PX.fmt[0][qi][0]) * (/verso/i.test((opt("impression") || {}).label || "") ? 1.1 : 1);
+      v = JM[n] * (v / CARD_PX.fmt[0][qi][0]) * (/verso/i.test((opt("impression") || {}).label || "") ? 1.15 : 1); /* jour même recto verso : +15 % */
     }
     return v;
   };
@@ -1007,6 +1007,10 @@ const SPEC_PX = [{ label: "Aucun", fin: "none" }, { label: "Vernis 3D", fin: "ve
         { id: "cote-fin", label: "Indications pour la finition", showIf: { id: "speciale", not: 0 }, options: [{ label: "Recto seul" }, { label: "Verso seul" }, { label: "Recto et verso" }] });
     }
     if (g("coins")) g("coins").options[1].px = "round";
+    /* Face imprimée : Recto ou Recto verso (même prix sur les 3 dates, +15 % en jour même) */
+    const FACE = { id: "impression", label: "Face imprimée", options: [{ label: "Recto", face: "recto" }, { label: "Recto verso", face: "rv" }] };
+    if (g("impression")) p.groups.splice(p.groups.indexOf(g("impression")), 1, FACE);
+    else p.groups.splice(Math.min(2, p.groups.length), 0, FACE);
     p.px = price(p);
   });
   /* Cartes classiques : papiers et grammages proposés chez le fournisseur */

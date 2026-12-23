@@ -9,13 +9,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=202612231615">
+<link rel="stylesheet" href="assets/style.css?v=202612231618">
 </head>
 <body>
 <div id="site-header"></div>
-<script src="assets/pxdata.js?v=202612231615"></script>
-<script src="assets/data.js?v=202612231615"></script>
-<script src="assets/app.js?v=202612231615"></script>
+<script src="assets/pxdata.js?v=202612231618"></script>
+<script src="assets/data.js?v=202612231618"></script>
+<script src="assets/app.js?v=202612231618"></script>
 
 <main>
   <section class="pagehead"><div class="wrap">
@@ -171,6 +171,10 @@ stages.forEach((st) => {
 });
   document.getElementById("grid-n").textContent = p.groups.length + 1;
 
+  /* Icône « face imprimée » : feuille recto, ou feuille recto verso (coin replié) */
+  const faceIcon = (f) => `<svg class="face face--${f}" viewBox="0 0 48 60" aria-hidden="true">${f === "rv"
+    ? '<path d="M14 6h22l8 8v40H14z" fill="#f08a1c"/><path d="M8 10h22l8 8v36H8z" fill="#e86f0a"/><path d="M30 10v8h8z" fill="#fff" opacity=".85"/><path d="M13 22h18M13 27h18M13 32h14" stroke="#fff" stroke-width="2"/><path d="M13 48l7-8 5 5 4-4 6 7z" fill="#fff"/>'
+    : '<path d="M8 6h24l8 8v40H8z" fill="#fff" stroke="#8a8a95" stroke-width="1.6"/><path d="M32 6v8h8" fill="none" stroke="#8a8a95" stroke-width="1.6"/><path d="M14 20h18M14 25h18M14 30h14" stroke="#8a8a95" stroke-width="1.6"/><path d="M14 46l6-7 5 5 4-4 5 6" fill="none" stroke="#8a8a95" stroke-width="1.6"/>'}</svg>`;
   const extra = (o) => (o.mult ? "+" + Math.round((o.mult - 1) * 100) + " %" : o.add ? "+" + eur(o.add) + " HT" : "");
   document.getElementById("options").innerHTML = p.groups.map((g, gi) => `
     <fieldset class="og acc${gi === 0 ? " is-open" : ""}" data-g="${gi}" style="border-left:0;border-right:0;border-bottom:0;margin:0;padding-inline:0">
@@ -178,7 +182,7 @@ stages.forEach((st) => {
       <div class="og__head"><span class="og__n">${gi + 1}</span><h3>${esc(g.label)}</h3><span class="og__val" data-val="${gi}"></span></div>
       <div class="opts${g.cols3 ? " opts--3" : ""}">${g.options.map((o, oi) => `
         <label class="opt${o.full ? " opt--full" : ""}"><input type="radio" name="g${gi}" value="${oi}" ${state.c[gi] === oi ? "checked" : ""}>
-          <span>${o.fin ? `<i class="fin fin--${o.fin}" aria-hidden="true"></i>` : ""}<b>${esc(o.label)}</b>${o.hint ? `<small>${esc(o.hint)}</small>` : ""}${extra(o) ? `<em>${extra(o)}</em>` : ""}</span></label>`).join("")}
+          <span>${o.fin ? `<i class="fin fin--${o.fin}" aria-hidden="true"></i>` : ""}${o.face ? faceIcon(o.face) : ""}<b>${esc(o.label)}</b>${o.hint ? `<small>${esc(o.hint)}</small>` : ""}${extra(o) ? `<em>${extra(o)}</em>` : ""}</span></label>`).join("")}
       </div>
     </fieldset>`).join("");
 

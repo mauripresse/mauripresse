@@ -2582,3 +2582,7 @@ img.stamp3d { transform: none; }
 .fin--or { background: radial-gradient(circle at 35% 30%, #fff3c4 0 10%, #e6b43c 35%, #a8741a 75%, #6b4710 100%); box-shadow: 0 6px 12px -6px rgba(0,0,0,.45); }
 .fin--argent { background: radial-gradient(circle at 35% 30%, #ffffff 0 12%, #d6d8dc 38%, #9a9ea6 75%, #5f636b 100%); box-shadow: 0 6px 12px -6px rgba(0,0,0,.45); }
 .opt:has(.fin) span { text-align: center; }
+
+/* Face imprimée (cartes de visite) : icônes recto / recto verso */
+.face { display: block; width: 44px; height: 54px; margin: 2px auto 8px; }
+.opt:has(.face) span { text-align: center; }
