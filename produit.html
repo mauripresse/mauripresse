@@ -9,13 +9,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=202612231801">
+<link rel="stylesheet" href="assets/style.css?v=202612231837">
 </head>
 <body>
 <div id="site-header"></div>
-<script src="assets/pxdata.js?v=202612231801"></script>
-<script src="assets/data.js?v=202612231801"></script>
-<script src="assets/app.js?v=202612231801"></script>
+<script src="assets/pxdata.js?v=202612231837"></script>
+<script src="assets/data.js?v=202612231837"></script>
+<script src="assets/app.js?v=202612231837"></script>
 
 <main>
   <section class="pagehead"><div class="wrap">
@@ -214,7 +214,7 @@ stages.forEach((st) => {
       }).join("")}</tr></thead><tbody>` +
       p.qty.map((q, qi) => `<tr><th class="pgrid__q" scope="row">${q.toLocaleString("fr-FR")}<small>ex.</small></th>${p.deliv.map((d) => {
         const v = computePrice(key, qi, state.c, d.id), cls = d.id === "day" ? "is-day" : "";
-        if (!isFinite(v)) return `<td class="${cls}"><button type="button" class="is-off" disabled><b>Indisponible</b><small>${q > 2500 ? "max. 2 500 ex." : "avec cette finition"}</small></button></td>`;
+        if (!isFinite(v)) return `<td class="${cls}"><button type="button" class="is-off" disabled><b>Indisponible</b><small>${d.id !== "day" ? "autre date" : q > 2500 ? "max. 2 500 ex." : "avec cette finition"}</small></button></td>`;
         const on = qi === state.q && d.id === state.d;
         return `<td class="${cls}"><button type="button" data-q="${qi}" data-d="${d.id}" class="${on ? "is-on" : ""}" aria-pressed="${on}"><b>${eur(v)}</b><small>${(v / q).toLocaleString("fr-FR", { minimumFractionDigits: 3, maximumFractionDigits: 3 })} €/ex.</small></button></td>`;
       }).join("")}</tr>`).join("") + "</tbody>";
