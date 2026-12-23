@@ -1050,10 +1050,10 @@ const SPEC_PX = [{ label: "Aucun", fin: "none" }, { label: "Vernis 3D", fin: "ve
     const fin = P.groups.find((x) => x.id === "finition"); fin.options = fin.options.filter((o) => o.px);
     P.px = price(P); PRODUCTS.pelliculees = P;
   }
-  /* Cartes de visite finitions Deluxe : mêmes options et prix que les cartes classiques, sans jour même */
+  /* Cartes de visite finitions Deluxe : mêmes options, prix et délais (jour même compris) que les cartes classiques */
   {
     const C = PRODUCTS.cartes, P = Object.assign({}, C, { name: "Cartes de visite finitions Deluxe", groups: C.groups.map((g) => Object.assign({}, g, { options: g.options.map((o) => ({ ...o })) })) });
-    P.deliv = C.deliv.filter((x) => x.id !== "day"); P.px = price(P); PRODUCTS.deluxe = P;
+    P.px = price(P); PRODUCTS.deluxe = P;
   }
 })();
 
