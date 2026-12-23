@@ -1106,7 +1106,7 @@ const SPEC_PX = [{ label: "Aucun", fin: "none" }, { label: "Vernis 3D", fin: "ve
         { id: "impression", label: "Face imprimée", options: [{ label: "Recto", face: "recto" }, { label: "Recto verso", face: "rv" }] },
       ],
     };
-    P.px = (qi, choices, d) => { const n = Q[qi], rv = (choices?.[P.groups.findIndex((g) => g.id === "impression")] ?? 0) === 1; return Math.round(n * unit(n, rv) * 0.9 * 100) / 100; }; /* −10 % sur les prix à la pièce */
+    P.px = (qi, choices, d) => { const n = Q[qi], rv = (choices?.[P.groups.findIndex((g) => g.id === "impression")] ?? 0) === 1; return Math.round(n * unit(n, rv) * (n >= 2 ? 0.9 : 1) * 100) / 100; }; /* 1 carte : prix plein ; dès 2 cartes : −10 % */
     PRODUCTS.pvcunite = P;
   }
 })();
