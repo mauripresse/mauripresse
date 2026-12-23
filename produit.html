@@ -9,13 +9,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=202612232011">
+<link rel="stylesheet" href="assets/style.css?v=202612232016">
 </head>
 <body>
 <div id="site-header"></div>
-<script src="assets/pxdata.js?v=202612232011"></script>
-<script src="assets/data.js?v=202612232011"></script>
-<script src="assets/app.js?v=202612232011"></script>
+<script src="assets/pxdata.js?v=202612232016"></script>
+<script src="assets/data.js?v=202612232016"></script>
+<script src="assets/app.js?v=202612232016"></script>
 
 <main>
   <section class="pagehead"><div class="wrap">
@@ -218,7 +218,7 @@ stages.forEach((st) => {
         const v = computePrice(key, qi, state.c, d.id), cls = d.id === "day" ? "is-day" : "";
         if (!isFinite(v)) return `<td class="${cls}"><button type="button" class="is-off" disabled><b>Indisponible</b><small>${d.id !== "day" ? "autre date" : q > 2500 ? "max. 2 500 ex." : "avec cette finition"}</small></button></td>`;
         const on = qi === state.q && d.id === state.d;
-        return `<td class="${cls}"><button type="button" data-q="${qi}" data-d="${d.id}" class="${on ? "is-on" : ""}" aria-pressed="${on}"><b>${eur(v)}</b><small>${(v / q).toLocaleString("fr-FR", { minimumFractionDigits: 3, maximumFractionDigits: 3 })} €/ex.</small></button></td>`;
+        return `<td class="${cls}"><button type="button" data-q="${qi}" data-d="${d.id}" class="${on ? "is-on" : ""}" aria-pressed="${on}"><b>${eur(v)}</b><small>${(v / q).toLocaleString("fr-FR", { minimumFractionDigits: 3, maximumFractionDigits: 3 })} €/ex.</small>${d.daysQ && d.daysQ[q] !== d.days ? `<small>livré ${fmtDay(workDate(d.daysQ[q])).join(" ")}</small>` : ""}</button></td>`;
       }).join("")}</tr>`).join("") + "</tbody>";
 
     /* Récapitulatif */
@@ -226,7 +226,7 @@ stages.forEach((st) => {
     const rows = [["Produit", p.name], ...p.groups.map((g, i) => [g.label, g.options[state.c[i]].label]).filter((r, i) => gShown(i)), ["Quantité", qty.toLocaleString("fr-FR") + " ex."], ["Délai", d.label + " · " + d.sub]];
     document.getElementById("recap-list").innerHTML = rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("");
     document.getElementById("r-liv").textContent = d.paid ? "Selon l'adresse" : d.id === "pickup" ? "Retrait gratuit" : "Offerte";
-    document.getElementById("recap-date").innerHTML = d.paid ? "🚚 <b>Livraison aujourd'hui</b> à Paris et en Île-de-France. Frais de livraison selon l'adresse, confirmés par l'atelier." : d.days === 0 ? "📍 <b>Retrait à l'atelier</b>, sous réserve de validation des fichiers." : `🚚 Livraison estimée <b>${deliveryDate(d.days)}</b>`;
+    document.getElementById("recap-date").innerHTML = d.paid ? "🚚 <b>Livraison aujourd'hui</b> à Paris et en Île-de-France. Frais de livraison selon l'adresse, confirmés par l'atelier." : d.days === 0 ? "📍 <b>Retrait à l'atelier</b>, sous réserve de validation des fichiers." : `🚚 Livraison estimée <b>${deliveryDate((d.daysQ && d.daysQ[qty]) || d.days)}</b>`;
     p.groups.forEach((g, i) => { const e = document.querySelector(`[data-val="${i}"]`); if (e) e.textContent = g.options[state.c[i]].label; });
     document.getElementById("r-ht").textContent = eur(ht);
     document.getElementById("guarantee-link").href = "garantie.html?" + new URLSearchParams({ produit: p.name, prix: ht.toFixed(2), config: rows.slice(1).map(([k, v]) => k + " : " + v).join(" | ") });

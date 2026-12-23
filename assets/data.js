@@ -172,7 +172,7 @@ const PRODUCTS = {
    Un produit avec `p` ouvre le configurateur ; les autres partent en devis. */
 const CATS = [
   { id: "reprographie", name: "Reprographie", blurb: "Copies, impressions et reliures minute.", items: ["Photocopie", "Impression", "Reliures", "Scan et numérisation", "Plastification"] },
-  { id: "cartes-de-visite", name: "Cartes de visite", blurb: "Classiques, pelliculées, Deluxe ou PVC.", items: [{ n: "Cartes de visite classiques", p: "cartes" }, { n: "Cartes de Visite Classic", p: "classic" }, { n: "Cartes de visite pelliculées", p: "pelliculees" }, "Cartes de fidélité", { n: "Cartes de visite finitions Deluxe", p: "deluxe" }, "Cartes de visite en PVC", "Cartes de correspondance", "Cartes postales"] },
+  { id: "cartes-de-visite", name: "Cartes de visite", blurb: "Classiques, pelliculées, Deluxe ou PVC.", items: [{ n: "Cartes de visite classiques", p: "cartes" }, { n: "Cartes de Visite Classic", p: "classic" }, { n: "Cartes de visite pelliculées", p: "pelliculees" }, "Cartes de fidélité", { n: "Cartes de visite finitions Deluxe", p: "deluxe" }, { n: "Cartes de visite en PVC", p: "pvc" }, "Cartes de correspondance", "Cartes postales"] },
   { id: "flyers-tracts", name: "Flyers & tracts", blurb: "Du A6 au A3, pour vos événements et opérations commerciales.", items: [{ n: "Flyers & tracts", from: 28.44, f: "flyers" }, { n: "Flyer A6", f: "flyers", t: 0 }, { n: "Flyer 10×15 cm", f: "flyers", t: 1 }, { n: "Flyer DL 10×21 cm", f: "flyers", t: 2 }, { n: "Flyer A5", f: "flyers", t: 3 }, { n: "Flyer A4", f: "flyers", t: 4 }, { n: "Flyer A3", f: "flyers", t: 5 }] },
   { id: "depliants-plaquettes", name: "Dépliants & plaquettes", blurb: "1, 2 ou 3 plis pour vos présentations.", items: [{ n: "Dépliant 1 pli", f: "depliants", t: 0 }, { n: "Dépliant 2 plis roulés", f: "depliants", t: 2 }, { n: "Dépliant 2 plis accordéon", f: "depliants", t: 3 }] },
   { id: "catalogue-brochures", name: "Catalogues & brochures", blurb: "Agrafé, spirale, dos carré collé.", items: ["Brochure agrafée", "Spirale métallique", "Dos carré collé", "Couverture rigide"] },
@@ -1055,6 +1055,31 @@ const SPEC_PX = [{ label: "Aucun", fin: "none" }, { label: "Vernis 3D", fin: "ve
     const C = PRODUCTS.cartes, P = Object.assign({}, C, { name: "Cartes de visite finitions Deluxe", groups: C.groups.map((g) => Object.assign({}, g, { options: g.options.map((o) => ({ ...o })) })) });
     const finD = P.groups.find((x) => x.id === "finition"); finD.options = finD.options.filter((o) => !o.px); /* Deluxe : sans pelliculage uniquement */
     P.px = price(P); PRODUCTS.deluxe = P;
+  }
+  /* Cartes de visite en PVC (PVC blanc 0,5 mm, 8,5 × 5,4 cm, coins arrondis, quadri, lamination brillante recto seul).
+     Prix HT relevés le 23/12/2026 : Express et Standard, recto ou recto verso. Délais en jours ouvrés selon la quantité. */
+  {
+    const Q = [100, 250, 500, 1000, 2000, 2500, 5000, 8000, 10000];
+    const T = { R: { exp: [93, 133, 183, 225, 414, 497, 716, 1157, 1459], std: [79, 112, 154, 189, 346, 415, 598, 965, 1219] },
+                RV: { exp: [97, 144, 200, 236, 434, 511, 899, 1267, 1521], std: [81, 121, 168, 198, 363, 426, 751, 1057, 1270] } };
+    const dayQ = (a, b, c) => Object.fromEntries(Q.map((n) => [n, n <= 1000 ? a : n <= 5000 ? b : c]));
+    const dl = (id, name, n, daysQ, sub) => { const [, dd] = fmtDay(workDate(n)); return { id, label: name + " " + dd, short: name, sub, days: n, daysQ }; };
+    const P = {
+      name: "Cartes de visite en PVC", cat: "Cartes de visite", catId: "cartes-de-visite", img: PRODUCTS.cartes.img,
+      desc: "Cartes en PVC blanc 0,5 mm, format carte bancaire 8,5 × 5,4 cm, coins arrondis, impression quadri et lamination brillante. Solides et résistantes à l'eau.",
+      qty: Q, defQty: 100, defDeliv: "std",
+      deliv: [dl("exp", "Express", 8, dayQ(8, 9, 11), "Plus rapide · livraison incluse"), dl("std", "Standard", 11, dayQ(11, 13, 13), "Le moins cher · livraison incluse")],
+      groups: [
+        { id: "support", label: "Support", options: [{ label: "PVC blanc", hint: "Épaisseur 0,5 mm" }] },
+        { id: "format", label: "Format", options: [{ label: "8,5 × 5,4 cm", hint: "Format carte bancaire" }] },
+        { id: "impression", label: "Face imprimée", options: [{ label: "Recto", face: "recto" }, { label: "Recto verso", face: "rv" }] },
+        { id: "lamination", label: "Lamination", options: [{ label: "Brillante", hint: "Recto seul" }] },
+        { id: "coins", label: "Coins", options: [{ label: "Arrondis" }] },
+        { id: "couleur", label: "Couleur d'impression", options: [{ label: "Quadri", hint: "Couleurs" }] },
+      ],
+    };
+    P.px = (qi, choices, d) => { const i = P.groups.findIndex((g) => g.id === "impression"); const t = T[(choices?.[i] ?? 0) ? "RV" : "R"][d.id]; return t ? t[qi] : NaN; };
+    PRODUCTS.pvc = P;
   }
 })();
 
