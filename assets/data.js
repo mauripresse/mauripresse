@@ -998,7 +998,11 @@ const SPEC_PX = [{ label: "Aucun", fin: "none" }, { label: "Vernis 3D", fin: "ve
     const VERNIS_RV = [[65.39, 51.38, 46.71], [72.48, 56.95, 51.77], [93.65, 73.58, 66.89], [137.98, 108.41, 98.56], [287.52, 225.91, 205.37], [594.21, 466.88, 424.44], [null, null, 661.61], [null, null, 847.14]];
     if (d.id !== "day" && (opt("speciale") || {}).fin === "vernis") {
       const fpx = (opt("finition") || {}).px, rv = ["l_bri2", "l_mat2", "l_soft2"].includes(fpx);
-      const t = (rv ? VERNIS_RV : VERNIS_R)[qi][col]; if (t == null) return NaN;
+      /* Vernis en recto et verso : grille relevée avec pelliculage mat recto et verso ; avec pelliculage recto seul, même écart appliqué */
+      const VERNIS2_RV = [[69.2, 54.37, 49.43], [82, 64.43, 58.57], [114.7, 90.12, 81.93], [186.09, 146.22, 132.92], [437.87, 344.04, 312.77], [980.11, 770.09, 700.08], [null, null, 1110.51], [null, null, 1445.68]];
+      const vrv = /verso/i.test((opt("cote-fin") || {}).label || "");
+      let t = (rv ? VERNIS_RV : VERNIS_R)[qi][col]; if (t == null) return NaN;
+      if (vrv) t = rv ? VERNIS2_RV[qi][col] : t * VERNIS2_RV[qi][col] / VERNIS_RV[qi][col];
       let other = v / CARD_PX.r.vernis[qi][col] / (fpx ? CARD_PX.r[fpx][qi][col] : 1); /* format et autres options, sans pelliculage ni vernis */
       let soft = 1; if (fpx === "l_soft1") soft = CARD_PX.r.l_soft1[qi][col] / CARD_PX.r.l_mat1[qi][col]; if (fpx === "l_soft2") soft = CARD_PX.r.l_soft2[qi][col] / CARD_PX.r.l_mat2[qi][col];
       return t * 1.25 * soft * other / CARD_PX.fmt[0][qi][col];
