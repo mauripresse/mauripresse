@@ -1062,15 +1062,19 @@ const SPEC_PX = [{ label: "Aucun", fin: "none" }, { label: "Vernis 3D", fin: "ve
     const Q = [100, 250, 500, 1000, 2000, 2500, 5000, 8000, 10000];
     const T = { R: { exp: [93, 133, 183, 225, 414, 497, 716, 1157, 1459], std: [79, 112, 154, 189, 346, 415, 598, 965, 1219] },
                 RV: { exp: [97, 144, 200, 236, 434, 511, 899, 1267, 1521], std: [81, 121, 168, 198, 363, 426, 751, 1057, 1270] } };
+    /* Épaisseur 0,76 mm (norme ISO) : prix relevés, +35 % */
+    const T76 = { R: { exp: [93, 134, 192, 312, 612, 752, 1216, 1457, 1627], std: [79, 113, 161, 261, 511, 628, 1016, 1217, 1360] },
+                  RV: { exp: [99, 149, 213, 346, 675, 831, 1352, 1560, 1708], std: [83, 125, 179, 290, 564, 694, 1129, 1303, 1428] } };
     const dayQ = (a, b, c) => Object.fromEntries(Q.map((n) => [n, n <= 1000 ? a : n <= 5000 ? b : c]));
     const dl = (id, name, n, daysQ, sub) => { const [, dd] = fmtDay(workDate(n)); return { id, label: name + " " + dd, short: name, sub, days: n, daysQ }; };
     const P = {
       name: "Cartes de visite en PVC", cat: "Cartes de visite", catId: "cartes-de-visite", img: PRODUCTS.cartes.img,
-      desc: "Cartes en PVC blanc 0,5 mm, format carte bancaire 8,5 × 5,4 cm, coins arrondis, impression quadri et lamination brillante. Solides et résistantes à l'eau.",
+      desc: "Cartes en PVC blanc 0,5 mm ou 0,76 mm (norme ISO), format carte bancaire 8,5 × 5,4 cm, coins arrondis, impression quadri et lamination brillante. Solides et résistantes à l'eau.",
       qty: Q, defQty: 100, defDeliv: "std",
       deliv: [dl("exp", "Express", 12, null, "12 jours ouvrés · livraison incluse"), dl("std", "Standard", 18, null, "18 jours ouvrés · le moins cher · livraison incluse")], /* délais fixes : 12 et 18 jours ouvrés */
       groups: [
-        { id: "support", label: "Support", options: [{ label: "PVC blanc", hint: "Épaisseur 0,5 mm" }] },
+        { id: "support", label: "Support", options: [{ label: "PVC blanc" }] },
+        { id: "epaisseur", label: "Épaisseur", options: [{ label: "0,5 mm" }, { label: "0,76 mm", hint: "Norme ISO" }] },
         { id: "format", label: "Format", options: [{ label: "8,5 × 5,4 cm", hint: "Format carte bancaire" }] },
         { id: "impression", label: "Face imprimée", options: [{ label: "Recto", face: "recto" }, { label: "Recto verso", face: "rv" }] },
         { id: "lamination", label: "Lamination", options: [{ label: "Brillante" }, { label: "Mate" }] },
@@ -1078,7 +1082,11 @@ const SPEC_PX = [{ label: "Aucun", fin: "none" }, { label: "Vernis 3D", fin: "ve
         { id: "couleur", label: "Couleur d'impression", options: [{ label: "Quadri", hint: "Couleurs" }] },
       ],
     };
-    P.px = (qi, choices, d) => { const i = P.groups.findIndex((g) => g.id === "impression"); const t = T[(choices?.[i] ?? 0) ? "RV" : "R"][d.id]; return t ? Math.round(t[qi] * 1.25 * 1.1 * 100) / 100 : NaN; }; /* +25 % puis encore +10 % ; lamination brillante ou mate : même prix */
+    P.px = (qi, choices, d) => {
+      const c = (id) => choices?.[P.groups.findIndex((g) => g.id === id)] ?? 0, iso = c("epaisseur") === 1;
+      const t = (iso ? T76 : T)[c("impression") ? "RV" : "R"][d.id];
+      return t ? Math.round(t[qi] * (iso ? 1.35 : 1.25 * 1.1) * 100) / 100 : NaN; /* 0,5 mm : +25 % puis +10 % ; 0,76 mm : +35 % */
+    }; /* +25 % puis encore +10 % ; lamination brillante ou mate : même prix */
     PRODUCTS.pvc = P;
   }
 })();
