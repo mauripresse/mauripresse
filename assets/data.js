@@ -172,7 +172,7 @@ const PRODUCTS = {
    Un produit avec `p` ouvre le configurateur ; les autres partent en devis. */
 const CATS = [
   { id: "reprographie", name: "Reprographie", blurb: "Copies, impressions et reliures minute.", items: ["Photocopie", "Impression", "Reliures", "Scan et numérisation", "Plastification"] },
-  { id: "cartes-de-visite", name: "Cartes de visite", blurb: "Classiques, pelliculées, Deluxe ou PVC.", items: [{ n: "Cartes de visite classiques", p: "cartes" }, { n: "Cartes de Visite Classic", p: "classic" }, { n: "Cartes de visite pelliculées", p: "pelliculees" }, "Cartes de fidélité", { n: "Cartes de visite finitions Deluxe", p: "deluxe" }, { n: "Cartes de visite en PVC", p: "pvc" }, "Cartes de correspondance", "Cartes postales"] },
+  { id: "cartes-de-visite", name: "Cartes de visite", blurb: "Classiques, pelliculées, Deluxe ou PVC.", items: [{ n: "Cartes de visite classiques", p: "cartes" }, { n: "Cartes de Visite Classic", p: "classic" }, { n: "Cartes de visite pelliculées", p: "pelliculees" }, "Cartes de fidélité", { n: "Cartes de visite finitions Deluxe", p: "deluxe" }, { n: "Cartes de visite en PVC", p: "pvc", no24: true }, { n: "Cartes PVC à l'unité", p: "pvcunite" }, "Cartes de correspondance", "Cartes postales"] },
   { id: "flyers-tracts", name: "Flyers & tracts", blurb: "Du A6 au A3, pour vos événements et opérations commerciales.", items: [{ n: "Flyers & tracts", from: 28.44, f: "flyers" }, { n: "Flyer A6", f: "flyers", t: 0 }, { n: "Flyer 10×15 cm", f: "flyers", t: 1 }, { n: "Flyer DL 10×21 cm", f: "flyers", t: 2 }, { n: "Flyer A5", f: "flyers", t: 3 }, { n: "Flyer A4", f: "flyers", t: 4 }, { n: "Flyer A3", f: "flyers", t: 5 }] },
   { id: "depliants-plaquettes", name: "Dépliants & plaquettes", blurb: "1, 2 ou 3 plis pour vos présentations.", items: [{ n: "Dépliant 1 pli", f: "depliants", t: 0 }, { n: "Dépliant 2 plis roulés", f: "depliants", t: 2 }, { n: "Dépliant 2 plis accordéon", f: "depliants", t: 3 }] },
   { id: "catalogue-brochures", name: "Catalogues & brochures", blurb: "Agrafé, spirale, dos carré collé.", items: ["Brochure agrafée", "Spirale métallique", "Dos carré collé", "Couverture rigide"] },
@@ -243,7 +243,7 @@ const TRASH_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" s
 const lineIcon = (name) => { const p = Object.values(PRODUCTS).find((p) => p.name === name); return p ? catIcon(p.catId) : BAG_ICON; };
 
 /* ---------- Produits express (24h) : les cartes configurables et le roll-up ---------- */
-const isExpress = (it) => isConf(it) || (typeof it === "object" && !!it.x);
+const isExpress = (it) => (isConf(it) && !it.no24) || (typeof it === "object" && !!it.x); /* no24 : pas de badge « 24h » */
 
 /* ---------- Visuels de roll-up (exemples dessinés, pas des photos) ---------- */
 const ROLLUPS = [
@@ -1088,6 +1088,26 @@ const SPEC_PX = [{ label: "Aucun", fin: "none" }, { label: "Vernis 3D", fin: "ve
       return t ? Math.round(t[qi] * 1.35 * 100) / 100 : NaN; /* 0,5 mm et 0,76 mm : +35 % */
     }; /* +25 % puis encore +10 % ; lamination brillante ou mate : même prix */
     PRODUCTS.pvc = P;
+  }
+  /* Cartes PVC à l'unité (1 à 50) : prix à la pièce HT fixés par Mauri Presse selon la quantité */
+  {
+    const Q = [1, 2, 3, 4, 5, 10, 15, 20, 25, 30, 40, 50];
+    const PU = { R: [[5, 15], [10, 12], [15, 10], [25, 8], [50, 7]], RV: [[5, 18], [10, 15], [15, 12], [25, 10], [50, 8]] };
+    const unit = (n, rv) => PU[rv ? "RV" : "R"].find(([max]) => n <= max)[1];
+    const [, dd] = fmtDay(workDate(2));
+    const P = {
+      name: "Cartes PVC à l'unité", cat: "Cartes de visite", catId: "cartes-de-visite", img: PRODUCTS.cartes.img,
+      desc: "De 1 à 50 cartes en PVC blanc, format carte bancaire 8,5 × 5,4 cm, impression couleur recto ou recto verso. Idéal pour badges, cartes de membre ou cartes de fidélité.",
+      qty: Q, defQty: 1, defDeliv: "j2",
+      deliv: [{ id: "j2", label: "Atelier " + dd, short: "Atelier", sub: "2 jours ouvrés · retrait ou livraison", days: 2 }],
+      groups: [
+        { id: "support", label: "Support", options: [{ label: "PVC blanc" }] },
+        { id: "format", label: "Format", options: [{ label: "8,5 × 5,4 cm", hint: "Format carte bancaire" }] },
+        { id: "impression", label: "Face imprimée", options: [{ label: "Recto", face: "recto" }, { label: "Recto verso", face: "rv" }] },
+      ],
+    };
+    P.px = (qi, choices, d) => { const n = Q[qi], rv = (choices?.[P.groups.findIndex((g) => g.id === "impression")] ?? 0) === 1; return n * unit(n, rv); };
+    PRODUCTS.pvcunite = P;
   }
 })();
 
