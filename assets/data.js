@@ -991,11 +991,17 @@ const SPEC_PX = [{ label: "Aucun", fin: "none" }, { label: "Vernis 3D", fin: "ve
     if (d.id === "day" && p.groups.some((g, i) => { const o = g.options[choices?.[i] ?? 0]; return o && NO_SAME_DAY.includes(o.px); })) return NaN;
     /* Jour même : prix fixés par Mauri Presse (HT, 8,5 × 5,5 cm sans option) jusqu'à 2 500 ex. ;
        les autres formats et options gardent le même écart qu'au délai le plus rapide (+15 % en recto verso). */
-    /* Vernis 3D : prix relevés le 23/12/2026 (8,5 × 5,5 cm, 350 g, recto), +25 % ; formats et autres options : même écart qu'ailleurs */
-    const VERNIS = [[65.39, 51.38, 46.71], [72.48, 56.95, 51.77], [93.65, 73.58, 66.89], [137.98, 108.41, 98.56], [287.52, 225.91, 205.37], [594.21, 466.88, 424.44], [null, null, 661.61], [null, null, 847.14]];
+    /* Vernis 3D : prix relevés le 23/12/2026 (8,5 × 5,5 cm, 350 g, vernis recto), pelliculage COMPRIS, +25 %.
+       VERNIS_R = avec pelliculage recto seul, VERNIS_RV = avec pelliculage recto et verso.
+       Sans pelliculage : grille recto seul. Soft Touch : même écart qu'avec le mat. Formats et autres options : même écart qu'ailleurs. */
+    const VERNIS_R = [[65.06, 51.12, 46.47], [71.99, 56.56, 51.42], [88.16, 69.27, 62.97], [124.22, 97.6, 88.73], [233.59, 183.54, 166.85], [462.67, 363.53, 330.48], [null, null, 507.75], [null, null, 649.36]];
+    const VERNIS_RV = [[65.39, 51.38, 46.71], [72.48, 56.95, 51.77], [93.65, 73.58, 66.89], [137.98, 108.41, 98.56], [287.52, 225.91, 205.37], [594.21, 466.88, 424.44], [null, null, 661.61], [null, null, 847.14]];
     if (d.id !== "day" && (opt("speciale") || {}).fin === "vernis") {
-      const t = VERNIS[qi][col]; if (t == null) return NaN;
-      return t * 1.25 * (v / CARD_PX.r.vernis[qi][col]) / CARD_PX.fmt[0][qi][col];
+      const fpx = (opt("finition") || {}).px, rv = ["l_bri2", "l_mat2", "l_soft2"].includes(fpx);
+      const t = (rv ? VERNIS_RV : VERNIS_R)[qi][col]; if (t == null) return NaN;
+      let other = v / CARD_PX.r.vernis[qi][col] / (fpx ? CARD_PX.r[fpx][qi][col] : 1); /* format et autres options, sans pelliculage ni vernis */
+      let soft = 1; if (fpx === "l_soft1") soft = CARD_PX.r.l_soft1[qi][col] / CARD_PX.r.l_mat1[qi][col]; if (fpx === "l_soft2") soft = CARD_PX.r.l_soft2[qi][col] / CARD_PX.r.l_mat2[qi][col];
+      return t * 1.25 * soft * other / CARD_PX.fmt[0][qi][col];
     }
     if (d.id !== "day" && CARD_PX.qty[qi] >= 250) v *= 1.2; /* 3 dates de livraison : 100 ex. inchangé, +20 % dès 250 ex. */
     if (d.id === "day") {
