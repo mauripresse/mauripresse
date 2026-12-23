@@ -1085,7 +1085,7 @@ const SPEC_PX = [{ label: "Aucun", fin: "none" }, { label: "Vernis 3D", fin: "ve
     P.px = (qi, choices, d) => {
       const c = (id) => choices?.[P.groups.findIndex((g) => g.id === id)] ?? 0, iso = c("epaisseur") === 1;
       const t = (iso ? T76 : T)[c("impression") ? "RV" : "R"][d.id];
-      return t ? Math.round(t[qi] * (iso ? 1.35 : 1.25 * 1.1) * 100) / 100 : NaN; /* 0,5 mm : +25 % puis +10 % ; 0,76 mm : +35 % */
+      return t ? Math.round(t[qi] * 1.35 * 100) / 100 : NaN; /* 0,5 mm et 0,76 mm : +35 % */
     }; /* +25 % puis encore +10 % ; lamination brillante ou mate : même prix */
     PRODUCTS.pvc = P;
   }
