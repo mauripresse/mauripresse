@@ -2586,3 +2586,7 @@ img.stamp3d { transform: none; }
 /* Face imprimée (cartes de visite) : icônes recto / recto verso */
 .face { display: block; width: 44px; height: 54px; margin: 2px auto 8px; }
 .opt:has(.face) span { text-align: center; }
+
+/* Tableau des tarifs de reprographie (lecture seule) */
+.ptar { display: flex; align-items: center; justify-content: center; min-height: 52px; }
+.ptar b { font-family: var(--display); font-size: 17px; font-weight: 700; color: var(--ink); }

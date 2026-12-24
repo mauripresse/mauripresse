@@ -9,13 +9,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=202612241229">
+<link rel="stylesheet" href="assets/style.css?v=202612241245">
 </head>
 <body>
 <div id="site-header"></div>
-<script src="assets/pxdata.js?v=202612241229"></script>
-<script src="assets/data.js?v=202612241229"></script>
-<script src="assets/app.js?v=202612241229"></script>
+<script src="assets/pxdata.js?v=202612241245"></script>
+<script src="assets/data.js?v=202612241245"></script>
+<script src="assets/app.js?v=202612241245"></script>
 
 <main>
   <section class="pagehead"><div class="wrap">
@@ -38,6 +38,8 @@
         <div class="og__head"><span class="og__n">1</span><h3>Taille</h3><span class="og__val" id="size-val"></span></div>
         <div class="sizes" id="sizes" role="radiogroup" aria-label="Taille"></div>
       </section>
+
+      <section class="og" id="tarifs" hidden></section>
 
       <form id="options"></form>
 
@@ -87,6 +89,19 @@
 (() => {
   const qs = new URLSearchParams(location.search);
   const key = FORMATS[qs.get("p")] ? qs.get("p") : "rollup", F = FORMATS[key];
+  /* Reprographie : tableau des tarifs de photocopie / impression (prix TTC, A4 recto 80 g) */
+  if (key === "repro") {
+    const T = [["1 à 50", "0,15 €", "0,80 €"], ["51 à 249", "0,10 €", "0,60 €"], ["251 à 499", "0,08 €", "0,50 €"], ["501 à 1 000", "0,06 €", "0,40 €"]];
+    const el = document.getElementById("tarifs"); el.hidden = false;
+    el.innerHTML = `<div class="og__head"><h3>Nos tarifs d'impression</h3></div>
+      <p style="margin:0 0 12px">Photocopie ou impression à partir d'un <b>original papier</b> ou d'un <b>fichier PDF</b>.</p>
+      <p style="margin:0 0 14px"><b>Minimum de facturation : 1,00 €</b> · <b>Paiement par CB à partir de 10,00 €</b></p>
+      <div class="pgrid-wrap"><div class="pgrid__scroll"><table class="pgrid"><thead><tr><th class="pgrid__q">Nombre de copies</th><th><b style="text-transform:none">Noir et blanc</b><small>la copie</small></th><th class="is-day"><b style="text-transform:none">Couleur</b><small>la copie</small></th></tr></thead>
+      <tbody>${T.map(([n, nb, c]) => `<tr><th class="pgrid__q" scope="row">${n}</th><td><span class="ptar"><b>${nb}</b></span></td><td class="is-day"><span class="ptar"><b>${c}</b></span></td></tr>`).join("")}
+      <tr><th class="pgrid__q" scope="row">1 000 et +</th><td colspan="2"><span class="ptar"><b>Voir nos tarifs en agence</b></span></td></tr></tbody></table></div></div>
+      <p style="margin:12px 0 0;font-size:14px"><b>Prix TTC pour un format A4 recto (80 g).</b> A3 = prix A4 × 2.</p>
+      <p style="margin:6px 0 0;font-size:14px">Nous proposons aussi des finitions : plastification, reliures… Pour être sûr du tarif, envoyez-nous votre demande d'impression par e-mail.</p>`;
+  }
   const st = { s: qs.has("t") && F.sizes[+qs.get("t")] ? +qs.get("t") : F.defSize, c: F.groups.map(() => 0), q: F.grid ? Math.min(2, F.grid.qty.length - 1) : 0, d: F.deliv[0].id, col: F.grid ? F.grid.cols.find((c) => !c.sameDay).id : "j2" };
   const G = F.grid;
   /* Affiches : passage entre unité, petite série et grande série */
