@@ -2590,3 +2590,13 @@ img.stamp3d { transform: none; }
 /* Tableau des tarifs de reprographie (lecture seule) */
 .ptar { display: flex; align-items: center; justify-content: center; min-height: 52px; }
 .ptar b { font-family: var(--display); font-size: 17px; font-weight: 700; color: var(--ink); }
+
+/* Reprographie : carte tarif plastification */
+.plast { max-width: 340px; margin-top: 22px; padding: 22px; border: 1.5px solid var(--line); border-radius: 18px; background: var(--white); }
+.plast__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.plast__head h4 { margin: 0; font-family: var(--display); font-size: 22px; }
+.plast__head small { color: var(--ink-soft); }
+.plast__tag { font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 99px; background: var(--cyan-soft); color: var(--ink); }
+.plast ul { list-style: none; margin: 8px 0 18px; padding: 0; }
+.plast li { display: flex; justify-content: space-between; padding: 11px 6px; border-bottom: 1px solid #f0efe9; }
+.plast li:last-child { border-bottom: 0; }
