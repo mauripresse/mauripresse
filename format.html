@@ -101,8 +101,8 @@
       <tr><th class="pgrid__q" scope="row">1 000 et +</th><td colspan="2"><span class="ptar"><b>Voir nos tarifs en agence</b></span></td></tr></tbody></table></div></div>
       <p style="margin:12px 0 0;font-size:14px"><b>Prix TTC pour un format A4 recto (80 g).</b> A3 = prix A4 × 2.</p>
       <p style="margin:6px 0 0;font-size:14px">Nous proposons aussi des finitions : plastification, reliures… Pour être sûr du tarif, envoyez-nous votre demande d'impression par e-mail.</p>
-      <div class="plast"><div class="plast__head"><div><h4>Plastification</h4><small>Du A5 au A0</small></div><span class="plast__tag">Finition</span></div>
-        <ul>${[["A0", "40,00"], ["A1", "25,00"], ["A2", "15,00"], ["A3", "7,00"], ["A4", "4,00"], ["A5", "2,50"]].map(([f, v]) => `<li><span>${f}</span><b>${v} € /ex</b></li>`).join("")}</ul>
+      <div class="plast"><div class="plast__head"><div><h4>Plastification</h4><small>Du A5 au A0 · prix HT</small></div><span class="plast__tag">Finition</span></div>
+        <ul>${[["A0", "40,00"], ["A1", "25,00"], ["A2", "15,00"], ["A3", "7,00"], ["A4", "4,00"], ["A5", "2,50"]].map(([f, v]) => `<li><span>${f}</span><b>${v} € HT /ex</b></li>`).join("")}</ul>
         <a class="btn btn--cyan btn--block" href="contact.html?produit=${encodeURIComponent("Plastification")}">Commander en ligne <span class="arrow">→</span></a></div>`;
   }
   const st = { s: qs.has("t") && F.sizes[+qs.get("t")] ? +qs.get("t") : F.defSize, c: F.groups.map(() => 0), q: F.grid ? Math.min(2, F.grid.qty.length - 1) : 0, d: F.deliv[0].id, col: F.grid ? F.grid.cols.find((c) => !c.sameDay).id : "j2" };
