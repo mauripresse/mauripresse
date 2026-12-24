@@ -95,7 +95,7 @@
     const el = document.getElementById("tarifs"); el.hidden = false;
     el.innerHTML = `<div class="og__head"><h3>Nos tarifs d'impression</h3></div>
       <p style="margin:0 0 12px">Photocopie ou impression à partir d'un <b>original papier</b> ou d'un <b>fichier PDF</b>.</p>
-      <p style="margin:0 0 14px"><b>Minimum de facturation : 1,00 €</b> · <b>Paiement par CB à partir de 10,00 €</b></p>
+      <p style="margin:0 0 14px"><b>Minimum de facturation : 1,00 €</b> · <b>Paiement par CB à partir de 5,00 €</b></p>
       <div class="pgrid-wrap"><div class="pgrid__scroll"><table class="pgrid"><thead><tr><th class="pgrid__q">Nombre de copies</th><th><b style="text-transform:none">Noir et blanc</b><small>la copie</small></th><th class="is-day"><b style="text-transform:none">Couleur</b><small>la copie</small></th></tr></thead>
       <tbody>${T.map(([n, nb, c]) => `<tr><th class="pgrid__q" scope="row">${n}</th><td><span class="ptar"><b>${nb}</b></span></td><td class="is-day"><span class="ptar"><b>${c}</b></span></td></tr>`).join("")}
       <tr><th class="pgrid__q" scope="row">1 000 et +</th><td colspan="2"><span class="ptar"><b>Voir nos tarifs en agence</b></span></td></tr></tbody></table></div></div>
