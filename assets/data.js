@@ -613,7 +613,7 @@ const flyerLineup = (sel = -1) => lineupHTML(FORMATS.flyers.sizes.map((s) => ({ 
     groups: [{ id: "papier", label: "Papier", options: opt("Offset 90 g", "Offset 120 g", "Vergé premium") }] });
   mk("repro", { name: "Reprographie", catId: "reprographie", cat: "Reprographie", art: "doc",
     desc: "Photocopies, impressions, reliures, scans et plastification, en noir & blanc ou couleur. Sur place, à la minute.",
-    sizes: [{ label: "A5", w: 14.8, h: 21, hint: "14,8 × 21 cm" }, { label: "A4", w: 21, h: 29.7, hint: "21 × 29,7 cm · le plus commandé", star: true }, { label: "A3", w: 29.7, h: 42, hint: "29,7 × 42 cm" }, { label: "Plan A1", w: 59.4, h: 84.1, hint: "59,4 × 84,1 cm" }],
+    sizes: [{ label: "A5", w: 14.8, h: 21, hint: "14,8 × 21 cm" }, { label: "A4", w: 21, h: 29.7, hint: "21 × 29,7 cm · le plus commandé", star: true }, { label: "A3", w: 29.7, h: 42, hint: "29,7 × 42 cm" }, { label: "Plan A2", w: 42, h: 59.4, hint: "42 × 59,4 cm" }, { label: "Plan A1", w: 59.4, h: 84.1, hint: "59,4 × 84,1 cm" }, { label: "Plan A0", w: 84.1, h: 118.9, hint: "84,1 × 118,9 cm" }],
     defSize: 1, qty: [1, 10, 50, 100, 500, 1000], deliv: D3("Sur place, à la minute"),
     groups: [{ id: "couleur", label: "Impression", options: opt("Noir & blanc", "Couleur") }, { id: "finition", label: "Finition", options: opt("Sans", "Reliure", "Plastification", "Agrafage") }] });
   FORMATS.flyers.art = "poster";
