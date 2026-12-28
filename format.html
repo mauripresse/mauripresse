@@ -9,13 +9,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=202612281630">
+<link rel="stylesheet" href="assets/style.css?v=202612281633">
 </head>
 <body>
 <div id="site-header"></div>
-<script src="assets/pxdata.js?v=202612281630"></script>
-<script src="assets/data.js?v=202612281630"></script>
-<script src="assets/app.js?v=202612281630"></script>
+<script src="assets/pxdata.js?v=202612281633"></script>
+<script src="assets/data.js?v=202612281633"></script>
+<script src="assets/app.js?v=202612281633"></script>
 
 <main>
   <section class="pagehead"><div class="wrap">
@@ -95,7 +95,7 @@
     if (key !== "repro") return;
     const a3 = /^A3/.test(sizeLabel || ""), a2 = /A2/.test(sizeLabel || ""), m = a3 ? 2 : 1, fmt = (v) => (v * m).toLocaleString("fr-FR", { minimumFractionDigits: 2 }) + " €";
     /* Plan A2 : tarifs propres ; A3 = A4 × 2 ; autres formats : tarifs A4 */
-    const ROWS = a2 ? [["1 à 5", 8, 12], ["6 à 10", 6, 10], ["11 à 20", 5, 8], ["21 à 50", 4, 7]] : [["1 à 50", 0.15, 0.8], ["51 à 249", 0.1, 0.6], ["251 à 499", 0.08, 0.5], ["501 à 1 000", 0.06, 0.4]];
+    const ROWS = a2 ? [["1 à 5", 8, 12], ["6 à 10", 7, 10], ["11 à 20", 6, 8.5], ["21 à 50", 5, 7.5]] : [["1 à 50", 0.15, 0.8], ["51 à 249", 0.1, 0.6], ["251 à 499", 0.08, 0.5], ["501 à 1 000", 0.06, 0.4]];
     const T = ROWS.map(([n, nb, c]) => [n, fmt(nb), fmt(c)]);
     const el = document.getElementById("tarifs"); el.hidden = false;
     el.innerHTML = `<div class="og__head"><h3>Nos tarifs d'impression</h3></div>
