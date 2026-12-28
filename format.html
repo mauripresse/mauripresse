@@ -9,13 +9,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=202612281633">
+<link rel="stylesheet" href="assets/style.css?v=202612281717">
 </head>
 <body>
 <div id="site-header"></div>
-<script src="assets/pxdata.js?v=202612281633"></script>
-<script src="assets/data.js?v=202612281633"></script>
-<script src="assets/app.js?v=202612281633"></script>
+<script src="assets/pxdata.js?v=202612281717"></script>
+<script src="assets/data.js?v=202612281717"></script>
+<script src="assets/app.js?v=202612281717"></script>
 
 <main>
   <section class="pagehead"><div class="wrap">
@@ -93,9 +93,9 @@
   /* A3 = prix A4 × 2 : le tableau suit le format choisi */
   function reproTarifs(sizeLabel) {
     if (key !== "repro") return;
-    const a3 = /^A3/.test(sizeLabel || ""), a2 = /A2/.test(sizeLabel || ""), m = a3 ? 2 : 1, fmt = (v) => (v * m).toLocaleString("fr-FR", { minimumFractionDigits: 2 }) + " €";
+    const a3 = /^A3/.test(sizeLabel || ""), a2 = /A2/.test(sizeLabel || ""), a1 = /A1/.test(sizeLabel || ""), plan = a2 || a1, m = a3 ? 2 : 1, fmt = (v) => (v * m).toLocaleString("fr-FR", { minimumFractionDigits: 2 }) + " €";
     /* Plan A2 : tarifs propres ; A3 = A4 × 2 ; autres formats : tarifs A4 */
-    const ROWS = a2 ? [["1 à 5", 8, 12], ["6 à 10", 7, 10], ["11 à 20", 6, 8.5], ["21 à 50", 5, 7.5]] : [["1 à 50", 0.15, 0.8], ["51 à 249", 0.1, 0.6], ["251 à 499", 0.08, 0.5], ["501 à 1 000", 0.06, 0.4]];
+    const ROWS = a1 ? [["1 à 5", 12, 17], ["6 à 10", 10, 15], ["11 à 20", 8, 13], ["21 à 50", 7, 11.5]] : a2 ? [["1 à 5", 8, 12], ["6 à 10", 7, 10], ["11 à 20", 6, 8.5], ["21 à 50", 5, 7.5]] : [["1 à 50", 0.15, 0.8], ["51 à 249", 0.1, 0.6], ["251 à 499", 0.08, 0.5], ["501 à 1 000", 0.06, 0.4]];
     const T = ROWS.map(([n, nb, c]) => [n, fmt(nb), fmt(c)]);
     const el = document.getElementById("tarifs"); el.hidden = false;
     el.innerHTML = `<div class="og__head"><h3>Nos tarifs d'impression</h3></div>
@@ -103,8 +103,8 @@
       <p style="margin:0 0 14px"><b>Minimum de facturation : 1,00 €</b> · <b>Paiement par CB à partir de 5,00 €</b></p>
       <div class="pgrid-wrap"><div class="pgrid__scroll"><table class="pgrid"><thead><tr><th class="pgrid__q">Nombre de copies</th><th><b style="text-transform:none">Noir et blanc</b><small>la copie HT</small></th><th class="is-day"><b style="text-transform:none">Couleur</b><small>la copie HT</small></th></tr></thead>
       <tbody>${T.map(([n, nb, c]) => `<tr><th class="pgrid__q" scope="row">${n}</th><td><span class="ptar"><b>${nb}</b></span></td><td class="is-day"><span class="ptar"><b>${c}</b></span></td></tr>`).join("")}
-      <tr><th class="pgrid__q" scope="row">${a2 ? "51 et +" : "1 000 et +"}</th><td colspan="2"><span class="ptar"><b>Voir nos tarifs en agence</b></span></td></tr></tbody></table></div></div>
-      <p style="margin:12px 0 0;font-size:14px"><b>Prix HT pour un format ${a2 ? "A2" : a3 ? "A3" : "A4"} recto (80 g).</b> ${a2 ? "" : a3 ? "Prix A4 × 2." : "A3 = prix A4 × 2 (choisissez A3 ou A2 pour voir leurs prix)."}</p>
+      <tr><th class="pgrid__q" scope="row">${plan ? "51 et +" : "1 000 et +"}</th><td colspan="2"><span class="ptar"><b>Voir nos tarifs en agence</b></span></td></tr></tbody></table></div></div>
+      <p style="margin:12px 0 0;font-size:14px"><b>Prix HT pour un format ${a1 ? "A1" : a2 ? "A2" : a3 ? "A3" : "A4"} recto (80 g).</b> ${plan ? "" : a3 ? "Prix A4 × 2." : "A3 = prix A4 × 2 (choisissez A3 ou A2 pour voir leurs prix)."}</p>
       <p style="margin:6px 0 0;font-size:14px">Nous proposons aussi des finitions : plastification, reliures… Pour être sûr du tarif, envoyez-nous votre demande d'impression par e-mail.</p>
       <div class="plast"><div class="plast__head"><div><h4>Plastification</h4><small>Du A5 au A0 · prix HT</small></div><span class="plast__tag">Finition</span></div>
         <ul>${[["A0", "40,00"], ["A1", "25,00"], ["A2", "15,00"], ["A3", "7,00"], ["A4", "4,00"], ["A5", "2,50"]].map(([f, v]) => `<li><span>${f}</span><b>${v} € HT /ex</b></li>`).join("")}</ul>
