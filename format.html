@@ -9,13 +9,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=202612281625">
+<link rel="stylesheet" href="assets/style.css?v=202612281626">
 </head>
 <body>
 <div id="site-header"></div>
-<script src="assets/pxdata.js?v=202612281625"></script>
-<script src="assets/data.js?v=202612281625"></script>
-<script src="assets/app.js?v=202612281625"></script>
+<script src="assets/pxdata.js?v=202612281626"></script>
+<script src="assets/data.js?v=202612281626"></script>
+<script src="assets/app.js?v=202612281626"></script>
 
 <main>
   <section class="pagehead"><div class="wrap">
@@ -101,10 +101,10 @@
     el.innerHTML = `<div class="og__head"><h3>Nos tarifs d'impression</h3></div>
       <p style="margin:0 0 12px">Photocopie ou impression à partir d'un <b>original papier</b> ou d'un <b>fichier PDF</b>.</p>
       <p style="margin:0 0 14px"><b>Minimum de facturation : 1,00 €</b> · <b>Paiement par CB à partir de 5,00 €</b></p>
-      <div class="pgrid-wrap"><div class="pgrid__scroll"><table class="pgrid"><thead><tr><th class="pgrid__q">Nombre de copies</th><th><b style="text-transform:none">Noir et blanc</b><small>la copie</small></th><th class="is-day"><b style="text-transform:none">Couleur</b><small>la copie</small></th></tr></thead>
+      <div class="pgrid-wrap"><div class="pgrid__scroll"><table class="pgrid"><thead><tr><th class="pgrid__q">Nombre de copies</th><th><b style="text-transform:none">Noir et blanc</b><small>la copie ${a2 ? "HT" : "TTC"}</small></th><th class="is-day"><b style="text-transform:none">Couleur</b><small>la copie ${a2 ? "HT" : "TTC"}</small></th></tr></thead>
       <tbody>${T.map(([n, nb, c]) => `<tr><th class="pgrid__q" scope="row">${n}</th><td><span class="ptar"><b>${nb}</b></span></td><td class="is-day"><span class="ptar"><b>${c}</b></span></td></tr>`).join("")}
       <tr><th class="pgrid__q" scope="row">1 000 et +</th><td colspan="2"><span class="ptar"><b>Voir nos tarifs en agence</b></span></td></tr></tbody></table></div></div>
-      <p style="margin:12px 0 0;font-size:14px"><b>Prix TTC pour un format ${a2 ? "A2" : a3 ? "A3" : "A4"} recto (80 g).</b> ${a2 ? "" : a3 ? "Prix A4 × 2." : "A3 = prix A4 × 2 (choisissez A3 ou A2 pour voir leurs prix)."}</p>
+      <p style="margin:12px 0 0;font-size:14px"><b>Prix ${a2 ? "HT" : "TTC"} pour un format ${a2 ? "A2" : a3 ? "A3" : "A4"} recto (80 g).</b> ${a2 ? "" : a3 ? "Prix A4 × 2." : "A3 = prix A4 × 2 (choisissez A3 ou A2 pour voir leurs prix)."}</p>
       <p style="margin:6px 0 0;font-size:14px">Nous proposons aussi des finitions : plastification, reliures… Pour être sûr du tarif, envoyez-nous votre demande d'impression par e-mail.</p>
       <div class="plast"><div class="plast__head"><div><h4>Plastification</h4><small>Du A5 au A0 · prix HT</small></div><span class="plast__tag">Finition</span></div>
         <ul>${[["A0", "40,00"], ["A1", "25,00"], ["A2", "15,00"], ["A3", "7,00"], ["A4", "4,00"], ["A5", "2,50"]].map(([f, v]) => `<li><span>${f}</span><b>${v} € HT /ex</b></li>`).join("")}</ul>
