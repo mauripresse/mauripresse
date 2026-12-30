@@ -1171,6 +1171,8 @@ function pxGrid(F) {
     depApply(s, rv, pi, ch);
     const fixe = DEP_DAY[FORMATS.depliants.px.key(s, ch || [])], day = DG.cols.find((col) => col.sameDay);
     if (fixe && day) day.now = DG.qty.map((n) => (fixe[n] != null ? fixe[n] : null));
+    /* A6 fermé (1er format) : jour même −10 % */
+    if (s === 0 && day) day.now = day.now.map((v) => (v == null ? null : Math.round(v * 0.9 * 100) / 100));
   };
 })();
 (() => {
