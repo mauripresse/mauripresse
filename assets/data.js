@@ -174,7 +174,7 @@ const CATS = [
   { id: "reprographie", name: "Reprographie", blurb: "Copies, impressions et reliures minute.", items: ["Photocopie", "Impression", "Reliures", "Scan et numérisation", "Plastification"] },
   { id: "cartes-de-visite", name: "Cartes de visite", blurb: "Classiques, pelliculées, Deluxe ou PVC.", items: [{ n: "Cartes de visite classiques", p: "cartes" }, { n: "Cartes de Visite Classic", p: "classic" }, { n: "Cartes de visite pelliculées", p: "pelliculees" }, "Cartes de fidélité", { n: "Cartes de visite finitions Deluxe", p: "deluxe" }, { n: "Cartes de visite en PVC", p: "pvc", no24: true }, { n: "Cartes PVC à l'unité", p: "pvcunite" }, "Cartes de correspondance", "Cartes postales"] },
   { id: "flyers-tracts", name: "Flyers & tracts", blurb: "Du A6 au A3, pour vos événements et opérations commerciales.", items: [{ n: "Flyers & tracts", from: 28.44, f: "flyers" }, { n: "Flyer A6", f: "flyers", t: 0 }, { n: "Flyer 10×15 cm", f: "flyers", t: 1 }, { n: "Flyer DL 10×21 cm", f: "flyers", t: 2 }, { n: "Flyer A5", f: "flyers", t: 3 }, { n: "Flyer A4", f: "flyers", t: 4 }, { n: "Flyer A3", f: "flyers", t: 5 }] },
-  { id: "depliants-plaquettes", name: "Dépliants & plaquettes", blurb: "1, 2 ou 3 plis pour vos présentations.", items: [{ n: "Dépliant 1 pli", f: "depliants", t: 0 }, { n: "Dépliant 2 plis roulés", f: "depliants", t: 2 }, { n: "Dépliant 2 plis accordéon", f: "depliants", t: 3 }] },
+  { id: "depliants-plaquettes", name: "Dépliants & plaquettes", blurb: "1, 2 ou 3 plis pour vos présentations.", items: [{ n: "Dépliant 1 pli", f: "depliants", t: 1 }, { n: "Dépliant 2 plis roulés", f: "depliants", t: 3 }, { n: "Dépliant 2 plis accordéon", f: "depliants", t: 4 }] },
   { id: "catalogue-brochures", name: "Catalogues & brochures", blurb: "Agrafé, spirale, dos carré collé.", items: ["Brochure agrafée", "Spirale métallique", "Dos carré collé", "Couverture rigide"] },
   { id: "affiche-poster", name: "Affiches & posters", blurb: "À l'unité ou en série, jusqu'à l'Abribus.", items: [{ n: "Affiches à l'unité · 1 à 10", f: "affiches" }, { n: "Affiches petite série · 1 à 99", f: "affichespetite" }, { n: "Affiches grande série · dès 100", f: "affichesgrande" }, "Affiche Abribus", "Affiche dos bleu", "Affiche fluo", "Affiche autocollante", "Affiche backlight"] },
   { id: "papeterie-bureautique", name: "Papeterie & bureautique", blurb: "En-têtes, administratif, plaques gravées.", items: ["Bureautique", "Administratif", "Plaque gravure"] },
@@ -429,13 +429,14 @@ const FORMATS = {
     name: "Dépliants & plaquettes", catId: "depliants-plaquettes", cat: "Dépliants & plaquettes", kind: "fold",
     desc: "1 ou 2 plis, roulé ou accordéon : présentez votre activité, vos tarifs ou votre menu. Pliage fait à l'atelier.",
     sizes: [
+      { label: "A6 fermé", w: 21, h: 14.8, fw: 10.5, folds: 1, pli: "1 pli", hint: "A5 ouvert · 4 pages" },
       { label: "A5 fermé", w: 29.7, h: 21, fw: 14.8, folds: 1, pli: "1 pli", hint: "A4 ouvert · 4 pages" },
       { label: "A4 fermé", w: 42, h: 29.7, fw: 21, folds: 1, pli: "1 pli", hint: "A3 ouvert · 4 pages" },
       { label: "DL roulé", w: 29.7, h: 21, fw: 10, folds: 2, pli: "2 plis roulés", hint: "A4 ouvert · 6 volets · le plus commandé", star: true },
       { label: "DL accordéon", w: 29.7, h: 21, fw: 10, folds: 2, pli: "2 plis accordéon", zig: true, hint: "A4 ouvert · 6 volets en Z" },
       { label: "Carré 15 cm", w: 30, h: 15, fw: 15, folds: 1, pli: "1 pli", hint: "30 × 15 cm ouvert" },
     ],
-    defSize: 2,
+    defSize: 3,
     groups: [
       { id: "papier", label: "Papier", options: [{ label: "Couché brillant 135 g" }, { label: "Couché mat 170 g", hint: "Le plus choisi" }, { label: "Couché mat 250 g", hint: "Plus rigide, rainage inclus" }] },
     ],
@@ -1147,7 +1148,8 @@ function pxGrid(F) {
     pxGrid(F);
   };
   const c = (F, id, ch) => { const i = F.groups.findIndex((g) => g.id === id); return i < 0 ? 0 : ch[i] || 0; };
-  wire("depliants", (s, ch) => "s" + s + "_" + c(FORMATS.depliants, "papier", ch));
+  /* A6 fermé ajouté en 1re position (pas de relevé : sur devis) ; les autres formats gardent leurs grilles (s0 = A5 fermé…) */
+  wire("depliants", (s, ch) => (s === 0 ? "a6" : "s" + (s - 1)) + "_" + c(FORMATS.depliants, "papier", ch));
   /* Dépliants A5 et A4 fermés (135, 170 et 250 g) : prix jour même fixés par Mauri Presse (HT ; 100 ex. à 90 €, le reste +5 % arrondi). Au-delà de 2 500 ex. : pas de jour même. */
   const DEP_DAY = {
     s0_0: { 100: 90, 250: 131, 500: 184, 1000: 305, 2500: 609 },              /* couché brillant 135 g */
