@@ -934,6 +934,8 @@ FLY_GRID.apply = (sizeIdx, rectoVerso, paperIdx) => {
 };
 FLY_GRID.apply(3, false, 0);
 FORMATS.flyers.from = Math.min(...FLY_GRID.byPaper.flatMap((g) => g.map((f) => f[0][2])));
+/* Vignettes des formats : prix « dès » (100 ex., délai le moins cher, papier le moins cher) au lieu de « Sur devis » */
+FORMATS.flyers.sizes.forEach((z, i) => { const v = Math.min(...FLY_GRID.byPaper.map((g) => (g[i] && g[i][0][2] != null ? g[i][0][2] : Infinity))); if (isFinite(v)) z.price = v; });
 /* Flyers : dates de livraison affichées (jours ouvrés après la commande) : jeudi, lundi suivant, mercredi suivant pour une commande le lundi.
    Les prix des colonnes ne changent pas. */
 /* Commande payée avant midi (heure de Paris, du lundi au vendredi) : chaque date arrive un jour ouvré plus tôt (2, 4 et 6 jours).
