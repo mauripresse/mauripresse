@@ -1171,10 +1171,10 @@ function pxGrid(F) {
     depApply(s, rv, pi, ch);
     const fixe = DEP_DAY[FORMATS.depliants.px.key(s, ch || [])], day = DG.cols.find((col) => col.sameDay);
     if (fixe && day) day.now = DG.qty.map((n) => (fixe[n] != null ? fixe[n] : null));
-    /* A6 fermé (1er format) : jour même fixé par Mauri Presse (HT, couché brillant) ; autres papiers : même écart qu'au 1er délai */
+    /* A6 fermé (1er format) : jour même fixé par Mauri Presse (HT), même prix pour tous les papiers */
     if (s === 0 && day) {
-      const JM6 = { 100: 80, 250: 95, 500: 125, 1000: 150, 2500: 320 }, T = PXDATA.depliants.t, p = FORMATS.depliants.px.key(s, ch || []).split("_")[1];
-      day.now = DG.qty.map((n, q) => (JM6[n] == null ? null : Math.round(JM6[n] * (T["a6_" + p][q][0] / T.a6_0[q][0]) * 100) / 100));
+      const JM6 = { 100: 85, 250: 110, 500: 140, 1000: 180, 2500: 380 };
+      day.now = DG.qty.map((n) => (JM6[n] == null ? null : JM6[n]));
     }
   };
 })();
