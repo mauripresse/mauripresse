@@ -1158,7 +1158,8 @@ function pxGrid(F) {
     const T = PXDATA.depliants.t, r2 = (n) => Math.round(n * 100) / 100;
     [0, 1, 2].forEach((pi) => { T["a6_" + pi] = A6.map((row, q) => row.map((v, c) => (v == null ? null : r2(v * 1.1 * 0.92 * (pi && T["s0_" + pi] && T["s0_0"][q][c] ? T["s0_" + pi][q][c] / T["s0_0"][q][c] : 1))))); });
   }
-  wire("depliants", (s, ch) => (s === 0 ? "a6" : "s" + (s - 1)) + "_" + c(FORMATS.depliants, "papier", ch));
+  /* DL roulé (3) et DL accordéon (4) : mêmes prix que l'A5 fermé (A4 ouvert), jour même compris */
+  wire("depliants", (s, ch) => (s === 0 ? "a6" : s === 3 || s === 4 ? "s0" : "s" + (s - 1)) + "_" + c(FORMATS.depliants, "papier", ch));
   /* Dépliants A5 et A4 fermés (135, 170 et 250 g) : prix jour même fixés par Mauri Presse (HT ; 100 ex. à 90 €, le reste +5 % arrondi). Au-delà de 2 500 ex. : pas de jour même. */
   const DEP_DAY = {
     s0_0: { 100: 90, 250: 131, 500: 184, 1000: 305, 2500: 609 },              /* couché brillant 135 g */
